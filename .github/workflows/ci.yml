@@ -45,7 +45,7 @@ jobs:
         run: go tool -modfile=tools.go.mod gotestsum --format pkgname-and-test-fails --jsonfile test-output.json -- -race -coverprofile=coverage.out ./...
 
       - name: SonarCloud Analysis
-        if: matrix.go-version == '1.25'
+        if: vars.SONAR_ENABLED == 'true' && matrix.go-version == '1.25'
         uses: SonarSource/sonarcloud-github-action@383f7e52eae3ab0510c3cb0e7d9d150bbaeab838 # v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
