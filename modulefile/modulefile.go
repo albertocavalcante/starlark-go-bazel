@@ -523,13 +523,13 @@ func (s *moduleState) validateSelectingCall(name string, keywords starlark.Strin
 	}
 	switch name {
 	case directiveModule, "bazel_dep":
-		if name == "bazel_dep" && s.options.IgnoreDev && keywords["dev_dependency"] == starlark.True {
-			return nil
-		}
 		if keywords["repo_name"] == starlark.None {
 			if s.release.major == 7 && s.release.minor < 6 || s.release.major == 8 && s.release.minor < 2 {
 				return fmt.Errorf("repo_name = None requires nodep support in Bazel 7.6 or 8.2 and later")
 			}
+			return nil
+		}
+		if name == "bazel_dep" && s.options.IgnoreDev && keywords["dev_dependency"] == starlark.True {
 			return nil
 		}
 		repoName := keywordString(keywords, "repo_name")

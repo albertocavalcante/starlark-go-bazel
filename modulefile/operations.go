@@ -624,6 +624,9 @@ func (e *interpreter) checkStringMethod(receiver starlark.String, name string, a
 		}
 		fallthrough
 	case "count", "find", "index", "rfind", "rindex", "strip", "lstrip", "rstrip":
+		if !isASCII(s) {
+			return &UnsupportedError{Reason: "non-ASCII string." + name}
+		}
 		if len(args) > 0 {
 			if pattern, ok := starlark.AsString(args[0]); ok {
 				if err := e.chargeSearch(s, pattern); err != nil {
@@ -669,6 +672,9 @@ func (e *interpreter) checkReplace(s string, args starlark.Tuple, kwargs []starl
 	count := -1
 	if err := starlark.UnpackPositionalArgs("replace", args, kwargs, 2, &old, &replacement, &count); err != nil {
 		return err
+	}
+	if old == "" && !isASCII(s) {
+		return &UnsupportedError{Reason: "non-ASCII string.replace with empty pattern"}
 	}
 	if err := e.chargeSearch(s, old); err != nil {
 		return err
@@ -885,7 +891,14 @@ func (e *interpreter) knownIterable(v starlark.Value) (starlark.Iterable, int, e
 
 func (e *interpreter) checkBuiltin(name string, args starlark.Tuple, kwargs []starlark.Tuple) error {
 	switch name {
-	case "abs", "bool", "len", "type", "hash":
+	case "hash":
+		for _, arg := range args {
+			if s, ok := starlark.AsString(arg); ok && !isASCII(s) {
+				return &UnsupportedError{Reason: "hash of non-ASCII string"}
+			}
+		}
+		return nil
+	case "abs", "bool", "len", "type":
 		// These perform only bounded scalar operations on known values.
 		return nil
 	case "float", "int":

@@ -282,3 +282,11 @@ func BenchmarkHostileRejection(b *testing.B) {
 		})
 	}
 }
+
+func TestNodepVersionGateWhenDevIgnored(t *testing.T) {
+	_, err := Evaluate(context.Background(), "MODULE.bazel", []byte(`bazel_dep(name = "dep", version = "1", repo_name = None, dev_dependency = True)`),
+		Options{BazelVersion: "7.5.0", IgnoreDev: true})
+	if err == nil {
+		t.Fatal("accepted nodep before Bazel supported it")
+	}
+}

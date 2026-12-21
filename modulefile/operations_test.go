@@ -99,6 +99,9 @@ func TestBoundedUnsafeOperations(t *testing.T) {
 		"x = max([1,2], key=str)",
 		`x = "a.b.c".rsplit(".", 1)`,
 		`x = "a b".split()`,
+		`x = hash("é")`,
+		`x = "é".count("")`,
+		`x = "é".replace("", "x")`,
 		`x = "a\rb".splitlines()`,
 	} {
 		t.Run(source, func(t *testing.T) {
