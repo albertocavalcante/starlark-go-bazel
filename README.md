@@ -1,8 +1,6 @@
 # starlark-go-bazel
 
 [![CI](https://github.com/albertocavalcante/starlark-go-bazel/actions/workflows/ci.yml/badge.svg)](https://github.com/albertocavalcante/starlark-go-bazel/actions/workflows/ci.yml)
-[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=albertocavalcante_starlark-go-bazel&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=albertocavalcante_starlark-go-bazel)
-[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=albertocavalcante_starlark-go-bazel&metric=coverage)](https://sonarcloud.io/summary/new_code?id=albertocavalcante_starlark-go-bazel)
 [![Go Reference](https://pkg.go.dev/badge/github.com/albertocavalcante/starlark-go-bazel.svg)](https://pkg.go.dev/github.com/albertocavalcante/starlark-go-bazel)
 [![Go Report Card](https://goreportcard.com/badge/github.com/albertocavalcante/starlark-go-bazel)](https://goreportcard.com/report/github.com/albertocavalcante/starlark-go-bazel)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -18,6 +16,7 @@ A Go implementation of Bazel's Starlark dialect. Execute `.bzl` and `BUILD` file
 - **Built-in Providers** — `DefaultInfo`, `OutputGroupInfo`, `Runfiles`
 - **WASM Support** — Compile to WebAssembly for browser-based educational tools
 - **Introspection** — Analyze rules, providers, and targets programmatically
+- **Bounded module evaluation** — Record computed MODULE.bazel declarations for dependency resolution
 
 ## Installation
 
@@ -63,11 +62,69 @@ my_rule = rule(
 }
 ```
 
+## Evaluating MODULE.bazel
+
+The [modulefile](modulefile/) package evaluates a bounded, expression-only
+subset of Bazel 7–9 module files. It is useful for dependency resolvers that
+encounter computed versions and comprehensions.
+
+```go
+result, err := modulefile.Evaluate(context.Background(), "MODULE.bazel", []byte(`
+module(name = "example")
+version = ".".join(["1", "7", "1"])
+bazel_dep(name = "bazel_skylib", version = version)
+`), modulefile.Options{BazelVersion: "9.4.0"})
+if err != nil {
+    return err
+}
+for _, call := range result.Calls {
+    fmt.Println(call.Function, call.Position, call.Arguments)
+}
+```
+
+Import `github.com/albertocavalcante/starlark-go-bazel/modulefile` alongside
+`context` and `fmt`. For [go-bzlmod](https://github.com/albertocavalcante/go-bzlmod),
+use the `modulefile.EvaluateModule` adapter with its optional evaluator hook.
+
+### Evaluation contract
+
+| Supported | Explicit limits |
+| --- | --- |
+| Assignments, expressions, comprehensions, selected safe built-ins and collection methods | Configurable source, nesting, work, collection, integer and allocation ceilings |
+| Module declarations, dependencies and overrides | Source positions and immutable argument snapshots |
+| Extension tags and repository declarations | Recorded symbolically, without fetching or executing extension or repository code |
+| Literal includes for supported Bazel releases | Explicit caller-provided reader, shared budget, bounded count and depth |
+
+Functions, statement-level control flow, arbitrary callables, `load()`, and
+operations outside the bounded allowlist fail explicitly. Some string and
+collection edge cases differ from native Bazel. The evaluator is designed for
+module selection during discovery. It does not provide full Bazel interpreter
+or extension semantics. File reads performed by an include reader must be
+confined by the caller. A `LimitError` identifies a budget rejection, and an
+`UnsupportedError` identifies an unsupported operation. Both result in a
+failed evaluation with no returned declarations.
+
+The default ceilings are 256 KiB total input, 200 levels of nesting, 1,000
+operators per logical statement, 1,000,000 work units, 10,000 items per
+collection, 4,096 integer bits, and 32 MiB of charged value allocation
+estimates. Lower positive settings tighten the limits. Budget estimates are
+deterministic and are not process RSS measurements.
+
+The [pinned BCR fixtures](modulefile/testdata/) cover the computed protobuf
+version in rules_kotlin and the nodep comprehensions in boost.pin_version.
+Run the focused suite and benchmarks using
+
+```sh
+go test ./modulefile
+go test ./modulefile -run '^$' -bench . -benchmem
+```
+
 ## Package Structure
 
 | Package | Description |
 |---------|-------------|
 | [`bzl`](bzl/) | Main interpreter entry point |
+| [`modulefile`](modulefile/) | Bounded MODULE.bazel expression evaluation |
 | [`types`](types/) | Core types: Label, Provider, Depset, RuleClass, File |
 | [`attr`](attr/) | Attribute module (`attr.string()`, `attr.label()`, etc.) |
 | [`builtins`](builtins/) | Built-in functions: `rule()`, `provider()`, `aspect()` |

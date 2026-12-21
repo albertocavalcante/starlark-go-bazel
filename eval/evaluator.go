@@ -382,7 +382,7 @@ func newAttrModule() *attrModule {
 }
 
 func (m *attrModule) String() string        { return "<module attr>" }
-func (m *attrModule) Type() string          { return "module" }
+func (m *attrModule) Type() string          { return kindModule }
 func (m *attrModule) Freeze()               {}
 func (m *attrModule) Truth() starlark.Bool  { return true }
 func (m *attrModule) Hash() (uint32, error) { return 0, fmt.Errorf("unhashable type: module") }

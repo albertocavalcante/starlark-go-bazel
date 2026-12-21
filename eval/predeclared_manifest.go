@@ -50,34 +50,39 @@ const (
 	StatusMissing     = "missing"
 )
 
+const (
+	kindBuiltin = "builtin"
+	kindModule  = "module"
+)
+
 // Manifest is the top-level predeclared-globals contract. Order is
 // stable: tests iterate this slice and reasonable failure ordering
 // matters for diagnosing drift. Group by kind, then alphabetical.
 var Manifest = []ManifestEntry{
 	// ── Callables ───────────────────────────────────────────────────
-	{Name: "Label", Kind: "builtin", AddedIn: "v7", Status: StatusImplemented,
+	{Name: "Label", Kind: kindBuiltin, AddedIn: "v7", Status: StatusImplemented,
 		BazelDocsURL: "https://bazel.build/rules/lib/globals/bzl#Label"},
-	{Name: "aspect", Kind: "builtin", AddedIn: "v7", Status: StatusImplemented,
+	{Name: "aspect", Kind: kindBuiltin, AddedIn: "v7", Status: StatusImplemented,
 		BazelDocsURL: "https://bazel.build/rules/lib/globals/bzl#aspect"},
-	{Name: "depset", Kind: "builtin", AddedIn: "v7", Status: StatusImplemented,
+	{Name: "depset", Kind: kindBuiltin, AddedIn: "v7", Status: StatusImplemented,
 		BazelDocsURL: "https://bazel.build/rules/lib/globals/bzl#depset"},
-	{Name: "module_extension", Kind: "builtin", AddedIn: "v7", Status: StatusImplemented,
+	{Name: "module_extension", Kind: kindBuiltin, AddedIn: "v7", Status: StatusImplemented,
 		BazelDocsURL: "https://bazel.build/rules/lib/globals/bzl#module_extension"},
-	{Name: "provider", Kind: "builtin", AddedIn: "v7", Status: StatusImplemented,
+	{Name: "provider", Kind: kindBuiltin, AddedIn: "v7", Status: StatusImplemented,
 		BazelDocsURL: "https://bazel.build/rules/lib/globals/bzl#provider"},
-	{Name: "repository_rule", Kind: "builtin", AddedIn: "v7", Status: StatusImplemented,
+	{Name: "repository_rule", Kind: kindBuiltin, AddedIn: "v7", Status: StatusImplemented,
 		BazelDocsURL: "https://bazel.build/rules/lib/globals/bzl#repository_rule"},
-	{Name: "rule", Kind: "builtin", AddedIn: "v7", Status: StatusImplemented,
+	{Name: "rule", Kind: kindBuiltin, AddedIn: "v7", Status: StatusImplemented,
 		BazelDocsURL: "https://bazel.build/rules/lib/globals/bzl#rule"},
-	{Name: "struct", Kind: "builtin", AddedIn: "v7", Status: StatusImplemented,
+	{Name: "struct", Kind: kindBuiltin, AddedIn: "v7", Status: StatusImplemented,
 		BazelDocsURL: "https://bazel.build/rules/lib/builtins/struct"},
-	{Name: "tag_class", Kind: "builtin", AddedIn: "v7", Status: StatusImplemented,
+	{Name: "tag_class", Kind: kindBuiltin, AddedIn: "v7", Status: StatusImplemented,
 		BazelDocsURL: "https://bazel.build/rules/lib/globals/bzl#tag_class"},
 
 	// ── Modules ─────────────────────────────────────────────────────
-	{Name: "attr", Kind: "module", AddedIn: "v7", Status: StatusImplemented,
+	{Name: "attr", Kind: kindModule, AddedIn: "v7", Status: StatusImplemented,
 		BazelDocsURL: "https://bazel.build/rules/lib/toplevel/attr"},
-	{Name: "native", Kind: "module", AddedIn: "v7", Status: StatusStubbed,
+	{Name: "native", Kind: kindModule, AddedIn: "v7", Status: StatusStubbed,
 		BazelDocsURL: "https://bazel.build/rules/lib/toplevel/native"},
 
 	// ── Constants ───────────────────────────────────────────────────
@@ -91,13 +96,13 @@ var Manifest = []ManifestEntry{
 	// TestPredeclared_MissingListIsFailingAtVLatest enforces that
 	// missing entries don't silently get added later without flipping
 	// Status=implemented.
-	{Name: "exec_group", Kind: "builtin", AddedIn: "v7", Status: StatusMissing,
+	{Name: "exec_group", Kind: kindBuiltin, AddedIn: "v7", Status: StatusMissing,
 		BazelDocsURL: "https://bazel.build/rules/lib/globals/bzl#exec_group"},
-	{Name: "json", Kind: "module", AddedIn: "v7", Status: StatusMissing,
+	{Name: "json", Kind: kindModule, AddedIn: "v7", Status: StatusMissing,
 		BazelDocsURL: "https://bazel.build/rules/lib/toplevel/json"},
-	{Name: "proto", Kind: "module", AddedIn: "v7", Status: StatusMissing,
+	{Name: "proto", Kind: kindModule, AddedIn: "v7", Status: StatusMissing,
 		BazelDocsURL: "https://bazel.build/rules/lib/toplevel/proto"},
-	{Name: "subrule", Kind: "builtin", AddedIn: "v8", Status: StatusMissing,
+	{Name: "subrule", Kind: kindBuiltin, AddedIn: "v8", Status: StatusMissing,
 		BazelDocsURL: "https://bazel.build/rules/lib/globals/bzl#subrule"},
 }
 
