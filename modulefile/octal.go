@@ -8,12 +8,13 @@ import (
 
 // Bazel strings hold bytes, so "\303\251" is the same string as "é". The Go
 // scanner refuses octal escapes above \177. Each one is replaced before the parse
-// by a private-use character that also takes four bytes, and put back in the
-// values of the literals.
+// by a private-use character, and put back in the values of the literals. Padding
+// keeps the four columns of the escape, so positions stay right.
 const (
 	octalBase = 0x10FE00
 	octalLow  = octalBase + 0x80
 	octalHigh = octalBase + 0xFF
+	octalPad  = "000"
 )
 
 // hideOctalEscapes reports whether it replaced any escape.
@@ -21,7 +22,7 @@ func hideOctalEscapes(src []byte) (out []byte, hidden bool, err error) {
 	if !bytes.Contains(src, []byte(`\2`)) && !bytes.Contains(src, []byte(`\3`)) {
 		return src, false, nil
 	}
-	out = bytes.Clone(src)
+	copied := 0
 	for i := 0; i < len(src); {
 		switch ch := src[i]; {
 		case ch == '#':
@@ -45,9 +46,10 @@ func hideOctalEscapes(src []byte) (out []byte, hidden bool, err error) {
 					continue
 				}
 				if b, ok := highOctal(src[i+1 : end]); ok {
-					utf8.EncodeRune(out[i:i+4], octalBase+rune(b))
-					hidden = true
+					out = append(out, src[copied:i]...)
+					out = append(utf8.AppendRune(out, octalBase+rune(b)), octalPad...)
 					i += 4
+					copied = i
 					continue
 				}
 				i += 2
@@ -57,10 +59,13 @@ func hideOctalEscapes(src []byte) (out []byte, hidden bool, err error) {
 			i++
 		}
 	}
-	if hidden && bytes.ContainsFunc(src, isHiddenOctal) {
+	if copied == 0 {
+		return src, false, nil
+	}
+	if bytes.ContainsFunc(src, isHiddenOctal) {
 		return nil, false, &UnsupportedError{Reason: "octal escapes together with private-use characters are not supported"}
 	}
-	return out, hidden, nil
+	return append(out, src[copied:]...), true, nil
 }
 
 // highOctal reads the digits of an escape from \200 to \377.
@@ -83,11 +88,14 @@ func isHiddenOctal(r rune) bool { return r >= octalLow && r <= octalHigh }
 // showOctalEscapes puts the hidden bytes back in the value of a literal.
 func showOctalEscapes(s string) (string, error) {
 	var out strings.Builder
-	for _, r := range s {
+	for i, skip := 0, 0; i < len(s); i += skip {
+		r, width := utf8.DecodeRuneInString(s[i:])
+		skip = width
 		if isHiddenOctal(r) {
+			skip += len(octalPad)
 			out.WriteByte(byte(r - octalBase)) //nolint:gosec // isHiddenOctal keeps it below 256
 		} else {
-			out.WriteRune(r)
+			out.WriteString(s[i : i+width])
 		}
 	}
 	if !utf8.ValidString(out.String()) {

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"strings"
 	"testing"
 )
 
@@ -21,6 +22,7 @@ func TestOctalEscapes(t *testing.T) {
 		`"\\303" == "\\" + "303"`,
 		`r"\303" == "\\" + "303"`,
 		`{"\303\251": 1}["é"] == 1`,
+		`"\303\251000" == "é000"`,
 		`"\101" == "A" and "\3" != "3"`,
 	} {
 		t.Run(expr, func(t *testing.T) {
@@ -56,6 +58,33 @@ func TestOctalEscapesReachTheResult(t *testing.T) {
 	}
 	if g, w := asJSON(t, got), asJSON(t, want); g != w {
 		t.Fatalf("got  %s\nwant %s", g, w)
+	}
+}
+
+func TestOctalEscapesKeepColumns(t *testing.T) {
+	for _, value := range []string{`\303\251`, "abcdefgh"} {
+		err := evaluateSource(`x = "` + value + `"; y = nope`)
+		if err == nil || !strings.Contains(err.Error(), "MODULE.bazel:1:21: undefined: nope") {
+			t.Errorf("%s: %v, want an error at column 21", value, err)
+		}
+	}
+}
+
+func TestOctalEscapesInIncludes(t *testing.T) {
+	files := map[string]string{
+		"//:é.MODULE.bazel": "x = \"\\303\\251\"\r\ny = x if x == \"é\" else fail(x)\r\n",
+		"//:b.MODULE.bazel": "x = \"\U0010FE80\"\nfail(x) if x != \"\U0010FE80\" else None\n",
+	}
+	source := "include(\"//:\\303\\251.MODULE.bazel\")\ninclude(\"//:b.MODULE.bazel\")\nfail(\"after\") if \"\\303\\251\" != \"é\" else None\n"
+	_, err := Evaluate(context.Background(), "MODULE.bazel", []byte(source), Options{ReadInclude: func(label string) (string, []byte, error) {
+		text, ok := files[label]
+		if !ok {
+			return "", nil, errors.New("no file " + label)
+		}
+		return label, []byte(text), nil
+	}})
+	if err != nil {
+		t.Fatal(err)
 	}
 }
 
