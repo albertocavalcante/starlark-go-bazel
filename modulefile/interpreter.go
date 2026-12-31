@@ -30,6 +30,7 @@ type interpreter struct {
 	topLevelCall  *syntax.CallExpr
 	includeGuard  bool
 	directInclude *syntax.CallExpr
+	hiddenOctal   bool // in the file that validateFile checks
 }
 
 func newInterpreter(ctx context.Context, limits Limits, external callHandler) *interpreter {
@@ -115,6 +116,10 @@ func (e *interpreter) runFile(filename string, src []byte, globals starlark.Stri
 	if src == nil {
 		src = []byte{}
 	}
+	src, hidden, err := hideOctalEscapes(src)
+	if err != nil {
+		return fmt.Errorf("%s: %w", filename, err)
+	}
 	file, err := (&syntax.FileOptions{}).Parse(filename, src, 0)
 	if err != nil {
 		return err
@@ -126,6 +131,7 @@ func (e *interpreter) runFile(filename string, src []byte, globals starlark.Stri
 		values: make(starlark.StringDict),
 		outer:  &scope{values: globals, outer: &scope{values: moduleUniverse}},
 	}
+	e.hiddenOctal = hidden
 	// Use the upstream syntax parser, but resolve names ourselves. The
 	// general resolver computes edit-distance spelling hints for every
 	// undefined name against all declared names. That pre-evaluation work
@@ -305,7 +311,7 @@ func (e *interpreter) validateExpr(x syntax.Expr, env *scope, depth int) error {
 			return atNode(x, fmt.Errorf("undefined: %s", x.Name))
 		}
 	case *syntax.Literal:
-		return atNode(x, validateLiteral(x))
+		return atNode(x, e.validateLiteral(x))
 	case *syntax.ParenExpr:
 		return validate(x.X)
 	case *syntax.UnaryExpr:
@@ -408,7 +414,8 @@ func checkIdentifier(name string) error {
 	return nil
 }
 
-func validateLiteral(x *syntax.Literal) error {
+// validateLiteral also completes the value of a string with hidden octal escapes.
+func (e *interpreter) validateLiteral(x *syntax.Literal) error {
 	if x.Token == syntax.BYTES {
 		return &UnsupportedError{Reason: "byte literals are not supported by Bazel"}
 	}
@@ -424,6 +431,13 @@ func validateLiteral(x *syntax.Literal) error {
 				}
 			}
 		}
+	}
+	if value, ok := x.Value.(string); ok && e.hiddenOctal {
+		shown, err := showOctalEscapes(value)
+		if err != nil {
+			return err
+		}
+		x.Value = shown
 	}
 	return nil
 }
