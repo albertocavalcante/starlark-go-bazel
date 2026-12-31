@@ -236,6 +236,7 @@ func FuzzEvaluate(f *testing.F) {
 		`a = []; a.append(a)`,
 		`{(1,): 1}[(1,)]`,
 		`include("//:extra.MODULE.bazel")`,
+		`x = {"\303\251": r"\303"} # \303`,
 	} {
 		f.Add([]byte(source))
 	}
