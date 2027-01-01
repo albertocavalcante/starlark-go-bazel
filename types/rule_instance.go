@@ -64,6 +64,13 @@ func SetTargetRegistrar(thread *starlark.Thread, register TargetRegistrar) {
 	thread.SetLocal(threadKeyTargetRegistrar, register)
 }
 
+// HasTargetRegistrar reports whether the thread runs a BUILD or .bzl file, in
+// which a rule call does not simply return its target.
+func HasTargetRegistrar(thread *starlark.Thread) bool {
+	_, ok := thread.Local(threadKeyTargetRegistrar).(TargetRegistrar)
+	return ok
+}
+
 // NewRuleInstance creates a RuleInstance from a RuleClass and attribute values.
 func NewRuleInstance(ruleClass *RuleClass, name string, attrValues map[string]starlark.Value) *RuleInstance {
 	return &RuleInstance{

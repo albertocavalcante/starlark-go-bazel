@@ -28,21 +28,6 @@
     }
   },
   {
-    "case": "label_in_macro",
-    "releases": [
-      "7.7.3",
-      "8.9.0",
-      "9.4.0"
-    ],
-    "why": "native functions return None",
-    "library": {
-      "prints": [
-        "//label_in_macro/sub:top //label_in_macro/sub:inner //label_in_macro/sub:plain //:root",
-        "None None"
-      ]
-    }
-  },
-  {
     "case": "label_print_short",
     "releases": [
       "7.7.3"
@@ -102,28 +87,60 @@
     }
   },
   {
-    "case": "native_existing_rules",
+    "case": "native_attributes",
     "releases": [
       "7.7.3",
       "8.9.0",
       "9.4.0"
     ],
-    "why": "native functions return None",
+    "why": "every name exists in native",
     "library": {
-      "error": "evaluating native_existing_rules/BUILD: NoneType has no .keys field or method"
+      "prints": [
+        "True True builtin_function_or_method",
+        "<built-in function native.no_such_rule>"
+      ]
     }
   },
   {
-    "case": "native_package_name",
+    "case": "native_existing_rule_select",
     "releases": [
       "7.7.3",
       "8.9.0",
       "9.4.0"
     ],
-    "why": "native functions return None",
+    "why": "a select() in existing_rule() keeps its lists",
     "library": {
       "prints": [
-        "None"
+        "[\"x\"] + select({\"//a:b\": [\"y\"]}) select"
+      ],
+      "targets": [
+        "cup rule //native_existing_rule_select:a"
+      ]
+    }
+  },
+  {
+    "case": "native_rule",
+    "releases": [
+      "7.7.3",
+      "8.9.0",
+      "9.4.0"
+    ],
+    "why": "no native rules: the call is an error",
+    "library": {
+      "error": "evaluating native_rule/BUILD: native.filegroup() is not supported"
+    }
+  },
+  {
+    "case": "native_top_level_attribute",
+    "releases": [
+      "7.7.3",
+      "8.9.0",
+      "9.4.0"
+    ],
+    "why": "every name exists in native",
+    "library": {
+      "prints": [
+        "<built-in function native.no_such_rule>"
       ]
     }
   },

@@ -1,0 +1,3 @@
+A BUILD file has no Label().
+-- BUILD --
+print(Label("//a:b"))

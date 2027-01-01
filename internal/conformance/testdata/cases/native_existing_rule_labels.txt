@@ -1,0 +1,26 @@
+Labels of an existing rule.
+-- BUILD --
+load(":defs.bzl", "cup", "show")
+
+cup(name = "b")
+
+cup(name = "a", main = "//native_existing_rule_labels:b", deps = [":b", "//x:y", "@bazel_tools//tools:z", "c.txt"])
+
+show()
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {
+    "volume": attr.string(default = "small"),
+    "deps": attr.label_list(),
+    "main": attr.label(),
+    "sizes": attr.string_list(),
+    "options": attr.string_list_dict(),
+    "count": attr.int(),
+    "_hidden": attr.string(default = "x"),
+})
+
+def show():
+    r = native.existing_rule("a")
+    print(repr(r["main"]), r["deps"], type(r["deps"]))

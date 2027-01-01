@@ -1,0 +1,10 @@
+A native rule called from a macro.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+
+def show():
+    native.filegroup(name = "a", srcs = [])
+    print(native.existing_rule("a")["kind"])

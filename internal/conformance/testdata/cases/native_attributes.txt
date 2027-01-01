@@ -1,0 +1,10 @@
+Looking for names in native.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+
+def show():
+    print(hasattr(native, "filegroup"), hasattr(native, "no_such_rule"), type(native.glob))
+    print(getattr(native, "no_such_rule", "none"))

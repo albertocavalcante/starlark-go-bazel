@@ -1,0 +1,5 @@
+native.package_name() needs a BUILD file.
+-- BUILD --
+load(":defs.bzl", "unused")
+-- defs.bzl --
+unused = native.package_name()

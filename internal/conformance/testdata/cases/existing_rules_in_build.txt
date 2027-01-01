@@ -1,0 +1,3 @@
+existing_rules() in a BUILD file.
+-- BUILD --
+print(len(existing_rules()), package_name())
