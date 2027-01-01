@@ -116,6 +116,8 @@ func starlarkToGo(v starlark.Value) any {
 			}
 		}
 		return result
+	case *types.Label:
+		return x.Display()
 	default:
 		return v.String()
 	}

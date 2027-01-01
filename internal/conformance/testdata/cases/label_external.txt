@@ -1,0 +1,10 @@
+A label in another repository.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    a = Label("@bazel_tools//tools/cpp:toolchain_type")
+    print(a, str(a))
+    print(a.repo_name, a.workspace_root, a.package, a.name)

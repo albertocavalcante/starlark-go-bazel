@@ -71,18 +71,19 @@ func ParseLabel(s string) (*Label, error) {
 	return l, nil
 }
 
-// String returns the Starlark representation.
+// String returns the text that str() gives in Bazel, such as "@@//pkg:target" or
+// "@@repo//pkg:target". Use Display for a label as people write it.
 func (l *Label) String() string {
-	var sb strings.Builder
-	if l.repo != "" {
-		sb.WriteString("@")
-		sb.WriteString(l.repo)
+	return "@@" + l.repo + "//" + l.pkg + ":" + l.name
+}
+
+// Display returns the label as people write it, such as "//pkg:target" or
+// "@repo//pkg:target".
+func (l *Label) Display() string {
+	if l.repo == "" {
+		return "//" + l.pkg + ":" + l.name
 	}
-	sb.WriteString("//")
-	sb.WriteString(l.pkg)
-	sb.WriteString(":")
-	sb.WriteString(l.name)
-	return sb.String()
+	return "@" + l.repo + "//" + l.pkg + ":" + l.name
 }
 
 // Type returns "Label".

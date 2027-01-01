@@ -326,6 +326,8 @@ func makeBzlPredeclared() starlark.StringDict {
 		// execute BUILD-context functions.
 		"native": newNativeStub(),
 		"type":   starlark.NewBuiltin("type", typeBuiltin),
+		"print":  starlark.NewBuiltin("print", printBuiltin),
+		"repr":   starlark.NewBuiltin("repr", reprBuiltin),
 		"True":   starlark.True,
 		"False":  starlark.False,
 		"None":   starlark.None,
@@ -367,6 +369,8 @@ func makeBuildPredeclared() starlark.StringDict {
 		"exports_files": starlark.NewBuiltin("exports_files", ExportsFilesBuiltin),
 		"glob":          starlark.NewBuiltin("glob", GlobBuiltin),
 		"type":          starlark.NewBuiltin("type", typeBuiltin),
+		"print":         starlark.NewBuiltin("print", printBuiltin),
+		"repr":          starlark.NewBuiltin("repr", reprBuiltin),
 		"True":          starlark.True,
 		"False":         starlark.False,
 		"None":          starlark.None,

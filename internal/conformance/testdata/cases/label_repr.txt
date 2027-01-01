@@ -1,0 +1,12 @@
+Text made from a label with repr(), %r and in a list.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    a = Label("//a:b")
+    print(repr(a))
+    print("%r" % a)
+    print([a])
+    print(str([a]))

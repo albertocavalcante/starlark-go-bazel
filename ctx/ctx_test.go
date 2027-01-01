@@ -18,8 +18,8 @@ func TestNewCtx(t *testing.T) {
 		BuildFilePath: "pkg/BUILD",
 	})
 
-	if ctx.Label().String() != "//pkg:target" {
-		t.Errorf("expected label //pkg:target, got %s", ctx.Label().String())
+	if ctx.Label().Display() != "//pkg:target" {
+		t.Errorf("expected label //pkg:target, got %s", ctx.Label().Display())
 	}
 
 	if ctx.Type() != "ctx" {
@@ -45,8 +45,8 @@ func TestCtxLabel(t *testing.T) {
 		t.Fatalf("expected *types.Label, got %T", v)
 	}
 
-	if l.String() != "//foo/bar:baz" {
-		t.Errorf("expected //foo/bar:baz, got %s", l.String())
+	if l.Display() != "//foo/bar:baz" {
+		t.Errorf("expected //foo/bar:baz, got %s", l.Display())
 	}
 }
 
@@ -418,6 +418,28 @@ func TestActionsExpandTemplate(t *testing.T) {
 	}
 }
 
+// Command lines have labels as people write them, not as str() gives them.
+func TestActionsArgsWithLabels(t *testing.T) {
+	label, err := types.ParseLabel("//pkg:target")
+	if err != nil {
+		t.Fatal(err)
+	}
+	args := &Args{}
+	for method, value := range map[string]starlark.Value{"add": label, "add_all": starlark.NewList([]starlark.Value{label})} {
+		args.values = nil
+		fn, err := args.Attr(method)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := starlark.Call(&starlark.Thread{}, fn, starlark.Tuple{value}, nil); err != nil {
+			t.Fatal(err)
+		}
+		if got := args.Values(); len(got) != 1 || got[0] != "//pkg:target" {
+			t.Errorf("%s: values = %q, want //pkg:target", method, got)
+		}
+	}
+}
+
 func TestActionsArgs(t *testing.T) {
 	label, _ := types.ParseLabel("//pkg:target")
 	ctx := NewCtx(CtxConfig{Label: label})
@@ -609,8 +631,8 @@ func TestCtxPackageRelativeLabel(t *testing.T) {
 	}
 
 	l := result.(*types.Label)
-	if l.String() != "//pkg/sub:other" {
-		t.Errorf("expected //pkg/sub:other, got %s", l.String())
+	if l.Display() != "//pkg/sub:other" {
+		t.Errorf("expected //pkg/sub:other, got %s", l.Display())
 	}
 
 	// Test with absolute label
@@ -620,8 +642,8 @@ func TestCtxPackageRelativeLabel(t *testing.T) {
 	}
 
 	l2 := result2.(*types.Label)
-	if l2.String() != "//other:target" {
-		t.Errorf("expected //other:target, got %s", l2.String())
+	if l2.Display() != "//other:target" {
+		t.Errorf("expected //other:target, got %s", l2.Display())
 	}
 
 	// Test with existing Label
