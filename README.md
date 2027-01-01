@@ -133,6 +133,7 @@ go test ./modulefile -run '^$' -bench . -benchmem
 | [`providers`](providers/) | DefaultInfo, OutputGroupInfo, Runfiles |
 | [`eval`](eval/) | Evaluation engine for .bzl and BUILD files |
 | [`loader`](loader/) | Module loading with caching and cycle detection |
+| [`semantics`](semantics/) | Bazel's Starlark language flags and their defaults, for each release from 7.0.0 to 9.4.0. Evaluation does not use them yet |
 | [`analysis`](analysis/) | Introspection and pretty-printing utilities |
 | [`wasm`](wasm/) | WebAssembly/JavaScript bindings |
 
