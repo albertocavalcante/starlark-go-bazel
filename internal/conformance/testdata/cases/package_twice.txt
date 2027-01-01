@@ -1,0 +1,5 @@
+package() can be called once.
+-- BUILD --
+package(default_testonly = True)
+
+package(default_testonly = True)

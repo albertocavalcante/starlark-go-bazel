@@ -1,0 +1,8 @@
+struct.to_json() was removed in Bazel 8.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    print(struct(a = 1).to_json())

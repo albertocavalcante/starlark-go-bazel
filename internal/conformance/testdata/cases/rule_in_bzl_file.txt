@@ -1,0 +1,14 @@
+A rule can only be called while a BUILD file is evaluated.
+-- BUILD --
+load(":defs.bzl", "unused")
+-- defs.bzl --
+load(":rules.bzl", "cup")
+
+unused = 1
+
+cup(name = "a")
+-- rules.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {"volume": attr.string(default = "small")})

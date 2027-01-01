@@ -1,0 +1,7 @@
+Loaded values cannot change.
+-- BUILD --
+load(":defs.bzl", "sizes")
+
+sizes.append("large")
+-- defs.bzl --
+sizes = ["small"]

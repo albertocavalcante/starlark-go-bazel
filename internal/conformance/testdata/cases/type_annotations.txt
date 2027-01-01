@@ -1,0 +1,8 @@
+Types in a function signature.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show(1)
+-- defs.bzl --
+def show(x: int):
+    print(x)

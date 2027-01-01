@@ -1,0 +1,8 @@
+glob() finds files and sorts them.
+-- BUILD --
+print(glob(["*.txt"]))
+
+print(glob(["*.txt"], exclude = ["a.txt"]))
+-- b.txt --
+-- a.txt --
+-- c.md --

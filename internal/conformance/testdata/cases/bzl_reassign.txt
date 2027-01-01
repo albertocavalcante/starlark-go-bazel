@@ -1,0 +1,7 @@
+A .bzl file cannot assign a global twice.
+-- BUILD --
+load(":defs.bzl", "x")
+-- defs.bzl --
+x = 1
+
+x = 2

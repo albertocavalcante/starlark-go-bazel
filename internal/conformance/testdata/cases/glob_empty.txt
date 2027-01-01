@@ -1,0 +1,3 @@
+glob() without a match is an error since Bazel 8.
+-- BUILD --
+print(glob(["*.txt"]))

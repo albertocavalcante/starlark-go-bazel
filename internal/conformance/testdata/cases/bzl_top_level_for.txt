@@ -1,0 +1,8 @@
+A .bzl file cannot have a for statement outside a function.
+-- BUILD --
+load(":defs.bzl", "unused")
+-- defs.bzl --
+unused = 1
+
+for x in [1]:
+    print(x)

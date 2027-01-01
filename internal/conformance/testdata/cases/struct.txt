@@ -1,0 +1,11 @@
+struct values.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    s = struct(b = 2, a = "x")
+    print(s)
+    print(s.a, s.b, hasattr(s, "c"))
+    print(s == struct(a = "x", b = 2))

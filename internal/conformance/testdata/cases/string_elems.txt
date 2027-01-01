@@ -1,0 +1,9 @@
+string.elems() is a list.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    print("abc".elems())
+    print("abc".elems()[1:])

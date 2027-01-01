@@ -1,0 +1,21 @@
+# Cases where this library differs from Bazel: CASE RELEASE... # What the library does.
+build_no_def          7.7.3 8.9.0 9.4.0 # def is accepted in BUILD files
+glob_empty            8.9.0 9.4.0       # glob() always returns []
+glob_files            7.7.3 8.9.0 9.4.0 # glob() always returns []
+json                  7.7.3 8.9.0 9.4.0 # no json module
+label                 7.7.3 8.9.0 9.4.0 # Label(":x") is refused
+label_relative        7.7.3 8.9.0 9.4.0 # no Label.relative()
+native_existing_rules 7.7.3 8.9.0 9.4.0 # native functions return None
+native_package_name   7.7.3 8.9.0 9.4.0 # native functions return None
+package_twice         7.7.3 8.9.0 9.4.0 # the second package() is accepted
+provider              7.7.3 8.9.0 9.4.0 # other text for providers and their instances
+provider_fields_dict  7.7.3 8.9.0 9.4.0 # a dict of fields is refused
+rule_empty_name       7.7.3 8.9.0 9.4.0 # an empty name is accepted
+rule_in_bzl_file      7.7.3 8.9.0 9.4.0 # the call is ignored
+rule_returns_none     7.7.3 8.9.0 9.4.0 # a rule call returns the target
+select                7.7.3 8.9.0 9.4.0 # no select()
+set                   8.9.0 9.4.0       # no set()
+string_elems          7.7.3 8.9.0 9.4.0 # elems() is not a list
+struct_to_json        7.7.3             # no to_json(), which Bazel 7 has
+symbolic_macro        8.9.0 9.4.0       # no macro()
+type_annotations      8.9.0 9.4.0       # types are a syntax error

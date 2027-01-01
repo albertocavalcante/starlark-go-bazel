@@ -1,0 +1,5 @@
+A name that starts with _ cannot be loaded.
+-- BUILD --
+load(":defs.bzl", "_hidden")
+-- defs.bzl --
+_hidden = 1

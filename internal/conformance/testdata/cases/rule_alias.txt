@@ -1,0 +1,14 @@
+A rule keeps the name of its first assignment.
+-- BUILD --
+load(":defs.bzl", "cup", "mug")
+
+cup(name = "a")
+
+mug(name = "b")
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {"volume": attr.string(default = "small")})
+
+mug = cup

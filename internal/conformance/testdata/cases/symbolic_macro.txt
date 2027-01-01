@@ -1,0 +1,15 @@
+macro() exists since Bazel 8.
+-- BUILD --
+load(":defs.bzl", "cups")
+
+cups(name = "a")
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {"volume": attr.string(default = "small")})
+
+def _cups_impl(name, visibility):
+    cup(name = name + "_one", visibility = visibility)
+
+cups = macro(implementation = _cups_impl)

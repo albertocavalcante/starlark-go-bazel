@@ -1,0 +1,15 @@
+Every rule has some attributes of its own.
+-- BUILD --
+load(":defs.bzl", "cup")
+
+cup(
+    name = "a",
+    tags = ["manual"],
+    testonly = True,
+    visibility = ["//visibility:public"],
+)
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {"volume": attr.string(default = "small")})

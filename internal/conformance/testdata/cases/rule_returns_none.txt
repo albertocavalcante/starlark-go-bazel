@@ -1,0 +1,13 @@
+A rule call returns None.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {"volume": attr.string(default = "small")})
+
+def show():
+    print(type(cup(name = "a")))

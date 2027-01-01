@@ -1,0 +1,11 @@
+Label parts and text.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    l = Label("//glass/blue:cup")
+    print(l)
+    print(l.package, l.name)
+    print(Label(":cup"))

@@ -1,0 +1,3 @@
+glob() without a match, allowed.
+-- BUILD --
+print(glob(["*.txt"], allow_empty = True))
