@@ -376,11 +376,11 @@ func (m *attrModule) Attr(name string) (starlark.Value, error) {
 	case "string_dict":
 		return starlark.NewBuiltin("attr.string_dict", attrFactory(types.AttrTypeStringDict)), nil
 	case "string_list_dict":
-		return starlark.NewBuiltin("attr.string_list_dict", attrFactory(types.AttrTypeStringDict)), nil
+		return starlark.NewBuiltin("attr.string_list_dict", attrFactory(types.AttrTypeStringListDict)), nil
 	case "int":
 		return starlark.NewBuiltin("attr.int", attrFactory(types.AttrTypeInt)), nil
 	case "int_list":
-		return starlark.NewBuiltin("attr.int_list", attrFactory(types.AttrTypeInt)), nil
+		return starlark.NewBuiltin("attr.int_list", attrFactory(types.AttrTypeIntList)), nil
 	case "bool":
 		return starlark.NewBuiltin("attr.bool", attrFactory(types.AttrTypeBool)), nil
 	case "label":
@@ -388,7 +388,7 @@ func (m *attrModule) Attr(name string) (starlark.Value, error) {
 	case "label_list":
 		return starlark.NewBuiltin("attr.label_list", attrFactory(types.AttrTypeLabelList)), nil
 	case "label_keyed_string_dict":
-		return starlark.NewBuiltin("attr.label_keyed_string_dict", attrFactory(types.AttrTypeLabel)), nil
+		return starlark.NewBuiltin("attr.label_keyed_string_dict", attrFactory(types.AttrTypeLabelKeyedStringDict)), nil
 	case "output":
 		return starlark.NewBuiltin("attr.output", attrFactory(types.AttrTypeOutput)), nil
 	case "output_list":
@@ -426,6 +426,14 @@ func attrFactory(attrType types.AttrType) func(*starlark.Thread, *starlark.Built
 					desc.Mandatory = bool(b)
 				}
 			case "default":
+				// A function computes the default later.
+				if _, isFunction := val.(starlark.Callable); val != starlark.None && !isFunction {
+					converted, err := attrType.Convert(val)
+					if err != nil {
+						return nil, fmt.Errorf("%s: parameter 'default': %w", b.Name(), err)
+					}
+					val = converted
+				}
 				desc.Default = val
 			case "doc":
 				if s, ok := val.(starlark.String); ok {

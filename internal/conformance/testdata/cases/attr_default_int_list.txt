@@ -1,0 +1,21 @@
+Defaults of lists and dicts.
+-- BUILD --
+load(":defs.bzl", "cup", "show")
+
+cup(name = "a")
+
+show("sizes", "lids", "size")
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {
+    "sizes": attr.int_list(default = [3]),
+    "lids": attr.string_list_dict(default = {"x": ["y"]}),
+    "size": attr.int(default = 4),
+})
+
+def show(*names):
+    r = native.existing_rule("a")
+    for name in names:
+        print(name, repr(r.get(name)))

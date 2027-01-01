@@ -1,0 +1,17 @@
+A number as a value in a dict of strings.
+-- BUILD --
+load(":defs.bzl", "cup")
+
+cup(name = "a", words = {"a": 1})
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {
+    "words": attr.string_dict(),
+})
+
+def show(*names):
+    r = native.existing_rule("a")
+    for name in names:
+        print(name, repr(r.get(name)))

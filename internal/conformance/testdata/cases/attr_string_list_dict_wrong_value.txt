@@ -1,0 +1,12 @@
+A string instead of a list in a dict of lists.
+-- BUILD --
+load(":defs.bzl", "cup")
+
+cup(name = "a", lids = {"x": "1"})
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {
+    "lids": attr.string_list_dict(),
+})

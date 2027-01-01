@@ -1,0 +1,12 @@
+The number 2 for a bool.
+-- BUILD --
+load(":defs.bzl", "cup")
+
+cup(name = "a", lid = 2)
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {
+    "lid": attr.bool(),
+})

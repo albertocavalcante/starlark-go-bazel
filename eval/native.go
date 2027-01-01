@@ -95,9 +95,9 @@ func emptyValue(attrType types.AttrType, isNone bool) starlark.Value {
 			types.AttrTypeInt:    starlark.MakeInt(0),
 			types.AttrTypeBool:   starlark.False,
 		}[attrType]
-	case types.AttrTypeLabelList, types.AttrTypeStringList, types.AttrTypeOutputList, "int_list":
+	case types.AttrTypeLabelList, types.AttrTypeStringList, types.AttrTypeOutputList, types.AttrTypeIntList:
 		return starlark.Tuple{}
-	case types.AttrTypeStringDict, "string_list_dict", "label_keyed_string_dict":
+	case types.AttrTypeStringDict, types.AttrTypeStringListDict, types.AttrTypeLabelKeyedStringDict:
 		return starlark.NewDict(0)
 	}
 	return nil

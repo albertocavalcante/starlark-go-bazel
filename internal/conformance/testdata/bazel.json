@@ -1,5 +1,95 @@
 {
   "7.7.3": {
+    "attr_bool_number_two": {
+      "error": "//attr_bool_number_two:a: boolean is not one of [0, 1]"
+    },
+    "attr_bool_numbers": {
+      "prints": [
+        "lid True",
+        "warm False"
+      ],
+      "targets": [
+        "cup rule //attr_bool_numbers:a"
+      ]
+    },
+    "attr_default_int_list": {
+      "prints": [
+        "sizes (3,)",
+        "lids {\"x\": (\"y\",)}",
+        "size 4"
+      ],
+      "targets": [
+        "cup rule //attr_default_int_list:a"
+      ]
+    },
+    "attr_default_int_wrong": {
+      "error": "in call to int(), parameter 'default' got value of type 'string', want 'int'"
+    },
+    "attr_default_list_wrong_element": {
+      "error": "expected value of type 'string' for element 0 of parameter 'default' of attribute 'label_list', but got 1 (int)"
+    },
+    "attr_default_wrong_type": {
+      "error": "in call to label(), parameter 'default' got value of type 'int', want 'Label, string, LateBoundDefault, function, or NoneType'"
+    },
+    "attr_empty_list": {
+      "targets": [
+        "cup rule //attr_empty_list:a"
+      ]
+    },
+    "attr_int_from_bool": {
+      "error": "//attr_int_from_bool:a: expected value of type 'int' for attribute 'size' in 'cup' rule, but got True (bool)"
+    },
+    "attr_int_list_wrong_element": {
+      "error": "//attr_int_list_wrong_element:a: expected value of type 'int' for element 0 of attribute 'sizes' in 'cup' rule, but got \"1\" (string)"
+    },
+    "attr_int_too_large": {
+      "error": "//attr_int_too_large:a: for attribute 'size' in 'cup' rule, got 3000000000, want value in signed 32-bit range"
+    },
+    "attr_list_wrong_element": {
+      "error": "//attr_list_wrong_element:a: expected value of type 'string' for element 0 of attribute 'deps' in 'cup' rule, but got 1 (int)"
+    },
+    "attr_none": {
+      "prints": [
+        "sizes (3,)",
+        "words (\"w\",)",
+        "lid True",
+        "named {}"
+      ],
+      "targets": [
+        "cup rule //attr_none:a"
+      ]
+    },
+    "attr_none_element": {
+      "error": "//attr_none_element:a: expected value of type 'string' for element 0 of attribute 'words' in 'cup' rule, but got None (NoneType)"
+    },
+    "attr_positional_default": {
+      "error": "int() got unexpected positional argument"
+    },
+    "attr_set_value": {
+      "targets": [
+        "cup rule //attr_set_value:a"
+      ]
+    },
+    "attr_string_dict_wrong_value": {
+      "error": "//attr_string_dict_wrong_value:a: expected value of type 'string' for dict value element, but got 1 (int)"
+    },
+    "attr_string_list_dict_wrong_value": {
+      "error": "//attr_string_list_dict_wrong_value:a: expected value of type 'list(string)' for dict value element, but got \"1\" (string)"
+    },
+    "attr_string_list_wrong_element": {
+      "error": "//attr_string_list_wrong_element:a: expected value of type 'string' for element 0 of attribute 'words' in 'cup' rule, but got 1 (int)"
+    },
+    "attr_types": {
+      "prints": [
+        "sizes (1, 2)",
+        "lids {\"x\": (\"1\", \"2\")}",
+        "words (\"a\", \"b\")",
+        "labels {\"x\": \"b\"}"
+      ],
+      "targets": [
+        "cup rule //attr_types:a"
+      ]
+    },
     "build_comprehension": {
       "prints": [
         "[1, 2]"
@@ -729,6 +819,96 @@
     }
   },
   "8.9.0": {
+    "attr_bool_number_two": {
+      "error": "//attr_bool_number_two:a: expected one of [False, True, 0, 1] for attribute 'lid' of 'cup', but got 2 (int)"
+    },
+    "attr_bool_numbers": {
+      "prints": [
+        "lid True",
+        "warm False"
+      ],
+      "targets": [
+        "cup rule //attr_bool_numbers:a"
+      ]
+    },
+    "attr_default_int_list": {
+      "prints": [
+        "sizes (3,)",
+        "lids {\"x\": (\"y\",)}",
+        "size 4"
+      ],
+      "targets": [
+        "cup rule //attr_default_int_list:a"
+      ]
+    },
+    "attr_default_int_wrong": {
+      "error": "in call to int(), parameter 'default' got value of type 'string', want 'int'"
+    },
+    "attr_default_list_wrong_element": {
+      "error": "expected value of type 'string' for element 0 of parameter 'default' of attribute 'label_list', but got 1 (int)"
+    },
+    "attr_default_wrong_type": {
+      "error": "in call to label(), parameter 'default' got value of type 'int', want 'Label, string, LateBoundDefault, function, or NoneType'"
+    },
+    "attr_empty_list": {
+      "targets": [
+        "cup rule //attr_empty_list:a"
+      ]
+    },
+    "attr_int_from_bool": {
+      "error": "//attr_int_from_bool:a: expected value of type 'int' for attribute 'size' of 'cup', but got True (bool)"
+    },
+    "attr_int_list_wrong_element": {
+      "error": "//attr_int_list_wrong_element:a: expected value of type 'int' for element 0 of attribute 'sizes' of 'cup', but got \"1\" (string)"
+    },
+    "attr_int_too_large": {
+      "error": "//attr_int_too_large:a: for attribute 'size' of 'cup', got 3000000000, want value in signed 32-bit range"
+    },
+    "attr_list_wrong_element": {
+      "error": "//attr_list_wrong_element:a: expected value of type 'string' for element 0 of attribute 'deps' of 'cup', but got 1 (int)"
+    },
+    "attr_none": {
+      "prints": [
+        "sizes (3,)",
+        "words (\"w\",)",
+        "lid True",
+        "named {}"
+      ],
+      "targets": [
+        "cup rule //attr_none:a"
+      ]
+    },
+    "attr_none_element": {
+      "error": "//attr_none_element:a: expected value of type 'string' for element 0 of attribute 'words' of 'cup', but got None (NoneType)"
+    },
+    "attr_positional_default": {
+      "error": "int() got unexpected positional argument"
+    },
+    "attr_set_value": {
+      "targets": [
+        "cup rule //attr_set_value:a"
+      ]
+    },
+    "attr_string_dict_wrong_value": {
+      "error": "//attr_string_dict_wrong_value:a: expected value of type 'string' for dict value element, but got 1 (int)"
+    },
+    "attr_string_list_dict_wrong_value": {
+      "error": "//attr_string_list_dict_wrong_value:a: expected value of type 'list(string)' for dict value element, but got \"1\" (string)"
+    },
+    "attr_string_list_wrong_element": {
+      "error": "//attr_string_list_wrong_element:a: expected value of type 'string' for element 0 of attribute 'words' of 'cup', but got 1 (int)"
+    },
+    "attr_types": {
+      "prints": [
+        "sizes (1, 2)",
+        "lids {\"x\": (\"1\", \"2\")}",
+        "words (\"a\", \"b\")",
+        "labels {\"x\": \"b\"}"
+      ],
+      "targets": [
+        "cup rule //attr_types:a"
+      ]
+    },
     "build_comprehension": {
       "prints": [
         "[1, 2]"
@@ -1450,6 +1630,96 @@
     }
   },
   "9.4.0": {
+    "attr_bool_number_two": {
+      "error": "//attr_bool_number_two:a: expected one of [False, True, 0, 1] for attribute 'lid' of 'cup', but got 2 (int)"
+    },
+    "attr_bool_numbers": {
+      "prints": [
+        "lid True",
+        "warm False"
+      ],
+      "targets": [
+        "cup rule //attr_bool_numbers:a"
+      ]
+    },
+    "attr_default_int_list": {
+      "prints": [
+        "sizes (3,)",
+        "lids {\"x\": (\"y\",)}",
+        "size 4"
+      ],
+      "targets": [
+        "cup rule //attr_default_int_list:a"
+      ]
+    },
+    "attr_default_int_wrong": {
+      "error": "in call to int(), parameter 'default' got value of type 'string', want 'int'"
+    },
+    "attr_default_list_wrong_element": {
+      "error": "expected value of type 'string' for element 0 of parameter 'default' of attribute 'label_list', but got 1 (int)"
+    },
+    "attr_default_wrong_type": {
+      "error": "in call to label(), parameter 'default' got value of type 'int', want 'Label, string, LateBoundDefault, function, or NoneType'"
+    },
+    "attr_empty_list": {
+      "targets": [
+        "cup rule //attr_empty_list:a"
+      ]
+    },
+    "attr_int_from_bool": {
+      "error": "//attr_int_from_bool:a: expected value of type 'int' for attribute 'size' of 'cup', but got True (bool)"
+    },
+    "attr_int_list_wrong_element": {
+      "error": "//attr_int_list_wrong_element:a: expected value of type 'int' for element 0 of attribute 'sizes' of 'cup', but got \"1\" (string)"
+    },
+    "attr_int_too_large": {
+      "error": "//attr_int_too_large:a: for attribute 'size' of 'cup', got 3000000000, want value in signed 32-bit range"
+    },
+    "attr_list_wrong_element": {
+      "error": "//attr_list_wrong_element:a: expected value of type 'string' for element 0 of attribute 'deps' of 'cup', but got 1 (int)"
+    },
+    "attr_none": {
+      "prints": [
+        "sizes (3,)",
+        "words (\"w\",)",
+        "lid True",
+        "named {}"
+      ],
+      "targets": [
+        "cup rule //attr_none:a"
+      ]
+    },
+    "attr_none_element": {
+      "error": "//attr_none_element:a: expected value of type 'string' for element 0 of attribute 'words' of 'cup', but got None (NoneType)"
+    },
+    "attr_positional_default": {
+      "error": "int() got unexpected positional argument"
+    },
+    "attr_set_value": {
+      "targets": [
+        "cup rule //attr_set_value:a"
+      ]
+    },
+    "attr_string_dict_wrong_value": {
+      "error": "//attr_string_dict_wrong_value:a: expected value of type 'string' for dict value element, but got 1 (int)"
+    },
+    "attr_string_list_dict_wrong_value": {
+      "error": "//attr_string_list_dict_wrong_value:a: expected value of type 'list(string)' for dict value element, but got \"1\" (string)"
+    },
+    "attr_string_list_wrong_element": {
+      "error": "//attr_string_list_wrong_element:a: expected value of type 'string' for element 0 of attribute 'words' of 'cup', but got 1 (int)"
+    },
+    "attr_types": {
+      "prints": [
+        "sizes (1, 2)",
+        "lids {\"x\": (\"1\", \"2\")}",
+        "words (\"a\", \"b\")",
+        "labels {\"x\": \"b\"}"
+      ],
+      "targets": [
+        "cup rule //attr_types:a"
+      ]
+    },
     "build_comprehension": {
       "prints": [
         "[1, 2]"

@@ -1,0 +1,12 @@
+A string in a list of numbers.
+-- BUILD --
+load(":defs.bzl", "cup")
+
+cup(name = "a", sizes = ["1"])
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {
+    "sizes": attr.int_list(),
+})
