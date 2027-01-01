@@ -1,5 +1,21 @@
 [
   {
+    "case": "attr_select_bool_number",
+    "releases": [
+      "8.9.0",
+      "9.4.0"
+    ],
+    "why": "since Bazel 8, a select() with only a default is its value",
+    "library": {
+      "prints": [
+        "lid select({\"//conditions:default\": True})"
+      ],
+      "targets": [
+        "cup rule //attr_select_bool_number:a"
+      ]
+    }
+  },
+  {
     "case": "depset_elements",
     "releases": [
       "7.7.3",

@@ -21,11 +21,11 @@ func (t AttrType) Convert(value starlark.Value) (starlark.Value, error) {
 	case AttrTypeOutputList:
 		return convertList(AttrTypeOutput, value)
 	case AttrTypeStringDict:
-		return value, checkDict(AttrTypeString, AttrTypeString, value)
+		return convertDict(AttrTypeString, AttrTypeString, value)
 	case AttrTypeStringListDict:
-		return value, checkDict(AttrTypeString, AttrTypeStringList, value)
+		return convertDict(AttrTypeString, AttrTypeStringList, value)
 	case AttrTypeLabelKeyedStringDict:
-		return value, checkDict(AttrTypeLabel, AttrTypeString, value)
+		return convertDict(AttrTypeLabel, AttrTypeString, value)
 	case AttrTypeBool:
 		return convertBool(value)
 	}
@@ -94,18 +94,29 @@ func convertList(element AttrType, value starlark.Value) (starlark.Value, error)
 	return starlark.NewList(items), nil
 }
 
-func checkDict(key, element AttrType, value starlark.Value) error {
+// convertDict keeps the dict itself if its values need no change.
+func convertDict(key, element AttrType, value starlark.Value) (starlark.Value, error) {
 	dict, ok := value.(*starlark.Dict)
 	if !ok {
-		return fmt.Errorf("expected dict, got %s", value.Type())
+		return nil, fmt.Errorf("expected dict, got %s", value.Type())
 	}
+	converted := starlark.NewDict(dict.Len())
+	changed := false
 	for k, v := range dict.Entries() {
 		if err := key.checkSingle(k); err != nil {
-			return fmt.Errorf("key %s: %w", k, err)
+			return nil, fmt.Errorf("key %s: %w", k, err)
 		}
-		if _, err := element.Convert(v); err != nil {
-			return fmt.Errorf("value of key %s: %w", k, err)
+		newValue, err := element.Convert(v)
+		if err != nil {
+			return nil, fmt.Errorf("value of key %s: %w", k, err)
 		}
+		if err := converted.SetKey(k, newValue); err != nil {
+			return nil, err
+		}
+		changed = changed || newValue.Type() != v.Type()
 	}
-	return nil
+	if changed {
+		return converted, nil
+	}
+	return dict, nil
 }

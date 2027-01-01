@@ -1,0 +1,13 @@
+A private attribute of an aspect without a default.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def _impl(target, ctx):
+    return []
+
+sip = aspect(implementation = _impl, attrs = {"_word": attr.string()})
+
+def show():
+    print(type(sip))

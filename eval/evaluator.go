@@ -429,6 +429,10 @@ func attrFactory(attrType types.AttrType) func(*starlark.Thread, *starlark.Built
 				// A function computes the default later.
 				if _, isFunction := val.(starlark.Callable); val != starlark.None && !isFunction {
 					converted, err := attrType.Convert(val)
+					if _, isNumber := val.(starlark.Int); isNumber && attrType == types.AttrTypeBool {
+						// Only the value of a target can be 0 or 1.
+						err = fmt.Errorf("expected bool, got int")
+					}
 					if err != nil {
 						return nil, fmt.Errorf("%s: parameter 'default': %w", b.Name(), err)
 					}

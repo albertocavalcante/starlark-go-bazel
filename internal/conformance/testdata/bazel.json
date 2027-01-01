@@ -1,5 +1,18 @@
 {
   "7.7.3": {
+    "aspect_private_dict": {
+      "prints": [
+        "Aspect"
+      ]
+    },
+    "aspect_private_no_default": {
+      "prints": [
+        "Aspect"
+      ]
+    },
+    "aspect_public_list": {
+      "error": "Aspect parameter attribute 'sizes' must have type 'bool', 'int' or 'string'."
+    },
     "attr_bool_number_two": {
       "error": "//attr_bool_number_two:a: boolean is not one of [0, 1]"
     },
@@ -11,6 +24,9 @@
       "targets": [
         "cup rule //attr_bool_numbers:a"
       ]
+    },
+    "attr_default_bool_number": {
+      "error": "in call to bool(), parameter 'default' got value of type 'int', want 'bool'"
     },
     "attr_default_int_list": {
       "prints": [
@@ -45,6 +61,14 @@
     "attr_int_too_large": {
       "error": "//attr_int_too_large:a: for attribute 'size' in 'cup' rule, got 3000000000, want value in signed 32-bit range"
     },
+    "attr_list_from_dict": {
+      "prints": [
+        "words (\"y\", \"x\")"
+      ],
+      "targets": [
+        "cup rule //attr_list_from_dict:a"
+      ]
+    },
     "attr_list_wrong_element": {
       "error": "//attr_list_wrong_element:a: expected value of type 'string' for element 0 of attribute 'deps' in 'cup' rule, but got 1 (int)"
     },
@@ -65,6 +89,14 @@
     "attr_positional_default": {
       "error": "int() got unexpected positional argument"
     },
+    "attr_select_bool_number": {
+      "prints": [
+        "lid select({\"//conditions:default\": True})"
+      ],
+      "targets": [
+        "cup rule //attr_select_bool_number:a"
+      ]
+    },
     "attr_set_value": {
       "targets": [
         "cup rule //attr_set_value:a"
@@ -72,6 +104,14 @@
     },
     "attr_string_dict_wrong_value": {
       "error": "//attr_string_dict_wrong_value:a: expected value of type 'string' for dict value element, but got 1 (int)"
+    },
+    "attr_string_list_dict_of_dicts": {
+      "prints": [
+        "lids {\"x\": (\"y\",)}"
+      ],
+      "targets": [
+        "cup rule //attr_string_list_dict_of_dicts:a"
+      ]
     },
     "attr_string_list_dict_wrong_value": {
       "error": "//attr_string_list_dict_wrong_value:a: expected value of type 'list(string)' for dict value element, but got \"1\" (string)"
@@ -819,6 +859,19 @@
     }
   },
   "8.9.0": {
+    "aspect_private_dict": {
+      "prints": [
+        "Aspect"
+      ]
+    },
+    "aspect_private_no_default": {
+      "prints": [
+        "Aspect"
+      ]
+    },
+    "aspect_public_list": {
+      "error": "Aspect parameter attribute 'sizes' must have type 'bool', 'int' or 'string'."
+    },
     "attr_bool_number_two": {
       "error": "//attr_bool_number_two:a: expected one of [False, True, 0, 1] for attribute 'lid' of 'cup', but got 2 (int)"
     },
@@ -830,6 +883,9 @@
       "targets": [
         "cup rule //attr_bool_numbers:a"
       ]
+    },
+    "attr_default_bool_number": {
+      "error": "in call to bool(), parameter 'default' got value of type 'int', want 'bool'"
     },
     "attr_default_int_list": {
       "prints": [
@@ -864,6 +920,14 @@
     "attr_int_too_large": {
       "error": "//attr_int_too_large:a: for attribute 'size' of 'cup', got 3000000000, want value in signed 32-bit range"
     },
+    "attr_list_from_dict": {
+      "prints": [
+        "words (\"y\", \"x\")"
+      ],
+      "targets": [
+        "cup rule //attr_list_from_dict:a"
+      ]
+    },
     "attr_list_wrong_element": {
       "error": "//attr_list_wrong_element:a: expected value of type 'string' for element 0 of attribute 'deps' of 'cup', but got 1 (int)"
     },
@@ -884,6 +948,14 @@
     "attr_positional_default": {
       "error": "int() got unexpected positional argument"
     },
+    "attr_select_bool_number": {
+      "prints": [
+        "lid True"
+      ],
+      "targets": [
+        "cup rule //attr_select_bool_number:a"
+      ]
+    },
     "attr_set_value": {
       "targets": [
         "cup rule //attr_set_value:a"
@@ -891,6 +963,14 @@
     },
     "attr_string_dict_wrong_value": {
       "error": "//attr_string_dict_wrong_value:a: expected value of type 'string' for dict value element, but got 1 (int)"
+    },
+    "attr_string_list_dict_of_dicts": {
+      "prints": [
+        "lids {\"x\": (\"y\",)}"
+      ],
+      "targets": [
+        "cup rule //attr_string_list_dict_of_dicts:a"
+      ]
     },
     "attr_string_list_dict_wrong_value": {
       "error": "//attr_string_list_dict_wrong_value:a: expected value of type 'list(string)' for dict value element, but got \"1\" (string)"
@@ -1630,6 +1710,19 @@
     }
   },
   "9.4.0": {
+    "aspect_private_dict": {
+      "prints": [
+        "Aspect"
+      ]
+    },
+    "aspect_private_no_default": {
+      "prints": [
+        "Aspect"
+      ]
+    },
+    "aspect_public_list": {
+      "error": "Aspect parameter attribute 'sizes' must have type 'bool', 'int' or 'string'."
+    },
     "attr_bool_number_two": {
       "error": "//attr_bool_number_two:a: expected one of [False, True, 0, 1] for attribute 'lid' of 'cup', but got 2 (int)"
     },
@@ -1641,6 +1734,9 @@
       "targets": [
         "cup rule //attr_bool_numbers:a"
       ]
+    },
+    "attr_default_bool_number": {
+      "error": "in call to bool(), parameter 'default' got value of type 'int', want 'bool'"
     },
     "attr_default_int_list": {
       "prints": [
@@ -1675,6 +1771,14 @@
     "attr_int_too_large": {
       "error": "//attr_int_too_large:a: for attribute 'size' of 'cup', got 3000000000, want value in signed 32-bit range"
     },
+    "attr_list_from_dict": {
+      "prints": [
+        "words (\"y\", \"x\")"
+      ],
+      "targets": [
+        "cup rule //attr_list_from_dict:a"
+      ]
+    },
     "attr_list_wrong_element": {
       "error": "//attr_list_wrong_element:a: expected value of type 'string' for element 0 of attribute 'deps' of 'cup', but got 1 (int)"
     },
@@ -1695,6 +1799,14 @@
     "attr_positional_default": {
       "error": "int() got unexpected positional argument"
     },
+    "attr_select_bool_number": {
+      "prints": [
+        "lid True"
+      ],
+      "targets": [
+        "cup rule //attr_select_bool_number:a"
+      ]
+    },
     "attr_set_value": {
       "targets": [
         "cup rule //attr_set_value:a"
@@ -1702,6 +1814,14 @@
     },
     "attr_string_dict_wrong_value": {
       "error": "//attr_string_dict_wrong_value:a: expected value of type 'string' for dict value element, but got 1 (int)"
+    },
+    "attr_string_list_dict_of_dicts": {
+      "prints": [
+        "lids {\"x\": (\"y\",)}"
+      ],
+      "targets": [
+        "cup rule //attr_string_list_dict_of_dicts:a"
+      ]
     },
     "attr_string_list_dict_wrong_value": {
       "error": "//attr_string_list_dict_wrong_value:a: expected value of type 'list(string)' for dict value element, but got \"1\" (string)"

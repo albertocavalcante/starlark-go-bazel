@@ -565,8 +565,10 @@ func (rc *RuleClass) CallInternal(thread *starlark.Thread, args starlark.Tuple, 
 		if value == starlark.None {
 			continue // The attribute keeps its default.
 		}
-		if _, ok := value.(Configurable); !ok {
-			// It was checked above, so this cannot fail.
+		// It was checked above, so this cannot fail.
+		if configurable, ok := value.(Configurable); ok {
+			value, _ = configurable.ConvertValues(attr.Type.Convert)
+		} else {
 			value, _ = attr.Type.Convert(value)
 		}
 
@@ -623,6 +625,9 @@ type Configurable interface {
 	starlark.Value
 	// PossibleValues returns each value or part of a value that it can have.
 	PossibleValues() []starlark.Value
+	// ConvertValues returns a copy in which each of these values is converted.
+	// None stays, because it stands for the default of the attribute.
+	ConvertValues(convert func(starlark.Value) (starlark.Value, error)) (starlark.Value, error)
 }
 
 // validateAttrValue checks the type of an attribute value and of its elements.

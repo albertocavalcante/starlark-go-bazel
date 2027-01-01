@@ -1,0 +1,17 @@
+The number 1 for a bool, inside a select.
+-- BUILD --
+load(":defs.bzl", "cup", "show")
+
+cup(name = "a", lid = select({"//conditions:default": 1}))
+
+show("lid")
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {"lid": attr.bool()})
+
+def show(*names):
+    r = native.existing_rule("a")
+    for name in names:
+        print(name, repr(r.get(name)))

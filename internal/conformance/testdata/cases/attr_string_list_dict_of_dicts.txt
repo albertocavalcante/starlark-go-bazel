@@ -1,0 +1,17 @@
+A dict instead of a list, in a dict of lists.
+-- BUILD --
+load(":defs.bzl", "cup", "show")
+
+cup(name = "a", lids = {"x": {"y": 1}})
+
+show("lids")
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {"lids": attr.string_list_dict()})
+
+def show(*names):
+    r = native.existing_rule("a")
+    for name in names:
+        print(name, repr(r.get(name)))
