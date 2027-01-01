@@ -1,8 +1,6 @@
 package eval
 
 import (
-	"fmt"
-
 	"go.starlark.net/starlark"
 	"go.starlark.net/syntax"
 )
@@ -27,7 +25,7 @@ func execBuild(thread *starlark.Thread, path string, source []byte, predeclared 
 }
 
 // checkBuildSyntax returns an error for the first thing that Bazel does not
-// allow in BUILD files.
+// allow in BUILD files. The error is a syntax.Error.
 //
 // Reference: DotBazelFileSyntaxChecker.java
 func checkBuildSyntax(file *syntax.File) error {
@@ -36,29 +34,30 @@ func checkBuildSyntax(file *syntax.File) error {
 		if found != nil || node == nil {
 			return false
 		}
-		if message := notInBuildFiles(node); message != "" {
-			start, _ := node.Span()
-			found = fmt.Errorf("%s: %s", start, message)
+		if bad, message := notInBuildFiles(node); bad != nil {
+			start, _ := bad.Span()
+			found = syntax.Error{Pos: start, Msg: message}
 		}
 		return found == nil
 	})
 	return found
 }
 
-func notInBuildFiles(node syntax.Node) string {
+// notInBuildFiles returns the part of a node that is not allowed, and why.
+func notInBuildFiles(node syntax.Node) (syntax.Node, string) {
 	switch node := node.(type) {
 	case *syntax.DefStmt, *syntax.LambdaExpr:
-		return "functions may not be defined in BUILD files. You may move the function to a .bzl file and load it."
+		return node, "functions may not be defined in BUILD files. You may move the function to a .bzl file and load it."
 	case *syntax.ForStmt:
-		return "`for` statements are not allowed in BUILD files. You may inline the loop, move it to a function definition (in a .bzl file), or as a last resort, use a list comprehension."
+		return node, "`for` statements are not allowed in BUILD files. You may inline the loop, move it to a function definition (in a .bzl file), or as a last resort, use a list comprehension."
 	case *syntax.IfStmt:
-		return "`if` statements are not allowed in BUILD files. You may move conditional logic to a function definition (in a .bzl file), or for simple cases, use an if expression."
+		return node, "`if` statements are not allowed in BUILD files. You may move conditional logic to a function definition (in a .bzl file), or for simple cases, use an if expression."
 	case *syntax.CallExpr:
 		for _, arg := range node.Args {
 			if star, ok := arg.(*syntax.UnaryExpr); ok && (star.Op == syntax.STAR || star.Op == syntax.STARSTAR) {
-				return star.Op.String() + " arguments are not allowed in BUILD files. Pass the arguments in explicitly."
+				return star, star.Op.String() + " arguments are not allowed in BUILD files. Pass the arguments in explicitly."
 			}
 		}
 	}
-	return ""
+	return nil, ""
 }
