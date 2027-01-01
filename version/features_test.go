@@ -97,20 +97,27 @@ func TestAsDeltas_WORKSPACEOffAtV9(t *testing.T) {
 	}
 }
 
-// ExperimentalFlag.DefaultAt: all experimental flags default off.
-func TestExperimentalFlag_DefaultsOff(t *testing.T) {
-	flags := []version.ExperimentalFlag{
-		version.FlagRepoCtxExecuteWasm,
-		version.FlagRepoRemoteExec,
-		version.FlagIsolatedExtensionUse,
-		version.FlagNoImplicitWatchLabel,
-		version.FlagEnableDeprecatedLabelAPIs,
+// DefaultAt matches BuildLanguageOptions.java at the latest release of each
+// major version: 7.7.3, 8.9.0 and 9.4.0.
+func TestExperimentalFlags_DefaultAt(t *testing.T) {
+	cases := []struct {
+		flag       version.ExperimentalFlag
+		v7, v8, v9 bool
+	}{
+		{version.FlagRepoCtxExecuteWasm, false, false, false},
+		{version.FlagRepoRemoteExec, false, false, false},
+		{version.FlagIsolatedExtensionUse, false, false, false},
+		{version.FlagNoImplicitWatchLabel, false, true, true},
+		{version.FlagEnableDeprecatedLabelAPIs, true, true, true},
 	}
-	for _, f := range flags {
-		for _, v := range []version.Version{version.V7, version.V8, version.V9} {
-			if f.DefaultAt(v) {
-				t.Errorf("Flag %s defaults true at %s, want false", f, v)
+	for _, c := range cases {
+		for v, want := range map[version.Version]bool{version.V7: c.v7, version.V8: c.v8, version.V9: c.v9} {
+			if got := c.flag.DefaultAt(v); got != want {
+				t.Errorf("%s.DefaultAt(%s) = %v, want %v", c.flag, v, got, want)
 			}
+		}
+		if got := c.flag.DefaultAt(version.Version(0)); got != c.v9 {
+			t.Errorf("%s.DefaultAt(unset) = %v, want %v", c.flag, got, c.v9)
 		}
 	}
 }

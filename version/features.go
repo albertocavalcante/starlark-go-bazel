@@ -120,8 +120,8 @@ const (
 	// isolated extension usages. Still experimental.
 	FlagIsolatedExtensionUse ExperimentalFlag = "experimental_isolated_extension_usages"
 
-	// FlagNoImplicitWatchLabel: --incompatible flag, defaults flip
-	// in a future LTS.
+	// FlagNoImplicitWatchLabel: --incompatible flag, off in Bazel 7 and
+	// on since Bazel 8.0.0.
 	FlagNoImplicitWatchLabel ExperimentalFlag = "incompatible_no_implicit_watch_label"
 
 	// FlagEnableDeprecatedLabelAPIs: --incompatible flag controlling
@@ -131,13 +131,17 @@ const (
 )
 
 // DefaultAt returns the default value of an experimental/incompatible
-// flag at the given Version. Consumers can override per-build via
-// bzl.Options.FeatureFlags. As of the curation date, all experimental
-// flags below default to off at every supported Version.
+// flag at the latest release of the given Version. Consumers can override
+// per-build via bzl.Options.FeatureFlags.
+//
+// Source: BuildLanguageOptions.java at Bazel 7.7.3, 8.9.0 and 9.4.0.
 func (f ExperimentalFlag) DefaultAt(v Version) bool {
 	switch f {
-	case FlagRepoCtxExecuteWasm, FlagRepoRemoteExec, FlagIsolatedExtensionUse,
-		FlagNoImplicitWatchLabel, FlagEnableDeprecatedLabelAPIs:
+	case FlagEnableDeprecatedLabelAPIs:
+		return true
+	case FlagNoImplicitWatchLabel:
+		return v.Resolved() >= V8
+	case FlagRepoCtxExecuteWasm, FlagRepoRemoteExec, FlagIsolatedExtensionUse:
 		return false
 	}
 	return false
