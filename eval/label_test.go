@@ -103,6 +103,17 @@ same = a == b
 	}
 }
 
+// A FileLoader may know a file by one spelling of its label only.
+func TestFailedLoadDoesNotHideAnotherSpelling(t *testing.T) {
+	evaluator := eval.New(eval.Options{FileLoader: mapLoader{"//a:x.bzl": `x = 1`}})
+	if _, err := evaluator.EvalBzl("a/defs.bzl", []byte(`load(":x.bzl", "x")`)); err == nil {
+		t.Fatal("the loader has no :x.bzl, but load() works")
+	}
+	if _, err := evaluator.EvalBzl("a/defs.bzl", []byte(`load("//a:x.bzl", "x")`)); err != nil {
+		t.Error(err)
+	}
+}
+
 // The path given to EvalBzl can be a label.
 func TestEvalBzlWithLabelAsPath(t *testing.T) {
 	for path, want := range map[string]string{

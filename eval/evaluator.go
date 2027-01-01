@@ -255,7 +255,7 @@ func (e *Evaluator) makeLoadFunc() func(thread *starlark.Thread, module string) 
 
 		source, err := e.fileLoader.Load(module)
 		if err != nil {
-			e.cache[key] = &CachedModule{Err: err}
+			// Not cached: another spelling of the same label may load.
 			return nil, err
 		}
 
