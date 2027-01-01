@@ -7,7 +7,10 @@ import (
 
 // execBuild runs a BUILD file, which allows less than a .bzl file.
 func execBuild(thread *starlark.Thread, path string, source []byte, predeclared starlark.StringDict) (starlark.StringDict, error) {
-	file, err := syntax.LegacyFileOptions().Parse(path, source, 0)
+	options := syntax.LegacyFileOptions()
+	// Unlike in a .bzl file, a name can get a new value.
+	options.GlobalReassign = true
+	file, err := options.Parse(path, source, 0)
 	if err != nil {
 		return nil, err
 	}

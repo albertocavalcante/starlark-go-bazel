@@ -1,0 +1,8 @@
+Loading the same name twice into a BUILD file.
+-- BUILD --
+load(":defs.bzl", "x")
+load(":defs.bzl", "x")
+
+print(x)
+-- defs.bzl --
+x = 1

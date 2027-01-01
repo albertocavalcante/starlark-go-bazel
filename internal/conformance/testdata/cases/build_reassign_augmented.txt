@@ -1,0 +1,7 @@
+Adding to a name in a BUILD file.
+-- BUILD --
+x = [1]
+
+x += [2]
+
+print(x)

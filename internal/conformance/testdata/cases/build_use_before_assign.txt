@@ -1,0 +1,5 @@
+Using a name of a BUILD file before it has a value.
+-- BUILD --
+print(x)
+
+x = 1

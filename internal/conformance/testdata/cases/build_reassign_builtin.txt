@@ -1,0 +1,5 @@
+Assigning to a built-in name and then using it.
+-- BUILD --
+glob = 1
+
+print(glob)
