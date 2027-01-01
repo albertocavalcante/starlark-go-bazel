@@ -6,7 +6,6 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"strings"
 )
 
 // Read lists a directory. An entry for a link has the type of its target, and a
@@ -39,7 +38,12 @@ func Read(dir string) ([]fs.DirEntry, error) {
 // checkLink fails if the link leads back to a directory on its own path. That
 // path can go through other links, so that two links cannot form a circle.
 func checkLink(link string) error {
-	end, err := filepath.EvalSymlinks(link)
+	// A relative path would hide the directories above the working directory.
+	link, err := filepath.Abs(link)
+	if err != nil {
+		return err
+	}
+	end, err := os.Stat(link)
 	if err != nil {
 		return err
 	}
@@ -48,13 +52,35 @@ func checkLink(link string) error {
 		if err != nil {
 			return err
 		}
-		relative, err := filepath.Rel(end, realDir)
-		if err == nil && relative != ".." && !strings.HasPrefix(relative, ".."+string(filepath.Separator)) {
+		inside, err := isInside(realDir, end)
+		if err != nil {
+			return err
+		}
+		if inside {
 			return fmt.Errorf("the link %s points to a directory that contains it", link)
 		}
 		if dir == filepath.Dir(dir) {
 			return nil
 		}
+	}
+}
+
+// isInside reports whether dir, a path without links, is the directory end or is
+// below it. It compares files and not names, because a file system can ignore case.
+func isInside(dir string, end fs.FileInfo) (bool, error) {
+	for {
+		info, err := os.Stat(dir)
+		if err != nil {
+			return false, err
+		}
+		if os.SameFile(info, end) {
+			return true, nil
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			return false, nil
+		}
+		dir = parent
 	}
 }
 
