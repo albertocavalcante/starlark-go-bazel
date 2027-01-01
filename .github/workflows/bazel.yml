@@ -16,6 +16,7 @@ jobs:
   record:
     name: Compare with Bazel
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Check out code

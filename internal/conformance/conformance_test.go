@@ -1,12 +1,33 @@
 package conformance
 
 import (
+	"bytes"
+	"encoding/json"
+	"flag"
+	"maps"
+	"os"
+	"reflect"
+	"slices"
 	"strings"
 	"testing"
 )
 
-// TestAgreesWithBazel fails for a new difference, and also for a difference in
-// testdata/known.txt that is gone: then remove its line.
+var update = flag.Bool("update", false, "write the library's current results to testdata/known.json")
+
+const knownPath = "testdata/known.json"
+
+// known is a difference between Bazel and this library that is accepted for now.
+type known struct {
+	Case     string   `json:"case"`
+	Releases []string `json:"releases"`
+	Why      string   `json:"why"`
+	// Library is the exact result of the library, so that an entry cannot hide
+	// another difference in the same case.
+	Library Result `json:"library"`
+}
+
+// TestAgreesWithBazel fails for a new difference, for a known one that changed,
+// and for a known one that is gone: then remove it from testdata/known.json.
 func TestAgreesWithBazel(t *testing.T) {
 	cases, err := Cases()
 	if err != nil {
@@ -16,9 +37,18 @@ func TestAgreesWithBazel(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	known := knownDifferences(t)
+	entries := readKnown(t)
+	accepted := map[string]*known{}
+	for i := range entries {
+		for _, release := range entries[i].Releases {
+			accepted[release+" "+entries[i].Case] = &entries[i]
+		}
+	}
 
 	for _, release := range Releases {
+		if len(recorded[release]) != len(cases) {
+			t.Errorf("Bazel %s has %d results for %d cases. Run go generate ./internal/conformance", release, len(recorded[release]), len(cases))
+		}
 		for _, c := range cases {
 			key := release + " " + c.Name
 			bazel, ok := recorded[release][c.Name]
@@ -26,43 +56,65 @@ func TestAgreesWithBazel(t *testing.T) {
 				t.Errorf("%s: no result from Bazel. Run go generate ./internal/conformance", key)
 				continue
 			}
-			difference := Difference(bazel, Run(c))
+			library := Run(c)
+			difference := Difference(bazel, library)
+			entry := accepted[key]
+			delete(accepted, key)
 			switch {
-			case difference != "" && !known[key]:
+			case difference == "" && entry != nil:
+				t.Errorf("%s: this difference is gone. Remove it from %s", key, knownPath)
+			case difference != "" && entry == nil:
 				t.Errorf("%s: %s", key, difference)
-			case difference == "" && known[key]:
-				t.Errorf("%s: this difference is gone. Remove it from testdata/known.txt", key)
+			case difference != "" && *update:
+				entry.Library = library
+			case difference != "" && !reflect.DeepEqual(entry.Library, library):
+				t.Errorf("%s: the known difference changed: now %+v, was %+v. If that is right, run go test ./internal/conformance -update", key, library, entry.Library)
 			}
-			delete(known, key)
 		}
 	}
-	for key := range known {
-		t.Errorf("testdata/known.txt: no case %q", key)
+	for key := range accepted {
+		t.Errorf("%s: no case %q", knownPath, key)
+	}
+	if *update {
+		writeKnown(t, entries)
 	}
 }
 
-// knownDifferences reads lines "CASE RELEASE...". Text after # is a comment.
-func knownDifferences(t *testing.T) map[string]bool {
-	t.Helper()
-	data, err := testdata.ReadFile("testdata/known.txt")
+func TestOnlyTheComparedReleasesAreRecorded(t *testing.T) {
+	recorded, err := Recorded()
 	if err != nil {
 		t.Fatal(err)
 	}
-	known := map[string]bool{}
-	for line := range strings.Lines(string(data)) {
-		line, _, _ = strings.Cut(line, "#")
-		fields := strings.Fields(line)
-		if len(fields) == 0 {
-			continue
-		}
-		if len(fields) == 1 {
-			t.Errorf("testdata/known.txt: %s has no release", fields[0])
-		}
-		for _, release := range fields[1:] {
-			known[release+" "+fields[0]] = true
-		}
+	if got := slices.Sorted(maps.Keys(recorded)); !slices.Equal(got, Releases) {
+		t.Errorf("recorded releases = %q, want %q", got, Releases)
 	}
-	return known
+}
+
+func readKnown(t *testing.T) []known {
+	t.Helper()
+	data, err := testdata.ReadFile(knownPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var entries []known
+	if err := json.Unmarshal(data, &entries); err != nil {
+		t.Fatal(err)
+	}
+	return entries
+}
+
+func writeKnown(t *testing.T, entries []known) {
+	t.Helper()
+	var encoded bytes.Buffer
+	encoder := json.NewEncoder(&encoded)
+	encoder.SetEscapeHTML(false)
+	encoder.SetIndent("", "  ")
+	if err := encoder.Encode(entries); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(knownPath, encoded.Bytes(), 0o600); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func TestParseCase(t *testing.T) {

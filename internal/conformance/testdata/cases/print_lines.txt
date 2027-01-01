@@ -1,0 +1,7 @@
+print() with several values, and with more than one line.
+-- BUILD --
+print("a", 1, ["b"])
+
+print("first\nsecond")
+
+print("c", "d", sep = "-")

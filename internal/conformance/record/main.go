@@ -14,6 +14,7 @@ import (
 	"log"
 	"os"
 	"os/exec"
+	"os/signal"
 	"path/filepath"
 	"reflect"
 	"regexp"
@@ -29,7 +30,11 @@ func main() {
 	check := flag.Bool("check", false, "fail if Bazel's results differ from the saved ones")
 	releases := flag.String("releases", strings.Join(conformance.Releases, ","), "Bazel releases, separated by commas")
 	flag.Parse()
-	if err := run(context.Background(), *out, *check, strings.Split(*releases, ",")); err != nil {
+	// Stopping the command must still stop Bazel and delete its files.
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	err := run(ctx, *out, *check, strings.Split(*releases, ","))
+	stop()
+	if err != nil {
 		log.Fatal(err)
 	}
 }
@@ -66,12 +71,10 @@ func compare(results conformance.Results) error {
 	}
 	same := true
 	for release, byCase := range results {
-		if !reflect.DeepEqual(byCase, saved[release]) {
-			same = false
-			for name, result := range byCase {
-				if !reflect.DeepEqual(result, saved[release][name]) {
-					log.Printf("Bazel %s, %s: got %+v, saved %+v", release, name, result, saved[release][name])
-				}
+		for name, result := range byCase {
+			if !reflect.DeepEqual(result, saved[release][name]) {
+				same = false
+				log.Printf("Bazel %s, %s: got %+v, saved %+v", release, name, result, saved[release][name])
 			}
 		}
 	}
@@ -95,7 +98,7 @@ func record(ctx context.Context, release string, cases []conformance.Case) (_ ma
 	}
 	b := bazel{release: release, workspace: filepath.Join(temp, "workspace"), outputRoot: filepath.Join(temp, "output")}
 	defer func() {
-		_, _, stopErr := b.command(ctx, "shutdown")
+		_, _, stopErr := b.command(context.WithoutCancel(ctx), "shutdown")
 		err = errors.Join(err, stopErr, removeAll(temp))
 	}()
 
@@ -155,9 +158,15 @@ func (b bazel) command(ctx context.Context, args ...string) (stdout, stderr stri
 }
 
 var (
+	// otherRE matches Bazel's other messages. Any other line after a DEBUG line
+	// belongs to the text of that print().
+	otherRE = regexp.MustCompile(`^(?:ERROR|WARNING|INFO|Loading|Starting|Extracting|Computing|Analyzing)\b`)
 	debugRE = regexp.MustCompile(`^DEBUG: \S+?:\d+:\d+: (.*)$`)
 	errorRE = regexp.MustCompile(`^(?:ERROR: (?:\S+?:\d+:\d+: )?|Error(?: in \w+)?: )(.*)$`)
 )
+
+// loadingFailed is the exit code of "bazel query" when a package has an error.
+const loadingFailed = 7
 
 // traceback starts a call stack. The line with the error comes after it.
 const traceback = "Traceback (most recent call last):"
@@ -171,16 +180,25 @@ func (b bazel) load(ctx context.Context, name string) (conformance.Result, error
 		return conformance.Result{}, err
 	}
 	var result conformance.Result
+	printing := false
 	for line := range strings.Lines(stderr) {
 		line = strings.TrimRight(line, "\n")
 		if m := debugRE.FindStringSubmatch(line); m != nil {
 			result.Prints = append(result.Prints, m[1])
-		} else if m := errorRE.FindStringSubmatch(line); m != nil && (result.Error == "" || result.Error == traceback) {
+			printing = true
+			continue
+		}
+		if printing && !otherRE.MatchString(line) {
+			result.Prints[len(result.Prints)-1] += "\n" + line
+			continue
+		}
+		printing = false
+		if m := errorRE.FindStringSubmatch(line); m != nil && (result.Error == "" || result.Error == traceback) {
 			result.Error = strings.ReplaceAll(m[1], b.workspace+"/", "")
 		}
 	}
-	// The error must be about this package, and not about the machine.
-	if err != nil && !strings.Contains(stderr, name) || (err != nil) != (result.Error != "") {
+	// The error must be about loading this package, and not about the machine.
+	if err != nil && (exit.ExitCode() != loadingFailed || !strings.Contains(stderr, "/"+name+"/")) || (err != nil) != (result.Error != "") {
 		return conformance.Result{}, fmt.Errorf("unexpected reply from Bazel (%v):\n%s", err, stderr)
 	}
 	if err == nil {

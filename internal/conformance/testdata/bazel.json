@@ -79,6 +79,13 @@
     "package_twice": {
       "error": "'package' can only be used once per BUILD file"
     },
+    "print_lines": {
+      "prints": [
+        "a 1 [\"b\"]",
+        "first\nsecond",
+        "c-d"
+      ]
+    },
     "provider": {
       "prints": [
         "2",
@@ -248,6 +255,13 @@
     },
     "package_twice": {
       "error": "'package' can only be used once per BUILD file"
+    },
+    "print_lines": {
+      "prints": [
+        "a 1 [\"b\"]",
+        "first\nsecond",
+        "c-d"
+      ]
     },
     "provider": {
       "prints": [
@@ -422,6 +436,13 @@
     },
     "package_twice": {
       "error": "'package' can only be used once per BUILD file"
+    },
+    "print_lines": {
+      "prints": [
+        "a 1 [\"b\"]",
+        "first\nsecond",
+        "c-d"
+      ]
     },
     "provider": {
       "prints": [

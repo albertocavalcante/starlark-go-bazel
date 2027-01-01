@@ -1,0 +1,255 @@
+[
+  {
+    "case": "build_no_def",
+    "releases": [
+      "7.7.3",
+      "8.9.0",
+      "9.4.0"
+    ],
+    "why": "def is accepted in BUILD files",
+    "library": {}
+  },
+  {
+    "case": "glob_empty",
+    "releases": [
+      "8.9.0",
+      "9.4.0"
+    ],
+    "why": "glob() always returns []",
+    "library": {
+      "prints": [
+        "[]"
+      ]
+    }
+  },
+  {
+    "case": "glob_files",
+    "releases": [
+      "7.7.3",
+      "8.9.0",
+      "9.4.0"
+    ],
+    "why": "glob() always returns []",
+    "library": {
+      "prints": [
+        "[]",
+        "[]"
+      ]
+    }
+  },
+  {
+    "case": "json",
+    "releases": [
+      "7.7.3",
+      "8.9.0",
+      "9.4.0"
+    ],
+    "why": "no json module",
+    "library": {
+      "error": "evaluating json/BUILD: cannot load :defs.bzl: executing //json:defs.bzl: /workspace/json/defs.bzl:2:11: undefined: json"
+    }
+  },
+  {
+    "case": "label",
+    "releases": [
+      "7.7.3",
+      "8.9.0",
+      "9.4.0"
+    ],
+    "why": "Label(\":x\") is refused",
+    "library": {
+      "error": "evaluating label/BUILD: invalid label \":cup\": must start with // or @",
+      "prints": [
+        "//glass/blue:cup",
+        "glass/blue cup"
+      ]
+    }
+  },
+  {
+    "case": "label_relative",
+    "releases": [
+      "7.7.3",
+      "8.9.0",
+      "9.4.0"
+    ],
+    "why": "no Label.relative()",
+    "library": {
+      "error": "evaluating label_relative/BUILD: Label has no attribute \"relative\""
+    }
+  },
+  {
+    "case": "native_existing_rules",
+    "releases": [
+      "7.7.3",
+      "8.9.0",
+      "9.4.0"
+    ],
+    "why": "native functions return None",
+    "library": {
+      "error": "evaluating native_existing_rules/BUILD: NoneType has no .keys field or method"
+    }
+  },
+  {
+    "case": "native_package_name",
+    "releases": [
+      "7.7.3",
+      "8.9.0",
+      "9.4.0"
+    ],
+    "why": "native functions return None",
+    "library": {
+      "prints": [
+        "None"
+      ]
+    }
+  },
+  {
+    "case": "package_twice",
+    "releases": [
+      "7.7.3",
+      "8.9.0",
+      "9.4.0"
+    ],
+    "why": "the second package() is accepted",
+    "library": {}
+  },
+  {
+    "case": "provider",
+    "releases": [
+      "7.7.3",
+      "8.9.0",
+      "9.4.0"
+    ],
+    "why": "other text for providers and their instances",
+    "library": {
+      "prints": [
+        "2",
+        "CupInfo(size = 2)",
+        "<provider CupInfo>"
+      ]
+    }
+  },
+  {
+    "case": "provider_fields_dict",
+    "releases": [
+      "7.7.3",
+      "8.9.0",
+      "9.4.0"
+    ],
+    "why": "a dict of fields is refused",
+    "library": {
+      "error": "evaluating provider_fields_dict/BUILD: cannot load :defs.bzl: executing //provider_fields_dict:defs.bzl: provider: for parameter \"fields\": got dict, want list"
+    }
+  },
+  {
+    "case": "rule_empty_name",
+    "releases": [
+      "7.7.3",
+      "8.9.0",
+      "9.4.0"
+    ],
+    "why": "an empty name is accepted",
+    "library": {
+      "targets": [
+        "cup rule //rule_empty_name:"
+      ]
+    }
+  },
+  {
+    "case": "rule_in_bzl_file",
+    "releases": [
+      "7.7.3",
+      "8.9.0",
+      "9.4.0"
+    ],
+    "why": "the call is ignored",
+    "library": {}
+  },
+  {
+    "case": "rule_returns_none",
+    "releases": [
+      "7.7.3",
+      "8.9.0",
+      "9.4.0"
+    ],
+    "why": "a rule call returns the target",
+    "library": {
+      "prints": [
+        "cup"
+      ],
+      "targets": [
+        "cup rule //rule_returns_none:a"
+      ]
+    }
+  },
+  {
+    "case": "select",
+    "releases": [
+      "7.7.3",
+      "8.9.0",
+      "9.4.0"
+    ],
+    "why": "no select()",
+    "library": {
+      "error": "evaluating select/BUILD: cannot load :defs.bzl: executing //select:defs.bzl: /workspace/select/defs.bzl:2:11: undefined: select"
+    }
+  },
+  {
+    "case": "set",
+    "releases": [
+      "8.9.0",
+      "9.4.0"
+    ],
+    "why": "no set()",
+    "library": {
+      "error": "evaluating set/BUILD: cannot load :defs.bzl: executing //set:defs.bzl: /workspace/set/defs.bzl:2:11: this Starlark dialect does not support sets"
+    }
+  },
+  {
+    "case": "string_elems",
+    "releases": [
+      "7.7.3",
+      "8.9.0",
+      "9.4.0"
+    ],
+    "why": "elems() is not a list",
+    "library": {
+      "error": "evaluating string_elems/BUILD: invalid slice operand string.elems",
+      "prints": [
+        "\"abc\".elems()"
+      ]
+    }
+  },
+  {
+    "case": "struct_to_json",
+    "releases": [
+      "7.7.3"
+    ],
+    "why": "no to_json(), which Bazel 7 has",
+    "library": {
+      "error": "evaluating struct_to_json/BUILD: struct has no .to_json attribute"
+    }
+  },
+  {
+    "case": "symbolic_macro",
+    "releases": [
+      "8.9.0",
+      "9.4.0"
+    ],
+    "why": "no macro()",
+    "library": {
+      "error": "evaluating symbolic_macro/BUILD: cannot load :defs.bzl: executing //symbolic_macro:defs.bzl: /workspace/symbolic_macro/defs.bzl:9:8: undefined: macro"
+    }
+  },
+  {
+    "case": "type_annotations",
+    "releases": [
+      "8.9.0",
+      "9.4.0"
+    ],
+    "why": "types are a syntax error",
+    "library": {
+      "error": "evaluating type_annotations/BUILD: cannot load :defs.bzl: executing //type_annotations:defs.bzl: /workspace/type_annotations/defs.bzl:1:12: got ':', want ')'"
+    }
+  }
+]
