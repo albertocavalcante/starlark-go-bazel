@@ -188,8 +188,13 @@ func (e *Evaluator) EvalBuild(path string, source []byte) (*BuildResult, error) 
 	}
 	loader.SetCurrentPackage(thread, pkg)
 
-	targets := make(map[string]*types.RuleInstance)
-	thread.SetLocal("targets", targets)
+	buildPkg := NewPackage("", path)
+	buildPkg.Name = pkg
+	SetPackage(thread, buildPkg)
+	thread.SetLocal(ThreadKeyTargets, buildPkg.Targets)
+	types.SetTargetRegistrar(thread, func(target *types.RuleInstance) error {
+		return RegisterTarget(thread, target)
+	})
 
 	globals, err := starlark.ExecFile(thread, path, source, e.predeclaredBuild)
 	if err != nil {
@@ -197,7 +202,7 @@ func (e *Evaluator) EvalBuild(path string, source []byte) (*BuildResult, error) 
 	}
 
 	return &BuildResult{
-		Targets: targets,
+		Targets: buildPkg.Targets,
 		Globals: globals,
 		Package: pkg,
 	}, nil

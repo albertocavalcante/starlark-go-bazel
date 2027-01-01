@@ -77,9 +77,9 @@ func NewPackage(root, buildFile string) *Package {
 }
 
 // AddTarget registers a target in the package.
-// Returns an error if a target with the same name already exists.
+// Returns an error if another target with the same name already exists.
 func (p *Package) AddTarget(name string, target *types.RuleInstance) error {
-	if _, exists := p.Targets[name]; exists {
+	if existing, exists := p.Targets[name]; exists && existing != target {
 		return fmt.Errorf("duplicate target name %q in package %q", name, p.Name)
 	}
 	p.Targets[name] = target
@@ -113,7 +113,8 @@ func GetPackage(thread *starlark.Thread) *Package {
 	return nil
 }
 
-// RegisterTarget is called by rule implementations to register a target.
+// RegisterTarget registers a target. During EvalBuild, rule calls do this by
+// themselves. Registering the same target again has no effect.
 // It can be used from the "targets" thread local or from a Package instance.
 func RegisterTarget(thread *starlark.Thread, target *types.RuleInstance) error {
 	name := target.Name()
@@ -125,7 +126,7 @@ func RegisterTarget(thread *starlark.Thread, target *types.RuleInstance) error {
 
 	// Fall back to simple targets map
 	if targets, ok := thread.Local(ThreadKeyTargets).(map[string]*types.RuleInstance); ok {
-		if _, exists := targets[name]; exists {
+		if existing, exists := targets[name]; exists && existing != target {
 			return fmt.Errorf("duplicate target name %q", name)
 		}
 		targets[name] = target
