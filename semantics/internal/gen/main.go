@@ -97,16 +97,19 @@ type option struct {
 	defaultValue string
 	oldName      string
 	accumulates  bool
+	converter    string // The class that reads a List.
 }
 
 var (
 	constantRE = regexp.MustCompile(`String (\w+)\s*=\s*([^;]+);`)
 	literalRE  = regexp.MustCompile(`"([^"]*)"`)
-	nameRE     = regexp.MustCompile(`\bname = "([^"]+)"`)
-	oldNameRE  = regexp.MustCompile(`\boldName = "([^"]+)"`)
-	multipleRE = regexp.MustCompile(`\ballowMultiple = true`)
-	defaultRE  = regexp.MustCompile(`\bdefaultValue =\s*(?://[^\n]*\n\s*)*((?:"[^"]*"\s*\+?\s*)+|[\w.]+),`)
-	fieldRE    = regexp.MustCompile(`\n {2}public (?:abstract )?(\S+) `)
+	// Anchored to the line, so that help text cannot match.
+	nameRE      = regexp.MustCompile(`(?m)^\s*name = "([^"]+)"`)
+	oldNameRE   = regexp.MustCompile(`(?m)^\s*oldName = "([^"]+)"`)
+	multipleRE  = regexp.MustCompile(`(?m)^\s*allowMultiple = true`)
+	converterRE = regexp.MustCompile(`(?m)^\s*converter = ([\w.]+)\.class`)
+	defaultRE   = regexp.MustCompile(`(?m)^\s*defaultValue =\s*(?://[^\n]*\n\s*)*((?:"[^"]*"\s*\+?\s*)+|[\w.]+),`)
+	fieldRE     = regexp.MustCompile(`\n {2}public (?:abstract )?(\S+) `)
 )
 
 // parse returns the options of BuildLanguageOptions.java by name. It fails if
@@ -114,7 +117,9 @@ var (
 func parse(java, constantsJava string) (map[string]option, error) {
 	values := map[string]string{}
 	for _, m := range constantRE.FindAllStringSubmatch(java+constantsJava, -1) {
-		values[m[1]] = literal(m[2])
+		if strings.Contains(m[2], `"`) { // Not another constant.
+			values[m[1]] = literal(m[2])
+		}
 	}
 
 	parsed := map[string]option{}
@@ -129,6 +134,9 @@ func parse(java, constantsJava string) (map[string]option, error) {
 		o := option{javaType: block[field[2]:field[3]], accumulates: multipleRE.MatchString(annotation)}
 		if old := oldNameRE.FindStringSubmatch(annotation); old != nil {
 			o.oldName = old[1]
+		}
+		if converter := converterRE.FindStringSubmatch(annotation); converter != nil {
+			o.converter = converter[1]
 		}
 		if text := strings.TrimSpace(value[1]); strings.HasPrefix(text, `"`) {
 			o.defaultValue = literal(text)
@@ -171,6 +179,13 @@ var kinds = map[string]string{
 	"Utf8EnforcementMode":   "kind: Enum",
 }
 
+// converters maps the class that reads a List to fields of the table.
+var converters = map[string]string{
+	"CommaSeparatedOptionListConverter":         "",
+	"CommaSeparatedNonEmptyOptionListConverter": "noEmptyItems: true, ",
+	"CommaSeparatedOptionSetConverter":          "isSet: true, ",
+}
+
 func table(releases []string, byRelease []map[string]option) ([]byte, error) {
 	var names []string
 	for _, flags := range byRelease {
@@ -202,7 +217,7 @@ func row(b *bytes.Buffer, name string, byRelease []map[string]option) error {
 		if exists && first.javaType == "" {
 			first = o
 		}
-		if exists && (o.javaType != first.javaType || o.oldName != first.oldName || o.accumulates != first.accumulates) {
+		if exists && (o.javaType != first.javaType || o.oldName != first.oldName || o.accumulates != first.accumulates || o.converter != first.converter) {
 			return fmt.Errorf("%s: its definition changed between releases", name)
 		}
 		if exists != existed || o.defaultValue != previous.defaultValue {
@@ -215,6 +230,13 @@ func row(b *bytes.Buffer, name string, byRelease []map[string]option) error {
 		return fmt.Errorf("%s: unknown Java type %s", name, first.javaType)
 	}
 	fmt.Fprintf(b, "{name: %q, %s, ", name, kind)
+	if strings.HasSuffix(kind, "List") {
+		fields, ok := converters[first.converter]
+		if !ok {
+			return fmt.Errorf("%s: unknown converter %q", name, first.converter)
+		}
+		b.WriteString(fields)
+	}
 	if first.accumulates {
 		b.WriteString("accumulates: true, ")
 	}

@@ -41,7 +41,8 @@ type Flag struct {
 	Kind    Kind
 	Default string
 	// Value is the value in use: "true" or "false" for a Bool, a decimal
-	// number for an Int, and comma-separated text for a List.
+	// number for an Int, and comma-separated text for a List. Bazel treats some
+	// lists as sets: those are sorted, without duplicates.
 	Value string
 }
 
@@ -79,7 +80,8 @@ func Releases() []string { return slices.Clone(releases) }
 // command line: "--name", "--noname" or "--name=value".
 //
 // It fails for a release it has no data for, and for a flag or a value that
-// the release does not accept. Numbers must be decimal.
+// the release does not accept. Bazel also accepts hexadecimal and octal
+// numbers, and a plus sign. New does not.
 func New(release string, args ...string) (*Semantics, error) {
 	at := slices.Index(releases, release)
 	if at < 0 {
@@ -88,6 +90,7 @@ func New(release string, args ...string) (*Semantics, error) {
 	s := &Semantics{release: release}
 	for _, h := range table {
 		if value, ok := h.at(at); ok {
+			value = h.normalize(value)
 			s.flags = append(s.flags, Flag{Name: h.name, Kind: h.kind, Default: value, Value: value})
 		}
 	}
@@ -132,11 +135,10 @@ func (s *Semantics) apply(at int, arg string, seen map[string]bool) error {
 	negated := false
 	if h == nil {
 		if rest, ok := strings.CutPrefix(name, "no"); ok {
-			if h = find(rest, at); h != nil && h.kind == Bool {
-				negated = true
-			} else {
-				h = nil
+			if h = find(rest, at); h != nil && !h.booleanSyntax() {
+				return fmt.Errorf("%s: only a boolean flag can start with --no", arg)
 			}
+			negated = h != nil
 		}
 	}
 	switch {
@@ -146,7 +148,7 @@ func (s *Semantics) apply(at int, arg string, seen map[string]bool) error {
 		return fmt.Errorf("%s: a flag that starts with --no takes no value", arg)
 	case negated:
 		value = off
-	case !hasValue && h.kind == Bool:
+	case !hasValue && h.booleanSyntax():
 		value = on
 	case !hasValue:
 		return fmt.Errorf("%s needs a value: write --%s=VALUE", arg, name)
@@ -167,12 +169,14 @@ func (s *Semantics) apply(at int, arg string, seen map[string]bool) error {
 
 // history is a flag over all releases.
 type history struct {
-	name        string
-	kind        Kind
-	bits        int  // Size of an Int.
-	accumulates bool // Each use adds to a List. Otherwise the last use wins.
-	oldName     string
-	changes     []change
+	name         string
+	kind         Kind
+	bits         int  // Size of an Int.
+	accumulates  bool // Each use adds to a List. Otherwise the last use wins.
+	isSet        bool // The order and the number of copies in a List do not matter.
+	noEmptyItems bool
+	oldName      string
+	changes      []change
 }
 
 // change is a new state of a flag that starts at releases[since].
@@ -180,6 +184,19 @@ type change struct {
 	since        int
 	exists       bool
 	defaultValue string
+}
+
+// booleanSyntax reports whether Bazel accepts --name and --noname.
+func (h *history) booleanSyntax() bool { return h.kind == Bool || h.kind == Enum }
+
+// normalize returns a List that is a set in sorted order, without duplicates.
+func (h *history) normalize(value string) string {
+	if !h.isSet {
+		return value
+	}
+	items := strings.Split(value, ",")
+	slices.Sort(items)
+	return strings.Join(slices.Compact(items), ",")
 }
 
 // at returns the default value at a release, and whether the flag exists there.
@@ -211,7 +228,7 @@ func find(name string, at int) *history {
 func unknown(name string) error {
 	for _, candidate := range []string{name, strings.TrimPrefix(name, "no")} {
 		for _, h := range table {
-			if h.name == candidate {
+			if h.name == candidate || (h.oldName != "" && h.oldName == candidate) {
 				return fmt.Errorf("no language flag --%s (it exists in %s)", candidate, h.span())
 			}
 		}
@@ -240,7 +257,7 @@ func (h *history) span() string {
 
 // parse checks a value from the command line and returns its normal form.
 func (h *history) parse(value string) (string, error) {
-	lower := strings.ToLower(value)
+	lower := strings.Map(asciiLower, value)
 	switch h.kind {
 	case Bool:
 		if b, ok := parseBool(lower); ok {
@@ -250,7 +267,7 @@ func (h *history) parse(value string) (string, error) {
 	case Int:
 		n, err := strconv.ParseInt(value, 10, h.bits)
 		if err != nil || strconv.FormatInt(n, 10) != value {
-			return "", fmt.Errorf("%q is not a decimal number of %d bits", value, h.bits)
+			return "", fmt.Errorf("%q is not a plain decimal number of %d bits", value, h.bits)
 		}
 		return value, nil
 	case Enum:
@@ -265,11 +282,19 @@ func (h *history) parse(value string) (string, error) {
 		}
 		return "", fmt.Errorf("%q is not off, warning or error", value)
 	case List:
-		if h.accumulates && value != "" && slices.Contains(strings.Split(value, ","), "") {
+		if h.noEmptyItems && value != "" && slices.Contains(strings.Split(value, ","), "") {
 			return "", fmt.Errorf("%q has an empty item", value)
 		}
 	}
-	return value, nil
+	return h.normalize(value), nil
+}
+
+// asciiLower leaves other letters alone, as Bazel does.
+func asciiLower(r rune) rune {
+	if 'A' <= r && r <= 'Z' {
+		return r + 'a' - 'A'
+	}
+	return r
 }
 
 // parseBool reads the words that Bazel accepts for a boolean.

@@ -16,6 +16,7 @@ const java = `
           "a,"
               + "b",
       allowMultiple = true,
+      converter = CommaSeparatedNonEmptyOptionListConverter.class,
       help = "Text with a comma, and = signs.")
   public List<String> first;
 
@@ -28,7 +29,9 @@ const java = `
   @Option(
       name = "third",
       defaultValue = LIMIT,
-      help = "")
+      help =
+          "Not oldName = \\"x\\", and not "
+              + "allowMultiple = true.")
   public int third;
 `
 
@@ -38,7 +41,7 @@ func TestParse(t *testing.T) {
 		t.Fatal(err)
 	}
 	for name, want := range map[string]option{
-		"first":  {javaType: "List<String>", defaultValue: "a,b", oldName: "zero", accumulates: true},
+		"first":  {javaType: "List<String>", defaultValue: "a,b", oldName: "zero", accumulates: true, converter: "CommaSeparatedNonEmptyOptionListConverter"},
 		"second": {javaType: "boolean", defaultValue: "true"},
 		"third":  {javaType: "int", defaultValue: "3500"},
 	} {
@@ -56,11 +59,18 @@ func TestParseFailsOnWhatItCannotRead(t *testing.T) {
 	} {
 		consts := `String SECOND = "true";`
 		if name == "unknown constant" {
-			consts = ""
+			consts = `String SECOND = OTHER;`
 		}
 		if _, err := parse(source, consts); err == nil {
 			t.Errorf("%s: no error", name)
 		}
+	}
+}
+
+func TestTableRefusesAnUnknownConverter(t *testing.T) {
+	_, err := table([]string{"1"}, []map[string]option{{"flag": {javaType: "List<String>", converter: "New"}}})
+	if err == nil || !strings.Contains(err.Error(), `unknown converter "New"`) {
+		t.Errorf("error = %v", err)
 	}
 }
 
