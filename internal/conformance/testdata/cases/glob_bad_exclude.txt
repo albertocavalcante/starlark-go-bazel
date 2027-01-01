@@ -1,0 +1,6 @@
+A bad pattern in exclude.
+-- BUILD --
+print(glob(["*.txt"], exclude = ["?.txt"]))
+-- x.txt --
+-- d/e.txt --
+-- d/f/g.txt --

@@ -1,0 +1,6 @@
+A pattern with an empty segment.
+-- BUILD --
+print(glob(["d//e.txt"], allow_empty = True))
+-- x.txt --
+-- d/e.txt --
+-- d/f/g.txt --

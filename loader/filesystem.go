@@ -8,7 +8,11 @@ package loader
 
 import (
 	"io/fs"
+	"maps"
+	slashpath "path"
 	"path/filepath"
+	"slices"
+	"strings"
 	"time"
 )
 
@@ -51,6 +55,38 @@ func (f *MemoryFileSystem) Stat(path string) (fs.FileInfo, error) {
 	}, nil
 }
 
+// ReadDir implements DirReader. Directories exist if they contain a file.
+func (f *MemoryFileSystem) ReadDir(dir string) ([]fs.DirEntry, error) {
+	prefix := slashpath.Clean(filepath.ToSlash(dir)) + "/"
+	switch prefix {
+	case "./":
+		prefix = ""
+	case "//":
+		prefix = "/"
+	}
+	entries := map[string]fs.DirEntry{}
+	for file, content := range f.files {
+		rest, ok := strings.CutPrefix(slashpath.Clean(filepath.ToSlash(file)), prefix)
+		if !ok {
+			continue
+		}
+		name, _, isDir := strings.Cut(rest, "/")
+		info := &memFileInfo{name: name, size: int64(len(content))}
+		if isDir {
+			info = &memFileInfo{name: name, dir: true}
+		}
+		entries[name] = fs.FileInfoToDirEntry(info)
+	}
+	if len(entries) == 0 {
+		return nil, &fs.PathError{Op: "readdir", Path: dir, Err: fs.ErrNotExist}
+	}
+	sorted := make([]fs.DirEntry, 0, len(entries))
+	for _, name := range slices.Sorted(maps.Keys(entries)) {
+		sorted = append(sorted, entries[name])
+	}
+	return sorted, nil
+}
+
 // Glob matches files in the in-memory filesystem.
 // Supports basic glob patterns.
 func (f *MemoryFileSystem) Glob(pattern string) ([]string, error) {
@@ -71,13 +107,19 @@ func (f *MemoryFileSystem) Glob(pattern string) ([]string, error) {
 type memFileInfo struct {
 	name string
 	size int64
+	dir  bool
 }
 
-func (fi *memFileInfo) Name() string       { return fi.name }
-func (fi *memFileInfo) Size() int64        { return fi.size }
-func (fi *memFileInfo) Mode() fs.FileMode  { return 0o644 }
+func (fi *memFileInfo) Name() string { return fi.name }
+func (fi *memFileInfo) Size() int64  { return fi.size }
+func (fi *memFileInfo) Mode() fs.FileMode {
+	if fi.dir {
+		return fs.ModeDir | 0o755
+	}
+	return 0o644
+}
 func (fi *memFileInfo) ModTime() time.Time { return time.Time{} }
-func (fi *memFileInfo) IsDir() bool        { return false }
+func (fi *memFileInfo) IsDir() bool        { return fi.dir }
 func (fi *memFileInfo) Sys() any           { return nil }
 
 // Join implements FileSystem.Join for MemoryFileSystem.

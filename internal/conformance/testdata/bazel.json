@@ -41,12 +41,66 @@
         "0 existing_rules_in_build"
       ]
     },
+    "glob_absolute": {
+      "error": "pattern cannot be absolute"
+    },
     "glob_allow_empty": {
       "prints": [
         "[]"
       ]
     },
+    "glob_at_sign": {
+      "prints": [
+        "[\":@x.txt\"]"
+      ]
+    },
+    "glob_bad_exclude": {
+      "prints": [
+        "[]"
+      ]
+    },
+    "glob_bad_star": {
+      "error": "recursive wildcard must be its own segment"
+    },
+    "glob_brackets": {
+      "prints": [
+        "[]"
+      ]
+    },
+    "glob_directories": {
+      "prints": [
+        "[\".hidden.txt\", \"BUILD\", \"a.b.txt\", \"a.txt\", \"axb.txt\", \"b.txt\", \"c.md\", \"d\"]",
+        "[\".hidden.txt\", \"BUILD\", \"a.b.txt\", \"a.txt\", \"axb.txt\", \"b.txt\", \"c.md\", \"d\", \"d/.dot\", \"d/.dot/i.txt\", \"d/e.txt\", \"d/f\", \"d/f/g.txt\", \"d/f/h.md\"]",
+        "[\"d/.dot\", \"d/e.txt\", \"d/f\"]"
+      ]
+    },
+    "glob_dot_segment": {
+      "error": "segment '.' not permitted"
+    },
     "glob_empty": {
+      "prints": [
+        "[]"
+      ]
+    },
+    "glob_empty_list": {
+      "prints": [
+        "[]"
+      ]
+    },
+    "glob_empty_segment": {
+      "error": "empty segment not permitted"
+    },
+    "glob_empty_text": {
+      "error": "pattern cannot be empty"
+    },
+    "glob_exclude": {
+      "prints": [
+        "[\"a.b.txt\", \"a.txt\", \"axb.txt\", \"b.txt\"]",
+        "[\".hidden.txt\", \"BUILD\", \"c.md\", \"d/.dot/i.txt\", \"d/e.txt\"]",
+        "[\"a.b.txt\", \"a.txt\", \"axb.txt\", \"b.txt\"]"
+      ]
+    },
+    "glob_exclude_all": {
       "prints": [
         "[]"
       ]
@@ -56,6 +110,79 @@
         "[\"a.txt\", \"b.txt\"]",
         "[\"b.txt\"]"
       ]
+    },
+    "glob_in_macro": {
+      "prints": [
+        "[\"a.txt\"]"
+      ]
+    },
+    "glob_no_include": {
+      "prints": [
+        "[]"
+      ]
+    },
+    "glob_one_empty_pattern": {
+      "prints": [
+        "[\"c.md\"]"
+      ]
+    },
+    "glob_one_empty_pattern_allowed": {
+      "prints": [
+        "[\"c.md\"]"
+      ]
+    },
+    "glob_question_mark": {
+      "error": "wildcard ? forbidden"
+    },
+    "glob_recursive": {
+      "prints": [
+        "[\".hidden.txt\", \"BUILD\", \"a.b.txt\", \"a.txt\", \"axb.txt\", \"b.txt\", \"c.md\", \"d/.dot/i.txt\", \"d/e.txt\", \"d/f/g.txt\", \"d/f/h.md\"]",
+        "[\"a.b.txt\", \"a.txt\", \"axb.txt\", \"b.txt\", \"d/.dot/i.txt\", \"d/e.txt\", \"d/f/g.txt\"]",
+        "[\"d/.dot/i.txt\", \"d/e.txt\", \"d/f/g.txt\"]",
+        "[\"d/.dot/i.txt\", \"d/e.txt\", \"d/f/g.txt\", \"d/f/h.md\"]",
+        "[\"d/f/g.txt\", \"d/f/h.md\"]",
+        "[\"d/f/g.txt\"]"
+      ]
+    },
+    "glob_recursive_self": {
+      "prints": [
+        "[\"d\", \"d/e.txt\", \"d/f\", \"d/f/g.txt\"]",
+        "[\"d/f\", \"d/f/g.txt\"]",
+        "[]",
+        "[\"BUILD\", \"x.txt\"]",
+        "[\"BUILD\", \"d/e.txt\", \"d/f/g.txt\"]"
+      ]
+    },
+    "glob_result": {
+      "prints": [
+        "list [\"x.txt\", \"y\"]"
+      ]
+    },
+    "glob_star": {
+      "prints": [
+        "[\".hidden.txt\", \"BUILD\", \"a.b.txt\", \"a.txt\", \"axb.txt\", \"b.txt\", \"c.md\"]",
+        "[\"a.b.txt\", \"a.txt\", \"axb.txt\"]",
+        "[\"a.b.txt\", \"axb.txt\"]",
+        "[\"d/e.txt\"]",
+        "[\"d/f/g.txt\"]",
+        "[\".hidden.txt\"]"
+      ]
+    },
+    "glob_subpackage": {
+      "prints": [
+        "[\"c.md\"]"
+      ]
+    },
+    "glob_tuple": {
+      "prints": [
+        "[\"x.txt\"]"
+      ]
+    },
+    "glob_type": {
+      "error": "expected value of type 'string' for element 0 of 'glob' argument, but got 1 (int)"
+    },
+    "glob_up": {
+      "error": "segment '..' not permitted"
     },
     "json": {
       "prints": [
@@ -433,6 +560,17 @@
         "{\"a\":1}"
       ]
     },
+    "subpackages": {
+      "prints": [
+        "[\"d/pkg2\", \"pkg\"]",
+        "[\"pkg\"]",
+        "[\"d/pkg2\"]",
+        "[\"pkg\"]"
+      ]
+    },
+    "subpackages_empty": {
+      "error": "subpackages pattern 'none/*' didn't match anything, but allow_empty is set to False (the default value)"
+    },
     "symbolic_macro": {
       "error": "name 'macro' is not defined"
     },
@@ -482,19 +620,136 @@
         "0 existing_rules_in_build"
       ]
     },
+    "glob_absolute": {
+      "error": "invalid glob pattern '/a.txt': pattern cannot be absolute"
+    },
     "glob_allow_empty": {
       "prints": [
         "[]"
       ]
     },
+    "glob_at_sign": {
+      "prints": [
+        "[\":@x.txt\"]"
+      ]
+    },
+    "glob_bad_exclude": {
+      "error": "all files in the glob have been excluded, but allow_empty is set to False (the default value of allow_empty can be set with --incompatible_disallow_empty_glob)."
+    },
+    "glob_bad_star": {
+      "error": "invalid glob pattern '**.txt': recursive wildcard must be its own segment"
+    },
+    "glob_brackets": {
+      "prints": [
+        "[]"
+      ]
+    },
+    "glob_directories": {
+      "prints": [
+        "[\".hidden.txt\", \"BUILD\", \"a.b.txt\", \"a.txt\", \"axb.txt\", \"b.txt\", \"c.md\", \"d\"]",
+        "[\".hidden.txt\", \"BUILD\", \"a.b.txt\", \"a.txt\", \"axb.txt\", \"b.txt\", \"c.md\", \"d\", \"d/.dot\", \"d/.dot/i.txt\", \"d/e.txt\", \"d/f\", \"d/f/g.txt\", \"d/f/h.md\"]",
+        "[\"d/.dot\", \"d/e.txt\", \"d/f\"]"
+      ]
+    },
+    "glob_dot_segment": {
+      "error": "invalid glob pattern './x.txt': segment '.' not permitted"
+    },
     "glob_empty": {
       "error": "glob pattern '*.txt' didn't match anything, but allow_empty is set to False (the default value of allow_empty can be set with --incompatible_disallow_empty_glob)."
+    },
+    "glob_empty_list": {
+      "error": "all files in the glob have been excluded, but allow_empty is set to False (the default value of allow_empty can be set with --incompatible_disallow_empty_glob)."
+    },
+    "glob_empty_segment": {
+      "error": "invalid glob pattern 'd//e.txt': empty segment not permitted"
+    },
+    "glob_empty_text": {
+      "error": "invalid glob pattern '': pattern cannot be empty"
+    },
+    "glob_exclude": {
+      "prints": [
+        "[\"a.b.txt\", \"a.txt\", \"axb.txt\", \"b.txt\"]",
+        "[\".hidden.txt\", \"BUILD\", \"c.md\", \"d/.dot/i.txt\", \"d/e.txt\"]",
+        "[\"a.b.txt\", \"a.txt\", \"axb.txt\", \"b.txt\"]"
+      ]
+    },
+    "glob_exclude_all": {
+      "error": "all files in the glob have been excluded, but allow_empty is set to False (the default value of allow_empty can be set with --incompatible_disallow_empty_glob)."
     },
     "glob_files": {
       "prints": [
         "[\"a.txt\", \"b.txt\"]",
         "[\"b.txt\"]"
       ]
+    },
+    "glob_in_macro": {
+      "prints": [
+        "[\"a.txt\"]"
+      ]
+    },
+    "glob_no_include": {
+      "prints": [
+        "[]"
+      ]
+    },
+    "glob_one_empty_pattern": {
+      "error": "glob pattern '*.none' didn't match anything, but allow_empty is set to False (the default value of allow_empty can be set with --incompatible_disallow_empty_glob)."
+    },
+    "glob_one_empty_pattern_allowed": {
+      "prints": [
+        "[\"c.md\"]"
+      ]
+    },
+    "glob_question_mark": {
+      "error": "invalid glob pattern '?.txt': wildcard ? forbidden"
+    },
+    "glob_recursive": {
+      "prints": [
+        "[\".hidden.txt\", \"BUILD\", \"a.b.txt\", \"a.txt\", \"axb.txt\", \"b.txt\", \"c.md\", \"d/.dot/i.txt\", \"d/e.txt\", \"d/f/g.txt\", \"d/f/h.md\"]",
+        "[\"a.b.txt\", \"a.txt\", \"axb.txt\", \"b.txt\", \"d/.dot/i.txt\", \"d/e.txt\", \"d/f/g.txt\"]",
+        "[\"d/.dot/i.txt\", \"d/e.txt\", \"d/f/g.txt\"]",
+        "[\"d/.dot/i.txt\", \"d/e.txt\", \"d/f/g.txt\", \"d/f/h.md\"]",
+        "[\"d/f/g.txt\", \"d/f/h.md\"]",
+        "[\"d/f/g.txt\"]"
+      ]
+    },
+    "glob_recursive_self": {
+      "prints": [
+        "[\"d\", \"d/e.txt\", \"d/f\", \"d/f/g.txt\"]",
+        "[\"d/f\", \"d/f/g.txt\"]",
+        "[]",
+        "[\"BUILD\", \"x.txt\"]",
+        "[\"BUILD\", \"d/e.txt\", \"d/f/g.txt\"]"
+      ]
+    },
+    "glob_result": {
+      "prints": [
+        "list [\"x.txt\", \"y\"]"
+      ]
+    },
+    "glob_star": {
+      "prints": [
+        "[\".hidden.txt\", \"BUILD\", \"a.b.txt\", \"a.txt\", \"axb.txt\", \"b.txt\", \"c.md\"]",
+        "[\"a.b.txt\", \"a.txt\", \"axb.txt\"]",
+        "[\"a.b.txt\", \"axb.txt\"]",
+        "[\"d/e.txt\"]",
+        "[\"d/f/g.txt\"]",
+        "[\".hidden.txt\"]"
+      ]
+    },
+    "glob_subpackage": {
+      "error": "glob pattern 'pkg/*.txt' didn't match anything, but allow_empty is set to False (the default value of allow_empty can be set with --incompatible_disallow_empty_glob)."
+    },
+    "glob_tuple": {
+      "prints": [
+        "[\"x.txt\"]"
+      ]
+    },
+    "glob_type": {
+      "error": "expected value of type 'string' for element 0 of 'glob' argument, but got 1 (int)"
+    },
+    "glob_up": {
+      "error": "invalid glob pattern '../*.txt': segment '..' not permitted"
     },
     "json": {
       "prints": [
@@ -872,6 +1127,17 @@
     "struct_to_json": {
       "error": "'struct' value has no field or method 'to_json'"
     },
+    "subpackages": {
+      "prints": [
+        "[\"d/pkg2\", \"pkg\"]",
+        "[\"pkg\"]",
+        "[\"d/pkg2\"]",
+        "[\"pkg\"]"
+      ]
+    },
+    "subpackages_empty": {
+      "error": "subpackages pattern 'none/*' didn't match anything, but allow_empty is set to False (the default value)"
+    },
     "symbolic_macro": {
       "targets": [
         "cup rule //symbolic_macro:a_one"
@@ -925,19 +1191,136 @@
         "0 existing_rules_in_build"
       ]
     },
+    "glob_absolute": {
+      "error": "invalid glob pattern '/a.txt': pattern cannot be absolute"
+    },
     "glob_allow_empty": {
       "prints": [
         "[]"
       ]
     },
+    "glob_at_sign": {
+      "prints": [
+        "[\":@x.txt\"]"
+      ]
+    },
+    "glob_bad_exclude": {
+      "error": "all files in the glob have been excluded, but allow_empty is set to False (the default value of allow_empty can be set with --incompatible_disallow_empty_glob)."
+    },
+    "glob_bad_star": {
+      "error": "invalid glob pattern '**.txt': recursive wildcard must be its own segment"
+    },
+    "glob_brackets": {
+      "prints": [
+        "[]"
+      ]
+    },
+    "glob_directories": {
+      "prints": [
+        "[\".hidden.txt\", \"BUILD\", \"a.b.txt\", \"a.txt\", \"axb.txt\", \"b.txt\", \"c.md\", \"d\"]",
+        "[\".hidden.txt\", \"BUILD\", \"a.b.txt\", \"a.txt\", \"axb.txt\", \"b.txt\", \"c.md\", \"d\", \"d/.dot\", \"d/.dot/i.txt\", \"d/e.txt\", \"d/f\", \"d/f/g.txt\", \"d/f/h.md\"]",
+        "[\"d/.dot\", \"d/e.txt\", \"d/f\"]"
+      ]
+    },
+    "glob_dot_segment": {
+      "error": "invalid glob pattern './x.txt': segment '.' not permitted"
+    },
     "glob_empty": {
       "error": "glob pattern '*.txt' didn't match anything, but allow_empty is set to False (the default value of allow_empty can be set with --incompatible_disallow_empty_glob)."
+    },
+    "glob_empty_list": {
+      "error": "all files in the glob have been excluded, but allow_empty is set to False (the default value of allow_empty can be set with --incompatible_disallow_empty_glob)."
+    },
+    "glob_empty_segment": {
+      "error": "invalid glob pattern 'd//e.txt': empty segment not permitted"
+    },
+    "glob_empty_text": {
+      "error": "invalid glob pattern '': pattern cannot be empty"
+    },
+    "glob_exclude": {
+      "prints": [
+        "[\"a.b.txt\", \"a.txt\", \"axb.txt\", \"b.txt\"]",
+        "[\".hidden.txt\", \"BUILD\", \"c.md\", \"d/.dot/i.txt\", \"d/e.txt\"]",
+        "[\"a.b.txt\", \"a.txt\", \"axb.txt\", \"b.txt\"]"
+      ]
+    },
+    "glob_exclude_all": {
+      "error": "all files in the glob have been excluded, but allow_empty is set to False (the default value of allow_empty can be set with --incompatible_disallow_empty_glob)."
     },
     "glob_files": {
       "prints": [
         "[\"a.txt\", \"b.txt\"]",
         "[\"b.txt\"]"
       ]
+    },
+    "glob_in_macro": {
+      "prints": [
+        "[\"a.txt\"]"
+      ]
+    },
+    "glob_no_include": {
+      "prints": [
+        "[]"
+      ]
+    },
+    "glob_one_empty_pattern": {
+      "error": "glob pattern '*.none' didn't match anything, but allow_empty is set to False (the default value of allow_empty can be set with --incompatible_disallow_empty_glob)."
+    },
+    "glob_one_empty_pattern_allowed": {
+      "prints": [
+        "[\"c.md\"]"
+      ]
+    },
+    "glob_question_mark": {
+      "error": "invalid glob pattern '?.txt': wildcard ? forbidden"
+    },
+    "glob_recursive": {
+      "prints": [
+        "[\".hidden.txt\", \"BUILD\", \"a.b.txt\", \"a.txt\", \"axb.txt\", \"b.txt\", \"c.md\", \"d/.dot/i.txt\", \"d/e.txt\", \"d/f/g.txt\", \"d/f/h.md\"]",
+        "[\"a.b.txt\", \"a.txt\", \"axb.txt\", \"b.txt\", \"d/.dot/i.txt\", \"d/e.txt\", \"d/f/g.txt\"]",
+        "[\"d/.dot/i.txt\", \"d/e.txt\", \"d/f/g.txt\"]",
+        "[\"d/.dot/i.txt\", \"d/e.txt\", \"d/f/g.txt\", \"d/f/h.md\"]",
+        "[\"d/f/g.txt\", \"d/f/h.md\"]",
+        "[\"d/f/g.txt\"]"
+      ]
+    },
+    "glob_recursive_self": {
+      "prints": [
+        "[\"d\", \"d/e.txt\", \"d/f\", \"d/f/g.txt\"]",
+        "[\"d/f\", \"d/f/g.txt\"]",
+        "[]",
+        "[\"BUILD\", \"x.txt\"]",
+        "[\"BUILD\", \"d/e.txt\", \"d/f/g.txt\"]"
+      ]
+    },
+    "glob_result": {
+      "prints": [
+        "list [\"x.txt\", \"y\"]"
+      ]
+    },
+    "glob_star": {
+      "prints": [
+        "[\".hidden.txt\", \"BUILD\", \"a.b.txt\", \"a.txt\", \"axb.txt\", \"b.txt\", \"c.md\"]",
+        "[\"a.b.txt\", \"a.txt\", \"axb.txt\"]",
+        "[\"a.b.txt\", \"axb.txt\"]",
+        "[\"d/e.txt\"]",
+        "[\"d/f/g.txt\"]",
+        "[\".hidden.txt\"]"
+      ]
+    },
+    "glob_subpackage": {
+      "error": "glob pattern 'pkg/*.txt' didn't match anything, but allow_empty is set to False (the default value of allow_empty can be set with --incompatible_disallow_empty_glob)."
+    },
+    "glob_tuple": {
+      "prints": [
+        "[\"x.txt\"]"
+      ]
+    },
+    "glob_type": {
+      "error": "expected value of type 'string' for element 0 of 'glob' argument, but got 1 (int)"
+    },
+    "glob_up": {
+      "error": "invalid glob pattern '../*.txt': segment '..' not permitted"
     },
     "json": {
       "prints": [
@@ -1314,6 +1697,17 @@
     },
     "struct_to_json": {
       "error": "'struct' value has no field or method 'to_json'"
+    },
+    "subpackages": {
+      "prints": [
+        "[\"d/pkg2\", \"pkg\"]",
+        "[\"pkg\"]",
+        "[\"d/pkg2\"]",
+        "[\"pkg\"]"
+      ]
+    },
+    "subpackages_empty": {
+      "error": "subpackages pattern 'none/*' didn't match anything, but allow_empty is set to False (the default value)"
     },
     "symbolic_macro": {
       "targets": [

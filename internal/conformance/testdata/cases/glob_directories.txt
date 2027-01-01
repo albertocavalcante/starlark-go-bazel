@@ -1,0 +1,21 @@
+Directories only match with exclude_directories = 0.
+-- BUILD --
+print(glob(["*"], exclude_directories = 0))
+
+print(glob(["**"], exclude_directories = 0))
+
+print(glob(["d/*"], exclude_directories = 0))
+-- b.txt --
+-- a.txt --
+-- .hidden.txt --
+-- c.md --
+-- d/e.txt --
+-- d/f/g.txt --
+-- d/f/h.md --
+-- d/.dot/i.txt --
+-- pkg/BUILD --
+-- pkg/j.txt --
+-- d/pkg2/BUILD.bazel --
+-- d/pkg2/k.txt --
+-- axb.txt --
+-- a.b.txt --

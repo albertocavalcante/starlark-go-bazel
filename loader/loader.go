@@ -21,6 +21,7 @@ import (
 	"go.starlark.net/starlark"
 	"go.starlark.net/syntax"
 
+	"github.com/albertocavalcante/starlark-go-bazel/internal/osdir"
 	"github.com/albertocavalcante/starlark-go-bazel/internal/starfile"
 	"github.com/albertocavalcante/starlark-go-bazel/types"
 )
@@ -50,6 +51,13 @@ type FileSystem interface {
 	Join(elem ...string) string
 	// Abs returns the absolute path.
 	Abs(path string) (string, error)
+}
+
+// DirReader is a FileSystem that can list directories, which glob() needs. The
+// entry of a link has the type of its target.
+type DirReader interface {
+	// ReadDir returns the entries of a directory.
+	ReadDir(path string) ([]fs.DirEntry, error)
 }
 
 // Loader loads Starlark files by path.
@@ -103,6 +111,14 @@ func (f *OSFileSystem) Stat(path string) (os.FileInfo, error) {
 		fullPath = filepath.Join(f.root, path)
 	}
 	return os.Stat(fullPath)
+}
+
+// ReadDir implements DirReader.
+func (f *OSFileSystem) ReadDir(path string) ([]fs.DirEntry, error) {
+	if !filepath.IsAbs(path) {
+		path = filepath.Join(f.root, path)
+	}
+	return osdir.Read(path)
 }
 
 // Join joins path elements.
@@ -417,17 +433,43 @@ func (l *BzlFileLoader) resolveModule(thread *starlark.Thread, module string) (l
 	}
 
 	// Resolve filesystem path.
-	repoRoot := l.repoRoot
-	if repo != "" {
-		if mappedRoot, ok := l.repoMapping[repo]; ok {
-			repoRoot = mappedRoot
-		} else if repo != "main" {
-			return "", "", fmt.Errorf("unknown repository %q", repo)
-		}
+	repoRoot, err := l.rootOf(repo)
+	if err != nil {
+		return "", "", err
 	}
 
 	path = l.fs.Join(repoRoot, pkg, file)
 	return label, path, nil
+}
+
+// rootOf returns the directory of a repository.
+func (l *BzlFileLoader) rootOf(repo string) (string, error) {
+	if repo == "" {
+		return l.repoRoot, nil
+	}
+	if root, ok := l.repoMapping[repo]; ok {
+		return root, nil
+	}
+	if repo != "main" {
+		return "", fmt.Errorf("unknown repository %q", repo)
+	}
+	return l.repoRoot, nil
+}
+
+// PackageReader returns a function that lists the directories of a package. It
+// returns nil if the repository is unknown or the file system is not a DirReader.
+func (l *BzlFileLoader) PackageReader(repo, pkg string) func(dir string) ([]fs.DirEntry, error) {
+	reader, ok := l.fs.(DirReader)
+	if !ok {
+		return nil
+	}
+	root, err := l.rootOf(repo)
+	if err != nil {
+		return nil
+	}
+	return func(dir string) ([]fs.DirEntry, error) {
+		return reader.ReadDir(l.fs.Join(root, pkg, dir))
+	}
 }
 
 // splitPkgTarget splits "pkg:target" or "pkg/subpkg:target" into package and target.

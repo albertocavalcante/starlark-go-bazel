@@ -1,0 +1,4 @@
+A file whose name starts with @.
+-- BUILD --
+print(glob(["*.txt"]))
+-- @x.txt --

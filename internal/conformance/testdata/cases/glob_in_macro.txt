@@ -1,0 +1,11 @@
+glob() in a macro uses the package of the BUILD file.
+-- BUILD --
+load("//glob_in_macro/sub:defs.bzl", "show")
+
+show()
+-- a.txt --
+-- sub/b.txt --
+-- sub/BUILD --
+-- sub/defs.bzl --
+def show():
+    print(native.glob(["**/*.txt"]))

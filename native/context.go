@@ -7,6 +7,7 @@
 package native
 
 import (
+	"io/fs"
 	"os"
 	"path/filepath"
 
@@ -32,15 +33,20 @@ type PackageContext struct {
 	RepoName string
 
 	// PackageDir is the absolute path to the package directory on disk.
-	// Used for glob operations.
+	// glob() and subpackages() read it if ReadDir is nil.
 	PackageDir string
+
+	// ReadDir lists a directory of the package for glob() and subpackages().
+	// Its argument is a path in the package with slashes, and "" is the package
+	// itself. The type of an entry is the one of the target of a link.
+	ReadDir func(dir string) ([]fs.DirEntry, error)
 
 	// Rules contains the rules defined so far in this package.
 	// Maps rule name to rule attributes.
 	Rules map[string]map[string]starlark.Value
 
 	// BuildFileLocator is used to determine if a directory is a subpackage.
-	// If nil, subpackage detection is disabled.
+	// If nil, a directory with a file BUILD or BUILD.bazel is one.
 	BuildFileLocator BuildFileLocator
 }
 

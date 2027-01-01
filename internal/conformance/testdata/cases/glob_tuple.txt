@@ -1,0 +1,6 @@
+Patterns in a tuple.
+-- BUILD --
+print(glob(("*.txt",)))
+-- x.txt --
+-- d/e.txt --
+-- d/f/g.txt --

@@ -1,0 +1,8 @@
+The result is a list that can change.
+-- BUILD --
+FILES = glob(["*.txt"])
+
+print(type(FILES), FILES + ["y"])
+-- x.txt --
+-- d/e.txt --
+-- d/f/g.txt --

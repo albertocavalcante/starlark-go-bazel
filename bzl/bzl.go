@@ -2,6 +2,7 @@
 package bzl
 
 import (
+	"path/filepath"
 	"strings"
 
 	"go.starlark.net/starlark"
@@ -22,6 +23,11 @@ type Interpreter struct {
 // New creates a new Interpreter with the given options.
 func New(opts Options) *Interpreter {
 	if opts.FileSystem == nil {
+		// Loaders add the root to paths, and the file system adds it again to
+		// paths that are not absolute.
+		if root, err := filepath.Abs(opts.WorkspaceRoot); err == nil {
+			opts.WorkspaceRoot = root
+		}
 		opts.FileSystem = loader.NewOSFileSystem(opts.WorkspaceRoot)
 	}
 
