@@ -32,7 +32,7 @@ func Predeclared() starlark.StringDict {
 
 		// Type constructors
 		builtinNameDepset: starlark.NewBuiltin(builtinNameDepset, DepsetBuiltin),
-		builtinNameLabel:  starlark.NewBuiltin(builtinNameLabel, types.LabelBuiltin),
+		builtinNameLabel:  types.DefaultLabel(),
 
 		// Modules
 		"attr": AttrModule(),

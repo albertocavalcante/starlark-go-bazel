@@ -205,7 +205,12 @@ func WithLabelsIn(predeclared starlark.StringDict, repo, pkg string) starlark.St
 // LabelBuiltin is a Label() constructor for Starlark that only accepts absolute
 // labels. See WithLabelsIn.
 func LabelBuiltin(_ *starlark.Thread, _ *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
-	return makeLabel(args, kwargs, ParseLabel)
+	return makeLabel(args, kwargs, func(s string) (*Label, error) {
+		if _, err := ParseLabel(s); err != nil {
+			return nil, err
+		}
+		return parseLabelIn(s, "", "")
+	})
 }
 
 func makeLabel(args starlark.Tuple, kwargs []starlark.Tuple, parse func(string) (*Label, error)) (starlark.Value, error) {
@@ -222,13 +227,22 @@ func makeLabel(args starlark.Tuple, kwargs []starlark.Tuple, parse func(string) 
 	return nil, fmt.Errorf("Label: got %s, want string or Label", input.Type())
 }
 
-// parseLabelIn is ParseLabelRelative, but refuses an empty target name.
+// parseLabelIn is ParseLabelRelative, but refuses names that Bazel refuses.
 func parseLabelIn(s, repo, pkg string) (*Label, error) {
 	label, err := ParseLabelRelative(s, repo, pkg)
-	if err == nil && label.name == "" {
-		return nil, fmt.Errorf("invalid label %q: empty target name", s)
+	if err != nil {
+		return nil, err
 	}
-	return label, err
+	name := label.name
+	switch {
+	case name == "":
+		return nil, fmt.Errorf("invalid label %q: empty target name", s)
+	case strings.Contains(name, ":"), strings.Contains(label.pkg, ":"):
+		return nil, fmt.Errorf("invalid label %q: a name cannot contain ':'", s)
+	case strings.HasPrefix(name, "/"), strings.HasSuffix(name, "/"), strings.Contains(name, "//"):
+		return nil, fmt.Errorf("invalid label %q: a target name cannot start or end with '/', or contain '//'", s)
+	}
+	return label, nil
 }
 
 // ParseLabelRelative parses a label string relative to a given package context.

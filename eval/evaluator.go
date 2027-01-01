@@ -91,11 +91,7 @@ type BuildResult struct {
 
 // EvalBzl evaluates a .bzl file and returns its exports.
 func (e *Evaluator) EvalBzl(path string, source []byte) (*BzlResult, error) {
-	dir := filepath.Dir(path)
-	pkg := strings.TrimPrefix(dir, "/")
-	if pkg == "." {
-		pkg = ""
-	}
+	repo, pkg := locate(path)
 
 	thread := &starlark.Thread{
 		Name:  path,
@@ -111,9 +107,10 @@ func (e *Evaluator) EvalBzl(path string, source []byte) (*BzlResult, error) {
 	default:
 		thread.Load = e.makeLoadFunc()
 	}
+	loader.SetCurrentRepo(thread, repo)
 	loader.SetCurrentPackage(thread, pkg)
 
-	globals, err := starfile.ExecSource(syntax.LegacyFileOptions(), thread, path, source, types.WithLabelsIn(e.predeclaredBzl, "", pkg))
+	globals, err := starfile.ExecSource(syntax.LegacyFileOptions(), thread, path, source, types.WithLabelsIn(e.predeclaredBzl, repo, pkg))
 	if err != nil {
 		return nil, fmt.Errorf("evaluating %s: %w", path, err)
 	}
@@ -135,11 +132,7 @@ func (e *Evaluator) EvalBzlFromAST(path string, parsed *syntax.File) (*BzlResult
 		return nil, fmt.Errorf("evaluating %s: nil syntax.File", path)
 	}
 
-	dir := filepath.Dir(path)
-	pkg := strings.TrimPrefix(dir, "/")
-	if pkg == "." {
-		pkg = ""
-	}
+	repo, pkg := locate(path)
 
 	thread := &starlark.Thread{
 		Name:  path,
@@ -155,9 +148,10 @@ func (e *Evaluator) EvalBzlFromAST(path string, parsed *syntax.File) (*BzlResult
 	default:
 		thread.Load = e.makeLoadFunc()
 	}
+	loader.SetCurrentRepo(thread, repo)
 	loader.SetCurrentPackage(thread, pkg)
 
-	globals, err := starfile.Exec(thread, parsed, types.WithLabelsIn(e.predeclaredBzl, "", pkg))
+	globals, err := starfile.Exec(thread, parsed, types.WithLabelsIn(e.predeclaredBzl, repo, pkg))
 	if err != nil {
 		return nil, fmt.Errorf("evaluating %s: %w", path, err)
 	}
@@ -242,7 +236,16 @@ func (e *Evaluator) makePrintHandler() func(*starlark.Thread, string) {
 
 func (e *Evaluator) makeLoadFunc() func(thread *starlark.Thread, module string) (starlark.StringDict, error) {
 	return func(thread *starlark.Thread, module string) (starlark.StringDict, error) {
-		if cached, ok := e.cache[module]; ok {
+		key := module
+		repo, pkg := locate(module)
+		if strings.HasPrefix(module, ":") || strings.HasPrefix(module, "//") {
+			// These depend on the file that loads them: ":defs.bzl" is another
+			// file in each package.
+			if file, err := types.ParseLabelRelative(module, loader.GetCurrentRepo(thread), loader.GetCurrentPackage(thread)); err == nil {
+				key, repo, pkg = file.String(), file.Repo(), file.Pkg()
+			}
+		}
+		if cached, ok := e.cache[key]; ok {
 			return cached.Globals, cached.Err
 		}
 
@@ -252,7 +255,7 @@ func (e *Evaluator) makeLoadFunc() func(thread *starlark.Thread, module string) 
 
 		source, err := e.fileLoader.Load(module)
 		if err != nil {
-			e.cache[module] = &CachedModule{Err: err}
+			e.cache[key] = &CachedModule{Err: err}
 			return nil, err
 		}
 
@@ -261,18 +264,29 @@ func (e *Evaluator) makeLoadFunc() func(thread *starlark.Thread, module string) 
 			Load:  e.makeLoadFunc(),
 			Print: thread.Print,
 		}
+		loader.SetCurrentRepo(newThread, repo)
+		loader.SetCurrentPackage(newThread, pkg)
 
-		predeclared := e.predeclaredBzl
-		if file, labelErr := types.ParseLabelRelative(module, "", loader.GetCurrentPackage(thread)); labelErr == nil {
-			loader.SetCurrentPackage(newThread, file.Pkg())
-			predeclared = types.WithLabelsIn(predeclared, file.Repo(), file.Pkg())
-		}
-
-		globals, err := starfile.ExecSource(syntax.LegacyFileOptions(), newThread, module, source, predeclared)
-		e.cache[module] = &CachedModule{Globals: globals, Err: err}
+		globals, err := starfile.ExecSource(syntax.LegacyFileOptions(), newThread, module, source, types.WithLabelsIn(e.predeclaredBzl, repo, pkg))
+		e.cache[key] = &CachedModule{Globals: globals, Err: err}
 
 		return globals, err
 	}
+}
+
+// locate returns the repository and the package of a .bzl file. Its path is a
+// file path or a label with a colon.
+func locate(path string) (repo, pkg string) {
+	if strings.Contains(path, ":") {
+		if label, err := types.ParseLabel(path); err == nil {
+			return label.Repo(), label.Pkg()
+		}
+	}
+	pkg = strings.TrimPrefix(filepath.Dir(path), "/")
+	if pkg == "." {
+		pkg = ""
+	}
+	return "", pkg
 }
 
 // BzlPredeclared returns the names this package defines in every .bzl file, with
