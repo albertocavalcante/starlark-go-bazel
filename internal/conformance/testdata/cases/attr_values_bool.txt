@@ -1,0 +1,10 @@
+Allowed values for an attribute type that has none.
+-- BUILD --
+load(":defs.bzl", "cup")
+
+cup(name = "a")
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {"volume": attr.bool(values = [True])})

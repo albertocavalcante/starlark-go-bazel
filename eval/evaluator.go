@@ -421,6 +421,9 @@ func (m *attrModule) attrFactory(attrType types.AttrType) func(*starlark.Thread,
 		if len(args) > 0 {
 			return nil, fmt.Errorf("%s: unexpected positional arguments", b.Name())
 		}
+		if err := checkAttrArguments(b.Name(), attrType, kwargs); err != nil {
+			return nil, err
+		}
 
 		desc := &types.AttrDescriptor{
 			Type:       attrType,
@@ -432,7 +435,7 @@ func (m *attrModule) attrFactory(attrType types.AttrType) func(*starlark.Thread,
 			val := kv[1]
 
 			switch key {
-			case "mandatory":
+			case argMandatory:
 				if b, ok := val.(starlark.Bool); ok {
 					desc.Mandatory = bool(b)
 				}
@@ -457,7 +460,7 @@ func (m *attrModule) attrFactory(attrType types.AttrType) func(*starlark.Thread,
 				if s, ok := val.(starlark.String); ok {
 					desc.Doc = string(s)
 				}
-			case "allow_empty":
+			case argAllowEmpty:
 				if b, ok := val.(starlark.Bool); ok {
 					desc.AllowEmpty = bool(b)
 				}

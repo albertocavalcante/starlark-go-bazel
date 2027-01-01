@@ -208,6 +208,12 @@
         "cup rule //attr_types:a"
       ]
     },
+    "attr_unknown_argument": {
+      "error": "int() got unexpected keyword argument 'colour'"
+    },
+    "attr_values_bool": {
+      "error": "bool() got unexpected keyword argument 'values'"
+    },
     "build_comprehension": {
       "prints": [
         "[1, 2]"
@@ -1243,6 +1249,12 @@
         "cup rule //attr_types:a"
       ]
     },
+    "attr_unknown_argument": {
+      "error": "int() got unexpected keyword argument 'colour'"
+    },
+    "attr_values_bool": {
+      "error": "bool() got unexpected keyword argument 'values'"
+    },
     "build_comprehension": {
       "prints": [
         "[1, 2]"
@@ -2267,6 +2279,12 @@
       "targets": [
         "cup rule //attr_types:a"
       ]
+    },
+    "attr_unknown_argument": {
+      "error": "int() got unexpected keyword argument 'colour'"
+    },
+    "attr_values_bool": {
+      "error": "bool() got unexpected keyword argument 'values'"
     },
     "build_comprehension": {
       "prints": [
