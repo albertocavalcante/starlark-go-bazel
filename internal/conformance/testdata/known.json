@@ -55,15 +55,61 @@
     }
   },
   {
+    "case": "label_print_short",
+    "releases": [
+      "7.7.3"
+    ],
+    "why": "print() always writes the short form of Bazel 8",
+    "library": {
+      "prints": [
+        "//a //a/b",
+        "@@//a/b:b"
+      ]
+    }
+  },
+  {
     "case": "label_relative_forms",
     "releases": [
+      "7.7.3"
+    ],
+    "why": "print() always writes the short form of Bazel 8",
+    "library": {
+      "prints": [
+        "//glass/blue:mug //x:y //x"
+      ]
+    }
+  },
+  {
+    "case": "label_repr",
+    "releases": [
+      "7.7.3",
       "8.9.0",
       "9.4.0"
     ],
-    "why": "print() gives //x:x for //x",
+    "why": "a label in a list, and %r, give the text of str()",
     "library": {
       "prints": [
-        "//glass/blue:mug //x:y //x:x"
+        "Label(\"//a:b\")",
+        "@@//a:b",
+        "[@@//a:b]",
+        "[@@//a:b]"
+      ]
+    }
+  },
+  {
+    "case": "label_values",
+    "releases": [
+      "7.7.3",
+      "8.9.0",
+      "9.4.0"
+    ],
+    "why": "a label in a list or a dict, and %r, give the text of str()",
+    "library": {
+      "prints": [
+        "True False 1",
+        "Label //a/b //a/b True",
+        "[@@//a:b] {\"k\": @@//a:b}",
+        "@@//a:b @@//a:b @@//a:b Label(\"//a:b\")"
       ]
     }
   },

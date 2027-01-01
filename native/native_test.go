@@ -92,7 +92,7 @@ func TestPackageRelativeLabel(t *testing.T) {
 			continue
 		}
 
-		if got := label.String(); got != tc.want {
+		if got := label.Display(); got != tc.want {
 			t.Errorf("package_relative_label(%q) = %q, want %q", tc.input, got, tc.want)
 		}
 	}

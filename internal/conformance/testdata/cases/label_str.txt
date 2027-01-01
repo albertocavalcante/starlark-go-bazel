@@ -1,0 +1,11 @@
+Text made from a label with str(), format() and %s.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    a = Label("//a:b")
+    print(str(a))
+    print("{}".format(a))
+    print("%s" % a)

@@ -388,7 +388,7 @@ func NewTargetProxy(label *types.Label) *TargetProxy {
 
 // String returns the string representation.
 func (t *TargetProxy) String() string {
-	return fmt.Sprintf("<target %s>", t.label.String())
+	return fmt.Sprintf("<target %s>", t.label.Display())
 }
 
 // Type returns "Target".

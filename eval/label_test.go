@@ -42,7 +42,7 @@ text = "%s %s" % (cup(":mug"), Label(":plate"))`)
 				t.Fatal(err)
 			}
 			got, _ := starlark.AsString(result.Globals["text"])
-			if want := "@cups//glass:mug //table:plate"; got != want {
+			if want := "@@cups//glass:mug @@//table:plate"; got != want {
 				t.Errorf("labels = %q, want %q", got, want)
 			}
 		})

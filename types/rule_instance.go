@@ -77,7 +77,7 @@ func NewRuleInstance(ruleClass *RuleClass, name string, attrValues map[string]st
 // Reference: Rule.java line 666 - toString returns "cc_binary rule //foo:foo"
 func (ri *RuleInstance) String() string {
 	if ri.label != nil {
-		return fmt.Sprintf("<%s rule %s>", ri.ruleClass.name, ri.label.String())
+		return fmt.Sprintf("<%s rule %s>", ri.ruleClass.name, ri.label.Display())
 	}
 	return fmt.Sprintf("<%s rule %s>", ri.ruleClass.name, ri.name)
 }
@@ -412,7 +412,7 @@ func (ri *RuleInstance) DebugString() string {
 	fmt.Fprintf(&sb, "RuleInstance(%s):\n", ri.name)
 	fmt.Fprintf(&sb, "  rule_class: %s\n", ri.ruleClass.name)
 	if ri.label != nil {
-		fmt.Fprintf(&sb, "  label: %s\n", ri.label.String())
+		fmt.Fprintf(&sb, "  label: %s\n", ri.label.Display())
 	}
 	sb.WriteString("  attrs:\n")
 

@@ -1,0 +1,9 @@
+print() of a label with the name of its package.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    print(Label("//a:a"), Label("//a/b"))
+    print(str(Label("//a/b")))

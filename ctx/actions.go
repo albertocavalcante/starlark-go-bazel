@@ -5,6 +5,8 @@ import (
 
 	"go.starlark.net/starlark"
 	"go.starlark.net/starlarkstruct"
+
+	"github.com/albertocavalcante/starlark-go-bazel/types"
 )
 
 // ActionType represents the type of action.
@@ -75,7 +77,7 @@ func NewActions(ctx *Ctx) *Actions {
 
 // String returns the string representation.
 func (a *Actions) String() string {
-	return fmt.Sprintf("<actions for %s>", a.ctx.label.String())
+	return fmt.Sprintf("<actions for %s>", a.ctx.label.Display())
 }
 
 // Type returns "actions".
@@ -646,6 +648,8 @@ func (a *Args) add(_ *starlark.Thread, _ *starlark.Builtin, args starlark.Tuple,
 			a.values = append(a.values, string(v))
 		case *File:
 			a.values = append(a.values, v.Path())
+		case *types.Label:
+			a.values = append(a.values, v.Display())
 		default:
 			a.values = append(a.values, v.String())
 		}
@@ -665,6 +669,8 @@ func (a *Args) addAll(_ *starlark.Thread, _ *starlark.Builtin, args starlark.Tup
 					a.values = append(a.values, string(e))
 				case *File:
 					a.values = append(a.values, e.Path())
+				case *types.Label:
+					a.values = append(a.values, e.Display())
 				default:
 					a.values = append(a.values, e.String())
 				}

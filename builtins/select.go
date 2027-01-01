@@ -7,6 +7,8 @@ import (
 
 	"go.starlark.net/starlark"
 	"go.starlark.net/syntax"
+
+	"github.com/albertocavalcante/starlark-go-bazel/types"
 )
 
 // SelectorValue represents a single select() call's value.
@@ -216,9 +218,9 @@ func Select(_ *starlark.Thread, _ *starlark.Builtin, args starlark.Tuple, kwargs
 		switch k := key.(type) {
 		case starlark.String:
 			keyStr = string(k)
+		case *types.Label:
+			keyStr = k.Display()
 		default:
-			// Labels can also be passed directly
-			// For now, convert to string
 			keyStr = key.String()
 		}
 

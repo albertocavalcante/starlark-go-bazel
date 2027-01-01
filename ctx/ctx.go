@@ -146,9 +146,9 @@ func NewCtx(cfg CtxConfig) *Ctx {
 // String returns the string representation.
 func (c *Ctx) String() string {
 	if c.isForAspect {
-		return fmt.Sprintf("<aspect context for %s>", c.label.String())
+		return fmt.Sprintf("<aspect context for %s>", c.label.Display())
 	}
-	return fmt.Sprintf("<rule context for %s>", c.label.String())
+	return fmt.Sprintf("<rule context for %s>", c.label.Display())
 }
 
 // Type returns "ctx".
@@ -447,7 +447,7 @@ func (c *Ctx) expandLocationMethod(_ *starlark.Thread, _ *starlark.Builtin, args
 	if list, ok := targets.(*starlark.List); ok {
 		for i := range list.Len() {
 			if t, ok := list.Index(i).(*TargetProxy); ok {
-				labelMap[t.Label().String()] = t.Files()
+				labelMap[t.Label().Display()] = t.Files()
 			}
 		}
 	}

@@ -65,6 +65,12 @@
         "//label:cup"
       ]
     },
+    "label_external": {
+      "prints": [
+        "@bazel_tools//tools/cpp:toolchain_type @@bazel_tools//tools/cpp:toolchain_type",
+        "bazel_tools external/bazel_tools tools/cpp toolchain_type"
+      ]
+    },
     "label_in_macro": {
       "prints": [
         "//label_in_macro/sub:top //label_in_macro/sub:inner //label_in_macro/sub:plain //:root",
@@ -85,6 +91,12 @@
         "//a:b //:b //a/c:b"
       ]
     },
+    "label_print_short": {
+      "prints": [
+        "//a:a //a/b:b",
+        "@@//a/b:b"
+      ]
+    },
     "label_relative": {
       "prints": [
         "//glass:mug"
@@ -100,9 +112,37 @@
         "[] [] []"
       ]
     },
+    "label_repr": {
+      "prints": [
+        "Label(\"//a:b\")",
+        "Label(\"//a:b\")",
+        "[Label(\"//a:b\")]",
+        "[Label(\"//a:b\")]"
+      ]
+    },
+    "label_repr_external": {
+      "prints": [
+        "Label(\"@@bazel_tools//tools:x\") Label(\"//a:a\")"
+      ]
+    },
     "label_same_package_label": {
       "prints": [
         "//glass:mug"
+      ]
+    },
+    "label_str": {
+      "prints": [
+        "@@//a:b",
+        "@@//a:b",
+        "@@//a:b"
+      ]
+    },
+    "label_values": {
+      "prints": [
+        "True False 1",
+        "Label //a/b:b //a/b:b True",
+        "[Label(\"//a:b\")] {\"k\": Label(\"//a:b\")}",
+        "@@//a:b Label(\"//a:b\") @@//a:b Label(\"//a:b\")"
       ]
     },
     "load_is_frozen": {
@@ -333,6 +373,12 @@
         "//label:cup"
       ]
     },
+    "label_external": {
+      "prints": [
+        "@bazel_tools//tools/cpp:toolchain_type @@bazel_tools//tools/cpp:toolchain_type",
+        "bazel_tools external/bazel_tools tools/cpp toolchain_type"
+      ]
+    },
     "label_in_macro": {
       "prints": [
         "//label_in_macro/sub:top //label_in_macro/sub:inner //label_in_macro/sub:plain //:root",
@@ -353,6 +399,12 @@
         "//a:b //:b //a/c:b"
       ]
     },
+    "label_print_short": {
+      "prints": [
+        "//a //a/b",
+        "@@//a/b:b"
+      ]
+    },
     "label_relative": {
       "prints": [
         "//glass:mug"
@@ -368,9 +420,37 @@
         "[] [] []"
       ]
     },
+    "label_repr": {
+      "prints": [
+        "Label(\"//a:b\")",
+        "Label(\"//a:b\")",
+        "[Label(\"//a:b\")]",
+        "[Label(\"//a:b\")]"
+      ]
+    },
+    "label_repr_external": {
+      "prints": [
+        "Label(\"@@bazel_tools//tools:x\") Label(\"//a:a\")"
+      ]
+    },
     "label_same_package_label": {
       "prints": [
         "//glass:mug"
+      ]
+    },
+    "label_str": {
+      "prints": [
+        "@@//a:b",
+        "@@//a:b",
+        "@@//a:b"
+      ]
+    },
+    "label_values": {
+      "prints": [
+        "True False 1",
+        "Label //a/b //a/b True",
+        "[Label(\"//a:b\")] {\"k\": Label(\"//a:b\")}",
+        "@@//a:b Label(\"//a:b\") @@//a:b Label(\"//a:b\")"
       ]
     },
     "load_is_frozen": {
@@ -605,6 +685,12 @@
         "//label:cup"
       ]
     },
+    "label_external": {
+      "prints": [
+        "@bazel_tools//tools/cpp:toolchain_type @@bazel_tools//tools/cpp:toolchain_type",
+        "bazel_tools external/bazel_tools tools/cpp toolchain_type"
+      ]
+    },
     "label_in_macro": {
       "prints": [
         "//label_in_macro/sub:top //label_in_macro/sub:inner //label_in_macro/sub:plain //:root",
@@ -625,6 +711,12 @@
         "//a:b //:b //a/c:b"
       ]
     },
+    "label_print_short": {
+      "prints": [
+        "//a //a/b",
+        "@@//a/b:b"
+      ]
+    },
     "label_relative": {
       "prints": [
         "//glass:mug"
@@ -640,9 +732,37 @@
         "[] [] []"
       ]
     },
+    "label_repr": {
+      "prints": [
+        "Label(\"//a:b\")",
+        "Label(\"//a:b\")",
+        "[Label(\"//a:b\")]",
+        "[Label(\"//a:b\")]"
+      ]
+    },
+    "label_repr_external": {
+      "prints": [
+        "Label(\"@@bazel_tools//tools:x\") Label(\"//a:a\")"
+      ]
+    },
     "label_same_package_label": {
       "prints": [
         "//glass:mug"
+      ]
+    },
+    "label_str": {
+      "prints": [
+        "@@//a:b",
+        "@@//a:b",
+        "@@//a:b"
+      ]
+    },
+    "label_values": {
+      "prints": [
+        "True False 1",
+        "Label //a/b //a/b True",
+        "[Label(\"//a:b\")] {\"k\": Label(\"//a:b\")}",
+        "@@//a:b Label(\"//a:b\") @@//a:b Label(\"//a:b\")"
       ]
     },
     "load_is_frozen": {

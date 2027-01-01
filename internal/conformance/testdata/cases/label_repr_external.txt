@@ -1,0 +1,9 @@
+repr() of a label in another repository.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+
+def show():
+    print(repr(Label("@bazel_tools//tools:x")), repr(Label("//a:a")))

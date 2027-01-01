@@ -1,0 +1,12 @@
+Labels are equal by value and can be dict keys.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    a = Label("//a:b")
+    print(a == Label("//a:b"), a == Label("//a:c"), {a: 1}[Label("//a:b")])
+    print(type(a), Label("//a/b"), Label("//a/b:b"), Label(a) == a)
+    print([a], {"k": a})
+    print("%s %r" % (a, a), str(a), repr(a))
