@@ -113,9 +113,45 @@
         "<provider>"
       ]
     },
+    "provider_and_struct": {
+      "prints": [
+        "False True"
+      ]
+    },
+    "provider_equality": {
+      "prints": [
+        "True False False"
+      ]
+    },
     "provider_fields_dict": {
       "prints": [
         "2"
+      ]
+    },
+    "provider_in_depset": {
+      "prints": [
+        "x",
+        "2"
+      ]
+    },
+    "provider_init": {
+      "prints": [
+        "4 2",
+        "4"
+      ]
+    },
+    "provider_list_field": {
+      "error": "depset elements must not be mutable values"
+    },
+    "provider_no_fields": {
+      "error": "got unexpected field 'size' in call to instantiate provider CupInfo"
+    },
+    "provider_positional": {
+      "error": "CupInfo: unexpected positional arguments"
+    },
+    "provider_types": {
+      "prints": [
+        "Provider struct builtin_function_or_method"
       ]
     },
     "provider_unknown_field": {
@@ -310,9 +346,45 @@
         "<provider>"
       ]
     },
+    "provider_and_struct": {
+      "prints": [
+        "False True"
+      ]
+    },
+    "provider_equality": {
+      "prints": [
+        "True False False"
+      ]
+    },
     "provider_fields_dict": {
       "prints": [
         "2"
+      ]
+    },
+    "provider_in_depset": {
+      "prints": [
+        "x",
+        "2"
+      ]
+    },
+    "provider_init": {
+      "prints": [
+        "4 2",
+        "4"
+      ]
+    },
+    "provider_list_field": {
+      "error": "depset elements must not be mutable values"
+    },
+    "provider_no_fields": {
+      "error": "got unexpected field 'size' in call to instantiate provider CupInfo"
+    },
+    "provider_positional": {
+      "error": "CupInfo: unexpected positional arguments"
+    },
+    "provider_types": {
+      "prints": [
+        "Provider struct builtin_function_or_method"
       ]
     },
     "provider_unknown_field": {
@@ -511,9 +583,45 @@
         "<provider>"
       ]
     },
+    "provider_and_struct": {
+      "prints": [
+        "False True"
+      ]
+    },
+    "provider_equality": {
+      "prints": [
+        "True False False"
+      ]
+    },
     "provider_fields_dict": {
       "prints": [
         "2"
+      ]
+    },
+    "provider_in_depset": {
+      "prints": [
+        "x",
+        "2"
+      ]
+    },
+    "provider_init": {
+      "prints": [
+        "4 2",
+        "4"
+      ]
+    },
+    "provider_list_field": {
+      "error": "depset elements must not be mutable values"
+    },
+    "provider_no_fields": {
+      "error": "got unexpected field 'size' in call to instantiate provider CupInfo"
+    },
+    "provider_positional": {
+      "error": "CupInfo: unexpected positional arguments"
+    },
+    "provider_types": {
+      "prints": [
+        "Provider struct builtin_function_or_method"
       ]
     },
     "provider_unknown_field": {

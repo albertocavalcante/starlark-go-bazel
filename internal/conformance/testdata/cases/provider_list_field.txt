@@ -1,0 +1,10 @@
+An instance with a list cannot be a depset element.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+CupInfo = provider()
+
+def show():
+    print(depset([CupInfo(a = [1])]))

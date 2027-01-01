@@ -1,0 +1,11 @@
+Instances with equal fields are equal.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+CupInfo = provider()
+MugInfo = provider()
+
+def show():
+    print(CupInfo(a = 1) == CupInfo(a = 1), CupInfo(a = 1) == CupInfo(a = 2), CupInfo(a = 1) == MugInfo(a = 1))

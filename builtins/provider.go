@@ -60,6 +60,7 @@ func Provider(_ *starlark.Thread, _ *starlark.Builtin, args starlark.Tuple, kwar
 	var fieldList []string
 	var fieldDocs map[string]string
 	if fields != starlark.None {
+		fieldList = []string{} // Not nil: no field is accepted unless listed.
 		switch f := fields.(type) {
 		case *starlark.List:
 			// fields is a list of field names
@@ -176,7 +177,7 @@ func (r *rawProviderConstructor) CallInternal(thread *starlark.Thread, args star
 		key := string(kv[0].(starlark.String))
 
 		// Validate field if fields are specified
-		if len(fields) > 0 && !slices.Contains(fields, key) {
+		if fields != nil && !slices.Contains(fields, key) {
 			return nil, fmt.Errorf("%s: unexpected field %q", r.provider.Name(), key)
 		}
 		values[key] = kv[1]

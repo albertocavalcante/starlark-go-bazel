@@ -1,0 +1,14 @@
+provider(init) gives two constructors for one provider.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def _init(size):
+    return {"size": size * 2}
+
+CupInfo, _new_cup = provider(init = _init, fields = ["size"])
+
+def show():
+    print(CupInfo(size = 2).size, _new_cup(size = 2).size)
+    print(CupInfo(2).size)

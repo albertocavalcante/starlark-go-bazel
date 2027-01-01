@@ -1,0 +1,10 @@
+type() of a provider and of an instance.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+CupInfo = provider()
+
+def show():
+    print(type(CupInfo), type(CupInfo(a = 1)), type(provider))

@@ -1,0 +1,10 @@
+A struct and an instance with the same fields are different.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+CupInfo = provider()
+
+def show():
+    print(struct(a = 1) == CupInfo(a = 1), CupInfo(a = 1) != struct(a = 1))

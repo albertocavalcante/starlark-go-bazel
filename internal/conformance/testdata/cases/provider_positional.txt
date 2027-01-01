@@ -1,0 +1,10 @@
+Only provider(init) accepts positional arguments.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+CupInfo = provider(fields = ["size"])
+
+def show():
+    CupInfo(2)
