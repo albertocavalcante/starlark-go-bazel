@@ -1,0 +1,11 @@
+An instance can be a dict key and a depset element.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+CupInfo = provider()
+
+def show():
+    print({CupInfo(a = 1): "x"}[CupInfo(a = 1)])
+    print(len(depset([CupInfo(a = 1), CupInfo(a = 1), CupInfo(a = 2)]).to_list()))

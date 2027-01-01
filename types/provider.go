@@ -37,11 +37,11 @@ func NewProvider(name string, fields []string, doc string, init starlark.Callabl
 
 // String returns the Starlark representation.
 func (p *Provider) String() string {
-	return fmt.Sprintf("<provider %s>", p.name)
+	return "<provider>"
 }
 
-// Type returns "provider".
-func (p *Provider) Type() string { return "provider" }
+// Type returns "Provider".
+func (p *Provider) Type() string { return "Provider" }
 
 // Freeze marks the provider as frozen.
 func (p *Provider) Freeze() {
@@ -73,6 +73,12 @@ func (p *Provider) Fields() []string { return p.fields }
 // Doc returns the provider's documentation.
 func (p *Provider) Doc() string { return p.doc }
 
+// accepts reports whether an instance can have a field. Without a list of
+// fields it can have any. With an empty list it can have none.
+func (p *Provider) accepts(field string) bool {
+	return p.fields == nil || slices.Contains(p.fields, field)
+}
+
 // CallInternal implements starlark.Callable, creating a ProviderInstance.
 func (p *Provider) CallInternal(thread *starlark.Thread, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	// If there's a custom init function, call it with the same args/kwargs
@@ -99,7 +105,7 @@ func (p *Provider) CallInternal(thread *starlark.Thread, args starlark.Tuple, kw
 			keyStr := string(key)
 
 			// Validate field if fields are specified
-			if len(p.fields) > 0 && !slices.Contains(p.fields, keyStr) {
+			if !p.accepts(keyStr) {
 				return nil, fmt.Errorf("%s: unexpected field %q", p.name, keyStr)
 			}
 			values[keyStr] = item[1]
@@ -119,7 +125,7 @@ func (p *Provider) CallInternal(thread *starlark.Thread, args starlark.Tuple, kw
 		key := string(kv[0].(starlark.String))
 
 		// Validate field if fields are specified
-		if len(p.fields) > 0 && !slices.Contains(p.fields, key) {
+		if !p.accepts(key) {
 			return nil, fmt.Errorf("%s: unexpected field %q", p.name, key)
 		}
 		values[key] = kv[1]
@@ -160,8 +166,7 @@ var (
 // String returns the Starlark representation.
 func (pi *ProviderInstance) String() string {
 	var sb strings.Builder
-	sb.WriteString(pi.provider.name)
-	sb.WriteString("(")
+	sb.WriteString("struct(")
 
 	keys := make([]string, 0, len(pi.values))
 	for k := range pi.values {
@@ -198,9 +203,23 @@ func (pi *ProviderInstance) Freeze() {
 // Truth returns true.
 func (pi *ProviderInstance) Truth() starlark.Bool { return true }
 
-// Hash returns an error (provider instances are not hashable).
+// Hash returns a hash of the fields. It fails if the value of a field cannot be
+// hashed, such as a list.
 func (pi *ProviderInstance) Hash() (uint32, error) {
-	return 0, fmt.Errorf("unhashable type: %s", pi.provider.name)
+	var hash uint32
+	for name, value := range pi.values {
+		nameHash, err := starlark.String(name).Hash()
+		if err != nil {
+			return 0, err
+		}
+		valueHash, err := value.Hash()
+		if err != nil {
+			return 0, err
+		}
+		// A sum does not depend on the order of the fields.
+		hash += nameHash*31 ^ valueHash
+	}
+	return hash, nil
 }
 
 // Provider returns the provider schema.
@@ -230,21 +249,39 @@ func (pi *ProviderInstance) AttrNames() []string {
 	return names
 }
 
-// CompareSameType implements comparison (only equality).
+// CompareSameType implements comparison (only equality). Two instances are equal
+// if they have the same provider and equal fields.
 func (pi *ProviderInstance) CompareSameType(op syntax.Token, y starlark.Value, depth int) (bool, error) {
 	other, ok := y.(*ProviderInstance)
 	if !ok {
-		return false, nil
+		return op == syntax.NEQ, nil
 	}
 
 	switch op {
 	case syntax.EQL:
-		return pi == other, nil // Identity comparison
+		return pi.equal(other, depth)
 	case syntax.NEQ:
-		return pi != other, nil
+		equal, err := pi.equal(other, depth)
+		return !equal, err
 	default:
 		return false, fmt.Errorf("provider instances support only == and !=")
 	}
+}
+
+func (pi *ProviderInstance) equal(other *ProviderInstance, depth int) (bool, error) {
+	if pi.provider != other.provider || len(pi.values) != len(other.values) {
+		return false, nil
+	}
+	for name, value := range pi.values {
+		otherValue, ok := other.values[name]
+		if !ok {
+			return false, nil
+		}
+		if equal, err := starlark.EqualDepth(value, otherValue, depth-1); err != nil || !equal {
+			return false, err
+		}
+	}
+	return true, nil
 }
 
 // ToDict converts the instance to a Starlark dict.

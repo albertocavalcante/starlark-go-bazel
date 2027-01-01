@@ -94,31 +94,17 @@
     }
   },
   {
-    "case": "provider",
+    "case": "provider_list_field",
     "releases": [
       "7.7.3",
       "8.9.0",
       "9.4.0"
     ],
-    "why": "other text for providers and their instances",
+    "why": "depset() accepts elements that can change",
     "library": {
       "prints": [
-        "2",
-        "CupInfo(size = 2)",
-        "<provider CupInfo>"
+        "depset([struct(a = [1])])"
       ]
-    }
-  },
-  {
-    "case": "provider_fields_dict",
-    "releases": [
-      "7.7.3",
-      "8.9.0",
-      "9.4.0"
-    ],
-    "why": "a dict of fields is refused",
-    "library": {
-      "error": "evaluating provider_fields_dict/BUILD: cannot load :defs.bzl: executing //provider_fields_dict:defs.bzl: provider: for parameter \"fields\": got dict, want list"
     }
   },
   {

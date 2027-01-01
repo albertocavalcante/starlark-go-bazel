@@ -281,7 +281,7 @@ func BzlPredeclared(overrides starlark.StringDict) starlark.StringDict {
 func makeBzlPredeclared() starlark.StringDict {
 	return starlark.StringDict{
 		"Label":            starlark.NewBuiltin("Label", types.LabelBuiltin),
-		"provider":         starlark.NewBuiltin("provider", providerBuiltin),
+		"provider":         starlark.NewBuiltin("provider", builtins.Provider),
 		"struct":           starlark.NewBuiltin("struct", starlarkstruct.Make),
 		"depset":           starlark.NewBuiltin("depset", types.DepsetBuiltin),
 		"rule":             starlark.NewBuiltin("rule", types.RuleBuiltin),
@@ -305,6 +305,7 @@ func makeBzlPredeclared() starlark.StringDict {
 		// registration completes) without pretending to faithfully
 		// execute BUILD-context functions.
 		"native": newNativeStub(),
+		"type":   starlark.NewBuiltin("type", typeBuiltin),
 		"True":   starlark.True,
 		"False":  starlark.False,
 		"None":   starlark.None,
@@ -345,42 +346,11 @@ func makeBuildPredeclared() starlark.StringDict {
 		"licenses":      starlark.NewBuiltin("licenses", LicensesBuiltin),
 		"exports_files": starlark.NewBuiltin("exports_files", ExportsFilesBuiltin),
 		"glob":          starlark.NewBuiltin("glob", GlobBuiltin),
+		"type":          starlark.NewBuiltin("type", typeBuiltin),
 		"True":          starlark.True,
 		"False":         starlark.False,
 		"None":          starlark.None,
 	}
-}
-
-func providerBuiltin(_ *starlark.Thread, _ *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
-	var (
-		doc    string
-		fields *starlark.List
-		init   starlark.Callable
-	)
-
-	if err := starlark.UnpackArgs("provider", args, kwargs,
-		"doc?", &doc,
-		"fields?", &fields,
-		"init?", &init,
-	); err != nil {
-		return nil, err
-	}
-
-	var fieldNames []string
-	if fields != nil {
-		iter := fields.Iterate()
-		defer iter.Done()
-		var v starlark.Value
-		for iter.Next(&v) {
-			s, ok := v.(starlark.String)
-			if !ok {
-				return nil, fmt.Errorf("provider: fields must be strings, got %s", v.Type())
-			}
-			fieldNames = append(fieldNames, string(s))
-		}
-	}
-
-	return types.NewProvider("", fieldNames, doc, init), nil
 }
 
 type attrModule struct{}

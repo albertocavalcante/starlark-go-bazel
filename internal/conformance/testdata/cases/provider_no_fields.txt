@@ -1,0 +1,10 @@
+A provider with an empty list of fields accepts none.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+CupInfo = provider(fields = [])
+
+def show():
+    CupInfo(size = 2)
