@@ -1,0 +1,3 @@
+Two select() calls that are added.
+-- BUILD --
+print(select({"//x:y": ["a"], "//conditions:default": ["b"]}) + select({"//x:y": ["a"], "//conditions:default": ["b"]}))

@@ -241,10 +241,10 @@
       "8.9.0",
       "9.4.0"
     ],
-    "why": "a list beside a select() is shown as a list, and the conditions are sorted",
+    "why": "a list beside a select() is shown as a list",
     "library": {
       "prints": [
-        "deps (\":b\",) + select({\"//conditions:default\": (\":f\",), \"//x:y\": (\":c\", \"//d:e\")})"
+        "deps (\":b\",) + select({\"//x:y\": (\":c\", \"//d:e\"), \"//conditions:default\": (\":f\",)})"
       ],
       "targets": [
         "cup rule //rule_labels_in_select:a"
@@ -260,6 +260,30 @@
     "library": {
       "targets": [
         "cup_test rule //rule_parent_test:a"
+      ]
+    }
+  },
+  {
+    "case": "select_in_dict",
+    "releases": [
+      "7.7.3"
+    ],
+    "why": "Bazel 7 shows dicts that are joined with |, with a +",
+    "library": {
+      "prints": [
+        "{\"e\": \"f\"} | select({\"//x:y\": {\"a\": \"b\"}, \"//conditions:default\": {}})"
+      ]
+    }
+  },
+  {
+    "case": "select_or_dict",
+    "releases": [
+      "7.7.3"
+    ],
+    "why": "Bazel 7 shows dicts that are joined with |, with a +",
+    "library": {
+      "prints": [
+        "select({\"//conditions:default\": {\"a\": \"b\"}, \"//x:y\": {\"c\": \"d\"}}) | {\"e\": \"f\"}"
       ]
     }
   },

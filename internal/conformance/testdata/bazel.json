@@ -848,6 +848,9 @@
     "native_unknown": {
       "error": "no native function or rule 'no_such_rule'"
     },
+    "none_plus_select": {
+      "error": "Cannot combine incompatible types (NoneType, select of list)"
+    },
     "package_after_target": {
       "targets": [
         "cup rule //package_after_target:a"
@@ -1066,6 +1069,87 @@
       "prints": [
         "select({\"//a:b\": [\"x\"]})",
         "select"
+      ]
+    },
+    "select_in_dict": {
+      "prints": [
+        "{\"e\": \"f\"} + select({\"//x:y\": {\"a\": \"b\"}, \"//conditions:default\": {}})"
+      ]
+    },
+    "select_int_plus_int": {
+      "prints": [
+        "select({\"//x:y\": 1, \"//conditions:default\": 2}) + 3"
+      ]
+    },
+    "select_lone_default": {
+      "prints": [
+        "select({\"//conditions:default\": [\"a\"]}) select select({\"//conditions:default\": [\"a\"]}) + [\"b\"]"
+      ]
+    },
+    "select_minus_list": {
+      "error": "unsupported binary operation: select - list"
+    },
+    "select_mixed_types": {
+      "prints": [
+        "select({\"//conditions:default\": [\"a\"], \"//x:y\": \"b\"})"
+      ]
+    },
+    "select_mixed_types_plus_list": {
+      "prints": [
+        "select({\"//x:y\": [\"b\"], \"//conditions:default\": \"s\"}) + [\"c\"]"
+      ]
+    },
+    "select_none_first_plus_list": {
+      "error": "Cannot combine incompatible types (select of NoneType, list)"
+    },
+    "select_none_last_plus_list": {
+      "prints": [
+        "select({\"//x:y\": [\"b\"], \"//conditions:default\": None}) + [\"c\"]"
+      ]
+    },
+    "select_or_dict": {
+      "prints": [
+        "select({\"//conditions:default\": {\"a\": \"b\"}, \"//x:y\": {\"c\": \"d\"}}) + {\"e\": \"f\"}"
+      ]
+    },
+    "select_or_list": {
+      "error": "unsupported binary operation: select | list"
+    },
+    "select_order": {
+      "prints": [
+        "select({\"//x:z\": [\"b\"], \"//x:a\": [\"c\"], \"//conditions:default\": []})"
+      ]
+    },
+    "select_plus_dict": {
+      "error": "unsupported binary operation: select + dict"
+    },
+    "select_plus_empty_list": {
+      "prints": [
+        "select({\"//x:y\": [\"a\"], \"//conditions:default\": [\"b\"]}) + []"
+      ]
+    },
+    "select_plus_none": {
+      "error": "Cannot combine incompatible types (select of list, NoneType)"
+    },
+    "select_plus_select": {
+      "prints": [
+        "select({\"//x:y\": [\"a\"], \"//conditions:default\": [\"b\"]}) + select({\"//x:y\": [\"a\"], \"//conditions:default\": [\"b\"]})"
+      ]
+    },
+    "select_plus_select_types": {
+      "error": "Cannot combine incompatible types (select of list, select of string)"
+    },
+    "select_plus_string": {
+      "error": "Cannot combine incompatible types (select of list, string)"
+    },
+    "select_plus_tuple": {
+      "prints": [
+        "select({\"//x:y\": [\"a\"], \"//conditions:default\": [\"b\"]}) + (\"c\",)"
+      ]
+    },
+    "select_string_sum": {
+      "prints": [
+        "\"a\" + select({\"//conditions:default\": \"m\", \"//x:y\": \"s\"})"
       ]
     },
     "set": {
@@ -1944,6 +2028,9 @@
     "native_unknown": {
       "error": "no native function or rule 'no_such_rule'"
     },
+    "none_plus_select": {
+      "error": "Cannot combine incompatible types (NoneType, select of list)"
+    },
     "package_after_target": {
       "targets": [
         "cup rule //package_after_target:a"
@@ -2162,6 +2249,87 @@
       "prints": [
         "select({\"//a:b\": [\"x\"]})",
         "select"
+      ]
+    },
+    "select_in_dict": {
+      "prints": [
+        "{\"e\": \"f\"} | select({\"//x:y\": {\"a\": \"b\"}, \"//conditions:default\": {}})"
+      ]
+    },
+    "select_int_plus_int": {
+      "prints": [
+        "select({\"//x:y\": 1, \"//conditions:default\": 2}) + 3"
+      ]
+    },
+    "select_lone_default": {
+      "prints": [
+        "select({\"//conditions:default\": [\"a\"]}) select select({\"//conditions:default\": [\"a\"]}) + [\"b\"]"
+      ]
+    },
+    "select_minus_list": {
+      "error": "unsupported binary operation: select - list"
+    },
+    "select_mixed_types": {
+      "prints": [
+        "select({\"//conditions:default\": [\"a\"], \"//x:y\": \"b\"})"
+      ]
+    },
+    "select_mixed_types_plus_list": {
+      "prints": [
+        "select({\"//x:y\": [\"b\"], \"//conditions:default\": \"s\"}) + [\"c\"]"
+      ]
+    },
+    "select_none_first_plus_list": {
+      "error": "Cannot combine incompatible types (select of NoneType, list)"
+    },
+    "select_none_last_plus_list": {
+      "prints": [
+        "select({\"//x:y\": [\"b\"], \"//conditions:default\": None}) + [\"c\"]"
+      ]
+    },
+    "select_or_dict": {
+      "prints": [
+        "select({\"//conditions:default\": {\"a\": \"b\"}, \"//x:y\": {\"c\": \"d\"}}) | {\"e\": \"f\"}"
+      ]
+    },
+    "select_or_list": {
+      "error": "unsupported binary operation: select | list"
+    },
+    "select_order": {
+      "prints": [
+        "select({\"//x:z\": [\"b\"], \"//x:a\": [\"c\"], \"//conditions:default\": []})"
+      ]
+    },
+    "select_plus_dict": {
+      "error": "unsupported binary operation: select + dict"
+    },
+    "select_plus_empty_list": {
+      "prints": [
+        "select({\"//x:y\": [\"a\"], \"//conditions:default\": [\"b\"]}) + []"
+      ]
+    },
+    "select_plus_none": {
+      "error": "Cannot combine incompatible types (select of list, NoneType)"
+    },
+    "select_plus_select": {
+      "prints": [
+        "select({\"//x:y\": [\"a\"], \"//conditions:default\": [\"b\"]}) + select({\"//x:y\": [\"a\"], \"//conditions:default\": [\"b\"]})"
+      ]
+    },
+    "select_plus_select_types": {
+      "error": "Cannot combine incompatible types (select of list, select of string)"
+    },
+    "select_plus_string": {
+      "error": "Cannot combine incompatible types (select of list, string)"
+    },
+    "select_plus_tuple": {
+      "prints": [
+        "select({\"//x:y\": [\"a\"], \"//conditions:default\": [\"b\"]}) + (\"c\",)"
+      ]
+    },
+    "select_string_sum": {
+      "prints": [
+        "\"a\" + select({\"//conditions:default\": \"m\", \"//x:y\": \"s\"})"
       ]
     },
     "set": {
@@ -3044,6 +3212,9 @@
     "native_unknown": {
       "error": "no native function or rule 'no_such_rule'"
     },
+    "none_plus_select": {
+      "error": "Cannot combine incompatible types (NoneType, select of list)"
+    },
     "package_after_target": {
       "targets": [
         "cup rule //package_after_target:a"
@@ -3262,6 +3433,87 @@
       "prints": [
         "select({\"//a:b\": [\"x\"]})",
         "select"
+      ]
+    },
+    "select_in_dict": {
+      "prints": [
+        "{\"e\": \"f\"} | select({\"//x:y\": {\"a\": \"b\"}, \"//conditions:default\": {}})"
+      ]
+    },
+    "select_int_plus_int": {
+      "prints": [
+        "select({\"//x:y\": 1, \"//conditions:default\": 2}) + 3"
+      ]
+    },
+    "select_lone_default": {
+      "prints": [
+        "select({\"//conditions:default\": [\"a\"]}) select select({\"//conditions:default\": [\"a\"]}) + [\"b\"]"
+      ]
+    },
+    "select_minus_list": {
+      "error": "unsupported binary operation: select - list"
+    },
+    "select_mixed_types": {
+      "prints": [
+        "select({\"//conditions:default\": [\"a\"], \"//x:y\": \"b\"})"
+      ]
+    },
+    "select_mixed_types_plus_list": {
+      "prints": [
+        "select({\"//x:y\": [\"b\"], \"//conditions:default\": \"s\"}) + [\"c\"]"
+      ]
+    },
+    "select_none_first_plus_list": {
+      "error": "Cannot combine incompatible types (select of NoneType, list)"
+    },
+    "select_none_last_plus_list": {
+      "prints": [
+        "select({\"//x:y\": [\"b\"], \"//conditions:default\": None}) + [\"c\"]"
+      ]
+    },
+    "select_or_dict": {
+      "prints": [
+        "select({\"//conditions:default\": {\"a\": \"b\"}, \"//x:y\": {\"c\": \"d\"}}) | {\"e\": \"f\"}"
+      ]
+    },
+    "select_or_list": {
+      "error": "unsupported binary operation: select | list"
+    },
+    "select_order": {
+      "prints": [
+        "select({\"//x:z\": [\"b\"], \"//x:a\": [\"c\"], \"//conditions:default\": []})"
+      ]
+    },
+    "select_plus_dict": {
+      "error": "unsupported binary operation: select + dict"
+    },
+    "select_plus_empty_list": {
+      "prints": [
+        "select({\"//x:y\": [\"a\"], \"//conditions:default\": [\"b\"]}) + []"
+      ]
+    },
+    "select_plus_none": {
+      "error": "Cannot combine incompatible types (select of list, NoneType)"
+    },
+    "select_plus_select": {
+      "prints": [
+        "select({\"//x:y\": [\"a\"], \"//conditions:default\": [\"b\"]}) + select({\"//x:y\": [\"a\"], \"//conditions:default\": [\"b\"]})"
+      ]
+    },
+    "select_plus_select_types": {
+      "error": "Cannot combine incompatible types (select of list, select of string)"
+    },
+    "select_plus_string": {
+      "error": "Cannot combine incompatible types (select of list, string)"
+    },
+    "select_plus_tuple": {
+      "prints": [
+        "select({\"//x:y\": [\"a\"], \"//conditions:default\": [\"b\"]}) + (\"c\",)"
+      ]
+    },
+    "select_string_sum": {
+      "prints": [
+        "\"a\" + select({\"//conditions:default\": \"m\", \"//x:y\": \"s\"})"
       ]
     },
     "set": {

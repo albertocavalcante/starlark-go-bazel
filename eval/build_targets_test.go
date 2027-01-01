@@ -141,22 +141,14 @@ register()
 	}
 }
 
-// A None that is added to a select() must not leave a target with a broken value.
 func TestSelectPlusNone(t *testing.T) {
-	for _, tags := range []string{
-		`select({"//conditions:default": ["a"]}) + None`,
-		`None + select({"//conditions:default": ["a"]})`,
+	for sum, want := range map[string]string{
+		`select({"//conditions:default": ["a"]}) + None`: "(select of list, NoneType)",
+		`None + select({"//conditions:default": ["a"]})`: "(NoneType, select of list)",
 	} {
-		result, err := evalBuild(t, `
-load("//cups:defs.bzl", "cup")
-cup(name = "blue", tags = `+tags+`)
-`)
-		if err != nil {
-			t.Errorf("%s: %v", tags, err)
-			continue
-		}
-		if err = result.Targets["blue"].Validate(); err != nil {
-			t.Errorf("%s: %v", tags, err)
+		_, err := evalBuild(t, "x = "+sum)
+		if err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%s: got error %v, want %s", sum, err, want)
 		}
 	}
 }

@@ -1,0 +1,3 @@
+A list added to a select() whose last value is None.
+-- BUILD --
+print(select({"//x:y": ["b"], "//conditions:default": None}) + ["c"])

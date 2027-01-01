@@ -1,0 +1,3 @@
+An empty list added to a select().
+-- BUILD --
+print(select({"//x:y": ["a"], "//conditions:default": ["b"]}) + [])

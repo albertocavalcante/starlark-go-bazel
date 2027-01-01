@@ -1,0 +1,3 @@
+The conditions of a select() stay in their order.
+-- BUILD --
+print(select({"//x:z": ["b"], "//x:a": ["c"], "//conditions:default": []}))

@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"maps"
 	"slices"
-	"sort"
 	"strings"
 
 	"go.starlark.net/starlark"
@@ -19,6 +18,7 @@ import (
 // Reference: bazel/src/main/java/com/google/devtools/build/lib/packages/SelectorValue.java
 type SelectorValue struct {
 	conditions   map[string]starlark.Value // Condition label -> value
+	order        []string                  // The conditions in their order
 	noMatchError string                    // Custom error message for no match
 	frozen       bool
 }
@@ -33,13 +33,7 @@ func (s *SelectorValue) String() string {
 	var sb strings.Builder
 	sb.WriteString("select({")
 
-	keys := make([]string, 0, len(s.conditions))
-	for k := range s.conditions {
-		keys = append(keys, k)
-	}
-	sort.Strings(keys)
-
-	for i, k := range keys {
+	for i, k := range s.order {
 		if i > 0 {
 			sb.WriteString(", ")
 		}
@@ -72,8 +66,20 @@ func (s *SelectorValue) Hash() (uint32, error) {
 	return 0, fmt.Errorf("unhashable type: selector")
 }
 
-// Conditions returns the conditions dict.
-func (s *SelectorValue) Conditions() map[string]starlark.Value { return s.conditions }
+// valueType returns the type of the first value, like Bazel, which accepts
+// values of other types after it.
+func (s *SelectorValue) valueType() string {
+	if len(s.order) == 0 {
+		return emptyType
+	}
+	return combinedType(s.conditions[s.order[0]])
+}
+
+// emptyType is the type of a zero value. Only Go code can make one.
+const emptyType = "list"
+
+// Conditions returns a copy of the conditions and their values.
+func (s *SelectorValue) Conditions() map[string]starlark.Value { return maps.Clone(s.conditions) }
 
 // NoMatchError returns the custom error message.
 func (s *SelectorValue) NoMatchError() string { return s.noMatchError }
@@ -115,7 +121,7 @@ func (sl *SelectorList) String() string {
 	for _, elem := range sl.elements {
 		parts = append(parts, elem.String())
 	}
-	return strings.Join(parts, " + ")
+	return strings.Join(parts, " "+sl.operator().String()+" ")
 }
 
 // Type returns "select".
@@ -143,13 +149,13 @@ func (sl *SelectorList) Hash() (uint32, error) {
 // Elements returns the list of elements.
 func (sl *SelectorList) Elements() []starlark.Value { return sl.elements }
 
-// PossibleValues returns the values of every condition, sorted by condition, and
-// the values added to them. It implements types.Configurable.
+// PossibleValues returns the values of every condition, in their order, and the
+// values added to them. It implements types.Configurable.
 func (sl *SelectorList) PossibleValues() []starlark.Value {
 	var values []starlark.Value
 	for _, element := range sl.elements {
 		if selector, ok := element.(*SelectorValue); ok {
-			for _, condition := range slices.Sorted(maps.Keys(selector.conditions)) {
+			for _, condition := range selector.order {
 				values = append(values, selector.conditions[condition])
 			}
 		} else {
@@ -191,73 +197,70 @@ func (sl *SelectorList) ConvertValues(convert func(starlark.Value) (starlark.Val
 			}
 			conditions[condition] = value
 		}
-		converted.elements[i] = &SelectorValue{conditions: conditions, noMatchError: selector.noMatchError}
+		converted.elements[i] = &SelectorValue{conditions: conditions, order: selector.order, noMatchError: selector.noMatchError}
 	}
 	return converted, nil
 }
 
-// checkTypes fails if the parts cannot be one value, such as a list and a
-// string.
-func (sl *SelectorList) checkTypes() error {
-	first := ""
-	for _, value := range sl.PossibleValues() {
-		name := value.Type()
-		switch name {
-		case "NoneType":
-			continue
-		case "tuple":
-			name = "list"
+// combinedType returns the type of a value for adding it to others. A tuple is
+// the same as a list.
+func combinedType(value starlark.Value) string {
+	switch value := value.(type) {
+	case *SelectorList:
+		if len(value.elements) == 0 {
+			return emptyType
 		}
-		if first == "" {
-			first = name
-		}
-		if name != first {
-			names := []string{first, name}
-			slices.Sort(names)
-			return fmt.Errorf("cannot combine incompatible types in select(): %s and %s", names[0], names[1])
-		}
+		return combinedType(value.elements[0])
+	case *SelectorValue:
+		return value.valueType()
+	case starlark.Tuple:
+		return "list"
 	}
-	return nil
+	return value.Type()
 }
 
-// Binary implements HasBinary, allowing concatenation with + (for lists) and | (for dicts).
+// operator returns the operator that joins the parts: | for dicts, and + for
+// all others.
+func (sl *SelectorList) operator() syntax.Token {
+	if combinedType(sl) == "dict" {
+		return syntax.PIPE
+	}
+	return syntax.PLUS
+}
+
+// Binary implements HasBinary: + joins values, and | joins dicts.
 func (sl *SelectorList) Binary(op syntax.Token, y starlark.Value, side starlark.Side) (starlark.Value, error) {
-	// For lists, we support +; for dicts, we support |
 	if op != syntax.PLUS && op != syntax.PIPE {
 		return nil, nil // Let starlark handle the error
 	}
-
-	var newElements []starlark.Value
-
-	if side == starlark.Left {
-		// sl op y
-		newElements = append(newElements, sl.elements...)
-		switch v := y.(type) {
-		case *SelectorList:
-			newElements = append(newElements, v.elements...)
-		case *SelectorValue:
-			newElements = append(newElements, v)
-		default:
-			newElements = append(newElements, y)
-		}
-	} else {
-		// y op sl
-		switch v := y.(type) {
-		case *SelectorList:
-			newElements = append(newElements, v.elements...)
-		case *SelectorValue:
-			newElements = append(newElements, v)
-		default:
-			newElements = append(newElements, y)
-		}
-		newElements = append(newElements, sl.elements...)
+	var left, right starlark.Value = sl, y
+	if side == starlark.Right {
+		left, right = y, sl
 	}
-
-	result := &SelectorList{elements: newElements}
-	if err := result.checkTypes(); err != nil {
-		return nil, err
+	if combinedType(left) != combinedType(right) {
+		return nil, fmt.Errorf("cannot combine incompatible types (%s, %s)", describeType(left), describeType(right))
 	}
-	return result, nil
+	if op != sl.operator() {
+		return nil, nil
+	}
+	return &SelectorList{elements: slices.Concat(parts(left), parts(right))}, nil
+}
+
+// describeType names the type of a value in an error.
+func describeType(value starlark.Value) string {
+	switch value.(type) {
+	case *SelectorList, *SelectorValue:
+		return "select of " + combinedType(value)
+	}
+	return value.Type()
+}
+
+// parts returns the parts of a sum, or the value itself.
+func parts(value starlark.Value) []starlark.Value {
+	if sum, ok := value.(*SelectorList); ok {
+		return sum.elements
+	}
+	return []starlark.Value{value}
 }
 
 // Select is the Starlark select() builtin function.
@@ -294,6 +297,7 @@ func Select(_ *starlark.Thread, _ *starlark.Builtin, args starlark.Tuple, kwargs
 
 	// Convert the dict to our internal representation
 	conditions := make(map[string]starlark.Value)
+	var order []string
 	for _, item := range x.Items() {
 		key := item[0]
 		val := item[1]
@@ -308,11 +312,15 @@ func Select(_ *starlark.Thread, _ *starlark.Builtin, args starlark.Tuple, kwargs
 			keyStr = key.String()
 		}
 
+		if _, exists := conditions[keyStr]; !exists {
+			order = append(order, keyStr)
+		}
 		conditions[keyStr] = val
 	}
 
 	selector := &SelectorValue{
 		conditions:   conditions,
+		order:        order,
 		noMatchError: noMatchError,
 	}
 

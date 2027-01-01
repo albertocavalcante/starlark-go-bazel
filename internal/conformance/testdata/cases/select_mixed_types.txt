@@ -1,0 +1,3 @@
+A select() with values of two types.
+-- BUILD --
+print(select({"//conditions:default": ["a"], "//x:y": "b"}))
