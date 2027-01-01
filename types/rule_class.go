@@ -731,11 +731,11 @@ func RuleBuiltin(thread *starlark.Thread, _ *starlark.Builtin, args starlark.Tup
 			if !ok {
 				return nil, fmt.Errorf("rule: attrs values must be attr objects, got %s for %q", item[1].Type(), name)
 			}
-			desc := holder.Descriptor()
-			// Stamp the name from the dict key; attr.* constructors
-			// don't see the binding so .Name arrives empty.
+			// The name comes from the dict key. Several rules, also in
+			// other files, can share one attr object, so name a copy.
+			desc := *holder.Descriptor()
 			desc.Name = name
-			attrMap[name] = desc
+			attrMap[name] = &desc
 		}
 	}
 

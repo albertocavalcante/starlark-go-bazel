@@ -52,6 +52,10 @@ type Options struct {
 	// analysis-mode loaders (stub.LoaderFor + a tryReal hook into a
 	// local mirror) supply this. When nil, the existing BzlLoader /
 	// FileLoader chain handles loads.
+	//
+	// The resolver must return values that already have their names, as
+	// EvalBzl does. A rule from a plain starlark.ExecFile has no name, and
+	// calling it in a BUILD file fails.
 	LoadResolver func(*starlark.Thread, string) (starlark.StringDict, error)
 }
 

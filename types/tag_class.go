@@ -43,6 +43,14 @@ func (t *TagClass) Hash() (uint32, error) { return 0, fmt.Errorf("unhashable: ta
 func (t *TagClass) Name() string          { return t.name }
 func (t *TagClass) SetName(name string)   { t.name = name }
 
+// WithName returns a copy of the tag class with the given name. Several module
+// extensions can share one tag class under different names.
+func (t *TagClass) WithName(name string) *TagClass {
+	named := *t
+	named.name = name
+	return &named
+}
+
 // Frozen reports whether the file that made the tag class has finished.
 func (t *TagClass) Frozen() bool { return t.frozen }
 

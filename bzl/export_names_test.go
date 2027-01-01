@@ -8,6 +8,7 @@ import (
 	"go.starlark.net/starlark"
 
 	"github.com/albertocavalcante/starlark-go-bazel/loader"
+	"github.com/albertocavalcante/starlark-go-bazel/types"
 )
 
 const exportLib = `
@@ -24,6 +25,8 @@ a_rule_alias = cup_rule
 a_repo_alias = cup_repo
 hidden = struct(repo = repository_rule(implementation = _impl))
 label = Label("//:cup")
+size_attr = attr.string()
+ATTRS = {"size": size_attr}
 tag = tag_class(attrs = {"size": attr.string()})
 ext = module_extension(implementation = _impl, tag_classes = {"cup": tag})
 `
@@ -91,6 +94,32 @@ cup_rule(name = "mug", size = "large")
 	}
 }
 
+// One attr or tag_class object can have a different name in each place.
+func TestSharedSchemasGetOneNamePerUse(t *testing.T) {
+	res, err := exportInterpreter().Eval("defs.bzl", []byte(`
+load("//:lib.bzl", "size_attr", "tag")
+def _impl(ctx):
+    pass
+small = rule(implementation = _impl, attrs = {"first": size_attr})
+large = rule(implementation = _impl, attrs = {"second": size_attr})
+ext_a = module_extension(implementation = _impl, tag_classes = {"first": tag})
+ext_b = module_extension(implementation = _impl, tag_classes = {"second": tag})
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for global, want := range map[string]string{"small": "first", "large": "second"} {
+		if got := res.Globals[global].(*types.RuleClass).Attrs()[want].Name; got != want {
+			t.Errorf("attribute name in %s = %q, want %q", global, got, want)
+		}
+	}
+	for global, want := range map[string]string{"ext_a": "first", "ext_b": "second"} {
+		if got := res.Globals[global].(*types.ModuleExtensionClass).TagClasses()[want].Name(); got != want {
+			t.Errorf("tag class name in %s = %q, want %q", global, got, want)
+		}
+	}
+}
+
 // Files that share a loaded file do not change its values. Run with -race.
 func TestImportersDoNotRenameLoadedValues(t *testing.T) {
 	interp := exportInterpreter()
@@ -100,8 +129,10 @@ func TestImportersDoNotRenameLoadedValues(t *testing.T) {
 		go func() {
 			defer wg.Done()
 			source := fmt.Sprintf(`
-load("//:lib.bzl", "hidden", "cup_rule", "cup_aspect", "CupInfo", "label", "tag", "ext")
+load("//:lib.bzl", "hidden", "cup_rule", "cup_aspect", "CupInfo", "label", "tag", "ext", "ATTRS")
 repo_%d = hidden.repo
+my_rule = rule(implementation = lambda ctx: None, attrs = ATTRS)
+my_ext = module_extension(implementation = lambda ctx: None, tag_classes = {"mine": tag})
 values = [cup_rule, cup_aspect, CupInfo, label, tag, ext]
 `, i)
 			res, err := interp.Eval(fmt.Sprintf("defs%d.bzl", i), []byte(source))
