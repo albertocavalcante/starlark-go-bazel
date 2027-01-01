@@ -1,0 +1,12 @@
+The same label twice in one attribute.
+-- BUILD --
+load(":defs.bzl", "cup")
+
+cup(name = "b")
+
+cup(name = "a", deps = [":b", "b"])
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {"deps": attr.label_list()})

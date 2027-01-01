@@ -1,0 +1,17 @@
+A default list with the same label twice.
+-- BUILD --
+load(":defs.bzl", "cup")
+
+cup(name = "a")
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {
+    "tools": attr.label_list(default = [":x", "x"]),
+})
+
+def show(*names):
+    r = native.existing_rule("a")
+    for name in names:
+        print(name, repr(r.get(name)))

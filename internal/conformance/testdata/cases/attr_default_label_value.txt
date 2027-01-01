@@ -1,0 +1,20 @@
+A default label looks the same as one that the BUILD file sets.
+-- BUILD --
+load(":defs.bzl", "cup", "show")
+
+cup(name = "a")
+
+show("tool", "tools")
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {
+    "tool": attr.label(default = "tool"),
+    "tools": attr.label_list(default = ["x", ":y"]),
+})
+
+def show(*names):
+    r = native.existing_rule("a")
+    for name in names:
+        print(name, repr(r.get(name)))

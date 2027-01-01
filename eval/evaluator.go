@@ -194,6 +194,9 @@ func (e *Evaluator) EvalBuild(path string, source []byte) (*BuildResult, error) 
 	}
 	native.SetPackageContext(thread, packageContext)
 	types.SetTargetRegistrar(thread, func(target *types.RuleInstance) error {
+		if err := target.ResolveLabels(repo, pkg); err != nil {
+			return err
+		}
 		if err := RegisterTarget(thread, target); err != nil {
 			return err
 		}
@@ -353,12 +356,20 @@ func makeBuildPredeclared() starlark.StringDict {
 	return predeclared
 }
 
-type attrModule struct{}
+type attrModule struct{ resolve types.LabelResolver }
 
-var _ starlark.HasAttrs = (*attrModule)(nil)
+var (
+	_ starlark.HasAttrs = (*attrModule)(nil)
+	_ types.LabelUser   = (*attrModule)(nil)
+)
 
 func newAttrModule() *attrModule {
-	return &attrModule{}
+	return &attrModule{resolve: types.LabelsIn("", "")}
+}
+
+// WithLabels implements types.LabelUser, for the default of a label.
+func (m *attrModule) WithLabels(resolve types.LabelResolver) starlark.Value {
+	return &attrModule{resolve: resolve}
 }
 
 func (m *attrModule) String() string        { return "<module attr>" }
@@ -370,29 +381,29 @@ func (m *attrModule) Hash() (uint32, error) { return 0, fmt.Errorf("unhashable t
 func (m *attrModule) Attr(name string) (starlark.Value, error) {
 	switch name {
 	case "string":
-		return starlark.NewBuiltin("attr.string", attrFactory(types.AttrTypeString)), nil
+		return starlark.NewBuiltin("attr.string", m.attrFactory(types.AttrTypeString)), nil
 	case "string_list":
-		return starlark.NewBuiltin("attr.string_list", attrFactory(types.AttrTypeStringList)), nil
+		return starlark.NewBuiltin("attr.string_list", m.attrFactory(types.AttrTypeStringList)), nil
 	case "string_dict":
-		return starlark.NewBuiltin("attr.string_dict", attrFactory(types.AttrTypeStringDict)), nil
+		return starlark.NewBuiltin("attr.string_dict", m.attrFactory(types.AttrTypeStringDict)), nil
 	case "string_list_dict":
-		return starlark.NewBuiltin("attr.string_list_dict", attrFactory(types.AttrTypeStringListDict)), nil
+		return starlark.NewBuiltin("attr.string_list_dict", m.attrFactory(types.AttrTypeStringListDict)), nil
 	case "int":
-		return starlark.NewBuiltin("attr.int", attrFactory(types.AttrTypeInt)), nil
+		return starlark.NewBuiltin("attr.int", m.attrFactory(types.AttrTypeInt)), nil
 	case "int_list":
-		return starlark.NewBuiltin("attr.int_list", attrFactory(types.AttrTypeIntList)), nil
+		return starlark.NewBuiltin("attr.int_list", m.attrFactory(types.AttrTypeIntList)), nil
 	case "bool":
-		return starlark.NewBuiltin("attr.bool", attrFactory(types.AttrTypeBool)), nil
+		return starlark.NewBuiltin("attr.bool", m.attrFactory(types.AttrTypeBool)), nil
 	case "label":
-		return starlark.NewBuiltin("attr.label", attrFactory(types.AttrTypeLabel)), nil
+		return starlark.NewBuiltin("attr.label", m.attrFactory(types.AttrTypeLabel)), nil
 	case "label_list":
-		return starlark.NewBuiltin("attr.label_list", attrFactory(types.AttrTypeLabelList)), nil
+		return starlark.NewBuiltin("attr.label_list", m.attrFactory(types.AttrTypeLabelList)), nil
 	case "label_keyed_string_dict":
-		return starlark.NewBuiltin("attr.label_keyed_string_dict", attrFactory(types.AttrTypeLabelKeyedStringDict)), nil
+		return starlark.NewBuiltin("attr.label_keyed_string_dict", m.attrFactory(types.AttrTypeLabelKeyedStringDict)), nil
 	case "output":
-		return starlark.NewBuiltin("attr.output", attrFactory(types.AttrTypeOutput)), nil
+		return starlark.NewBuiltin("attr.output", m.attrFactory(types.AttrTypeOutput)), nil
 	case "output_list":
-		return starlark.NewBuiltin("attr.output_list", attrFactory(types.AttrTypeOutputList)), nil
+		return starlark.NewBuiltin("attr.output_list", m.attrFactory(types.AttrTypeOutputList)), nil
 	default:
 		return nil, starlark.NoSuchAttrError(fmt.Sprintf("attr has no attribute %q", name))
 	}
@@ -405,7 +416,7 @@ func (m *attrModule) AttrNames() []string {
 	}
 }
 
-func attrFactory(attrType types.AttrType) func(*starlark.Thread, *starlark.Builtin, starlark.Tuple, []starlark.Tuple) (starlark.Value, error) {
+func (m *attrModule) attrFactory(attrType types.AttrType) func(*starlark.Thread, *starlark.Builtin, starlark.Tuple, []starlark.Tuple) (starlark.Value, error) {
 	return func(_ *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 		if len(args) > 0 {
 			return nil, fmt.Errorf("%s: unexpected positional arguments", b.Name())
@@ -432,6 +443,9 @@ func attrFactory(attrType types.AttrType) func(*starlark.Thread, *starlark.Built
 					if _, isNumber := val.(starlark.Int); isNumber && attrType == types.AttrTypeBool {
 						// Only the value of a target can be 0 or 1.
 						err = fmt.Errorf("expected bool, got int")
+					}
+					if err == nil {
+						converted, err = attrType.ResolveLabels(converted, m.resolve)
 					}
 					if err != nil {
 						return nil, fmt.Errorf("%s: parameter 'default': %w", b.Name(), err)

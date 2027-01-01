@@ -6,6 +6,8 @@ package types
 
 import (
 	"fmt"
+	"maps"
+	"slices"
 	"sort"
 	"strings"
 
@@ -196,12 +198,9 @@ func (ri *RuleInstance) GetTags() []string {
 	}
 
 	var tags []string
-	if list, ok := v.(*starlark.List); ok {
-		iter := list.Iterate()
-		defer iter.Done()
-		var x starlark.Value
-		for iter.Next(&x) {
-			if s, ok := x.(starlark.String); ok {
+	for _, possible := range possibleValues(v) {
+		for _, tag := range elements(possible) {
+			if s, ok := tag.(starlark.String); ok {
 				tags = append(tags, string(s))
 			}
 		}
@@ -302,91 +301,43 @@ func (ri *RuleInstance) CompareSameType(op syntax.Token, y starlark.Value, depth
 	}
 }
 
-// GetLabels returns all label-typed attribute values.
+// GetLabels returns the labels of all attributes that hold labels, sorted by the
+// name of the attribute. It has the labels of every branch of a select().
 // Reference: Rule.java lines 438-442 - getLabels
 func (ri *RuleInstance) GetLabels() []*Label {
 	var labels []*Label
-
-	for name, attr := range ri.ruleClass.attrs {
-		if attr.Type != AttrTypeLabel && attr.Type != AttrTypeLabelList {
-			continue
-		}
-
-		v, ok := ri.attrValues[name]
-		if !ok || v == starlark.None {
-			continue
-		}
-
-		switch val := v.(type) {
-		case *Label:
-			labels = append(labels, val)
-		case starlark.String:
-			// Parse string as label
-			if l, err := ParseLabel(string(val)); err == nil {
-				labels = append(labels, l)
+	for _, name := range slices.Sorted(maps.Keys(ri.ruleClass.attrs)) {
+		switch ri.ruleClass.attrs[name].Type {
+		case AttrTypeLabel, AttrTypeLabelList, AttrTypeLabelKeyedStringDict:
+			if value, ok := ri.attrValues[name]; ok {
+				labels = append(labels, labelsIn(value)...)
 			}
-		case *starlark.List:
-			iter := val.Iterate()
-			var x starlark.Value
-			for iter.Next(&x) {
-				switch item := x.(type) {
-				case *Label:
-					labels = append(labels, item)
-				case starlark.String:
-					if l, err := ParseLabel(string(item)); err == nil {
-						labels = append(labels, l)
-					}
-				}
-			}
-			iter.Done()
 		}
 	}
-
 	return labels
 }
 
 // GetDeps returns the dependencies (deps attribute).
 // This is a convenience method for the common "deps" attribute.
 func (ri *RuleInstance) GetDeps() []*Label {
-	v, ok := ri.attrValues["deps"]
-	if !ok || v == starlark.None {
+	value, ok := ri.attrValues["deps"]
+	if !ok {
 		return nil
 	}
-
-	var deps []*Label
-	if list, ok := v.(*starlark.List); ok {
-		iter := list.Iterate()
-		defer iter.Done()
-		var x starlark.Value
-		for iter.Next(&x) {
-			switch item := x.(type) {
-			case *Label:
-				deps = append(deps, item)
-			case starlark.String:
-				if l, err := ParseLabel(string(item)); err == nil {
-					deps = append(deps, l)
-				}
-			}
-		}
-	}
-	return deps
+	return labelsIn(value)
 }
 
 // GetSrcs returns the sources (srcs attribute).
 // This is a convenience method for the common "srcs" attribute.
 func (ri *RuleInstance) GetSrcs() []starlark.Value {
-	v, ok := ri.attrValues["srcs"]
-	if !ok || v == starlark.None {
+	value, ok := ri.attrValues["srcs"]
+	if !ok || value == starlark.None {
 		return nil
 	}
-
 	var srcs []starlark.Value
-	if list, ok := v.(*starlark.List); ok {
-		iter := list.Iterate()
-		defer iter.Done()
-		var x starlark.Value
-		for iter.Next(&x) {
-			srcs = append(srcs, x)
+	for _, possible := range possibleValues(value) {
+		if possible != starlark.None {
+			srcs = append(srcs, elements(possible)...)
 		}
 	}
 	return srcs

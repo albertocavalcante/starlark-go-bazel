@@ -1,0 +1,25 @@
+A rule whose attributes come from a function of another file.
+-- BUILD --
+load(":defs.bzl", "cup", "show")
+
+cup(name = "a")
+
+show("tool")
+-- defs.bzl --
+load("//attr_default_label_macro/lib:attrs.bzl", "tool")
+
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {
+    "tool": tool(),
+})
+
+def show(*names):
+    r = native.existing_rule("a")
+    for name in names:
+        print(name, repr(r.get(name)))
+-- lib/BUILD --
+-- lib/attrs.bzl --
+def tool():
+    return attr.label(default = ":tool")

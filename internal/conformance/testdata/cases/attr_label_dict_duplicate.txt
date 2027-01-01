@@ -1,0 +1,17 @@
+The same label twice as a key.
+-- BUILD --
+load(":defs.bzl", "cup")
+
+cup(name = "a", named = {"b": "1", ":b": "2"})
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {
+    "named": attr.label_keyed_string_dict(),
+})
+
+def show(*names):
+    r = native.existing_rule("a")
+    for name in names:
+        print(name, repr(r.get(name)))
