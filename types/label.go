@@ -3,6 +3,7 @@ package types
 
 import (
 	"fmt"
+	"maps"
 	"strings"
 
 	"go.starlark.net/starlark"
@@ -29,17 +30,22 @@ func NewLabel(repo, pkg, name string) *Label {
 }
 
 // ParseLabel parses a label string like "//pkg:target" or "@repo//pkg:target".
+// A canonical repository name ("@@repo//pkg:target") gives the same label, and
+// "@repo" is short for "@repo//:repo".
 func ParseLabel(s string) (*Label, error) {
 	l := &Label{}
 
 	// Handle repository prefix
 	if strings.HasPrefix(s, "@") {
-		idx := strings.Index(s, "//")
-		if idx == -1 {
-			return nil, fmt.Errorf("invalid label %q: missing //", s)
+		repo, rest, found := strings.Cut(strings.TrimPrefix(s[1:], "@"), "//")
+		if !found {
+			if repo == "" || strings.Contains(repo, ":") {
+				return nil, fmt.Errorf("invalid label %q: missing //", s)
+			}
+			return &Label{repo: repo, name: repo}, nil
 		}
-		l.repo = s[1:idx]
-		s = s[idx:]
+		l.repo = repo
+		s = "//" + rest
 	}
 
 	// Must start with //
@@ -126,6 +132,12 @@ func (l *Label) Attr(name string) (starlark.Value, error) {
 		return starlark.String(l.name), nil
 	case "package":
 		return starlark.String(l.pkg), nil
+	case "repo_name":
+		return starlark.String(l.repo), nil
+	case "relative":
+		return starlark.NewBuiltin("relative", l.relative), nil
+	case "same_package_label":
+		return starlark.NewBuiltin("same_package_label", l.samePackageLabel), nil
 	case "workspace_name":
 		return starlark.String(l.repo), nil
 	case "workspace_root":
@@ -140,7 +152,7 @@ func (l *Label) Attr(name string) (starlark.Value, error) {
 
 // AttrNames returns the list of attribute names.
 func (l *Label) AttrNames() []string {
-	return []string{attrName, "package", "workspace_name", "workspace_root"}
+	return []string{attrName, "package", "relative", "repo_name", "same_package_label", "workspace_name", "workspace_root"}
 }
 
 // Repo returns the repository name.
@@ -152,13 +164,71 @@ func (l *Label) Pkg() string { return l.pkg }
 // Name returns the target name.
 func (l *Label) Name() string { return l.name }
 
-// LabelBuiltin is the Label() constructor for Starlark.
-func LabelBuiltin(_ *starlark.Thread, _ *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
-	var s string
-	if err := starlark.UnpackArgs("Label", args, kwargs, "label", &s); err != nil {
+// relative implements Label.relative(), which is deprecated in Bazel.
+func (l *Label) relative(_ *starlark.Thread, _ *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+	var name string
+	if err := starlark.UnpackArgs("relative", args, kwargs, "relName", &name); err != nil {
 		return nil, err
 	}
-	return ParseLabel(s)
+	return parseLabelIn(name, l.repo, l.pkg)
+}
+
+func (l *Label) samePackageLabel(_ *starlark.Thread, _ *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+	var name string
+	if err := starlark.UnpackArgs("same_package_label", args, kwargs, "target_name", &name); err != nil {
+		return nil, err
+	}
+	return parseLabelIn(":"+name, l.repo, l.pkg)
+}
+
+// defaultLabel is the Label() function of files that were not prepared with
+// WithLabelsIn. It only accepts absolute labels.
+var defaultLabel = starlark.NewBuiltin("Label", LabelBuiltin)
+
+// DefaultLabel returns the Label() function to predeclare in .bzl files.
+func DefaultLabel() *starlark.Builtin { return defaultLabel }
+
+// WithLabelsIn returns the predeclared names for one .bzl file. In them, Label()
+// resolves a relative label in the package of that file, also when a function of
+// the file is called from another one. It leaves a Label() of the caller alone.
+func WithLabelsIn(predeclared starlark.StringDict, repo, pkg string) starlark.StringDict {
+	if current, ok := predeclared["Label"].(*starlark.Builtin); !ok || current != defaultLabel {
+		return predeclared
+	}
+	own := maps.Clone(predeclared)
+	own["Label"] = starlark.NewBuiltin("Label", func(_ *starlark.Thread, _ *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+		return makeLabel(args, kwargs, func(s string) (*Label, error) { return parseLabelIn(s, repo, pkg) })
+	})
+	return own
+}
+
+// LabelBuiltin is a Label() constructor for Starlark that only accepts absolute
+// labels. See WithLabelsIn.
+func LabelBuiltin(_ *starlark.Thread, _ *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+	return makeLabel(args, kwargs, ParseLabel)
+}
+
+func makeLabel(args starlark.Tuple, kwargs []starlark.Tuple, parse func(string) (*Label, error)) (starlark.Value, error) {
+	var input starlark.Value
+	if err := starlark.UnpackArgs("Label", args, kwargs, "input", &input); err != nil {
+		return nil, err
+	}
+	switch input := input.(type) {
+	case *Label:
+		return input, nil
+	case starlark.String:
+		return parse(string(input))
+	}
+	return nil, fmt.Errorf("Label: got %s, want string or Label", input.Type())
+}
+
+// parseLabelIn is ParseLabelRelative, but refuses an empty target name.
+func parseLabelIn(s, repo, pkg string) (*Label, error) {
+	label, err := ParseLabelRelative(s, repo, pkg)
+	if err == nil && label.name == "" {
+		return nil, fmt.Errorf("invalid label %q: empty target name", s)
+	}
+	return label, err
 }
 
 // ParseLabelRelative parses a label string relative to a given package context.

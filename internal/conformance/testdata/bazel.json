@@ -65,7 +65,42 @@
         "//label:cup"
       ]
     },
+    "label_in_macro": {
+      "prints": [
+        "//label_in_macro/sub:top //label_in_macro/sub:inner //label_in_macro/sub:plain //:root",
+        "label_in_macro //label_in_macro:x"
+      ]
+    },
+    "label_invalid": {
+      "error": "invalid label in Label(): invalid target name '': empty target name"
+    },
+    "label_order": {
+      "prints": [
+        "True",
+        "x"
+      ]
+    },
+    "label_print": {
+      "prints": [
+        "//a:b //:b //a/c:b"
+      ]
+    },
     "label_relative": {
+      "prints": [
+        "//glass:mug"
+      ]
+    },
+    "label_relative_forms": {
+      "prints": [
+        "//glass/blue:mug //x:y //x:x"
+      ]
+    },
+    "label_repository": {
+      "prints": [
+        "[] [] []"
+      ]
+    },
+    "label_same_package_label": {
       "prints": [
         "//glass:mug"
       ]
@@ -298,7 +333,42 @@
         "//label:cup"
       ]
     },
+    "label_in_macro": {
+      "prints": [
+        "//label_in_macro/sub:top //label_in_macro/sub:inner //label_in_macro/sub:plain //:root",
+        "label_in_macro //label_in_macro:x"
+      ]
+    },
+    "label_invalid": {
+      "error": "invalid label in Label(): invalid target name '': empty target name"
+    },
+    "label_order": {
+      "prints": [
+        "True",
+        "x"
+      ]
+    },
+    "label_print": {
+      "prints": [
+        "//a:b //:b //a/c:b"
+      ]
+    },
     "label_relative": {
+      "prints": [
+        "//glass:mug"
+      ]
+    },
+    "label_relative_forms": {
+      "prints": [
+        "//glass/blue:mug //x:y //x"
+      ]
+    },
+    "label_repository": {
+      "prints": [
+        "[] [] []"
+      ]
+    },
+    "label_same_package_label": {
       "prints": [
         "//glass:mug"
       ]
@@ -535,7 +605,42 @@
         "//label:cup"
       ]
     },
+    "label_in_macro": {
+      "prints": [
+        "//label_in_macro/sub:top //label_in_macro/sub:inner //label_in_macro/sub:plain //:root",
+        "label_in_macro //label_in_macro:x"
+      ]
+    },
+    "label_invalid": {
+      "error": "invalid label in Label(): invalid target name '': empty target name"
+    },
+    "label_order": {
+      "prints": [
+        "True",
+        "x"
+      ]
+    },
+    "label_print": {
+      "prints": [
+        "//a:b //:b //a/c:b"
+      ]
+    },
     "label_relative": {
+      "prints": [
+        "//glass:mug"
+      ]
+    },
+    "label_relative_forms": {
+      "prints": [
+        "//glass/blue:mug //x:y //x"
+      ]
+    },
+    "label_repository": {
+      "prints": [
+        "[] [] []"
+      ]
+    },
+    "label_same_package_label": {
       "prints": [
         "//glass:mug"
       ]

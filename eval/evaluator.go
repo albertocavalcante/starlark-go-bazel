@@ -113,7 +113,7 @@ func (e *Evaluator) EvalBzl(path string, source []byte) (*BzlResult, error) {
 	}
 	loader.SetCurrentPackage(thread, pkg)
 
-	globals, err := starfile.ExecSource(syntax.LegacyFileOptions(), thread, path, source, e.predeclaredBzl)
+	globals, err := starfile.ExecSource(syntax.LegacyFileOptions(), thread, path, source, types.WithLabelsIn(e.predeclaredBzl, "", pkg))
 	if err != nil {
 		return nil, fmt.Errorf("evaluating %s: %w", path, err)
 	}
@@ -157,7 +157,7 @@ func (e *Evaluator) EvalBzlFromAST(path string, parsed *syntax.File) (*BzlResult
 	}
 	loader.SetCurrentPackage(thread, pkg)
 
-	globals, err := starfile.Exec(thread, parsed, e.predeclaredBzl)
+	globals, err := starfile.Exec(thread, parsed, types.WithLabelsIn(e.predeclaredBzl, "", pkg))
 	if err != nil {
 		return nil, fmt.Errorf("evaluating %s: %w", path, err)
 	}
@@ -262,7 +262,13 @@ func (e *Evaluator) makeLoadFunc() func(thread *starlark.Thread, module string) 
 			Print: thread.Print,
 		}
 
-		globals, err := starfile.ExecSource(syntax.LegacyFileOptions(), newThread, module, source, e.predeclaredBzl)
+		predeclared := e.predeclaredBzl
+		if file, labelErr := types.ParseLabelRelative(module, "", loader.GetCurrentPackage(thread)); labelErr == nil {
+			loader.SetCurrentPackage(newThread, file.Pkg())
+			predeclared = types.WithLabelsIn(predeclared, file.Repo(), file.Pkg())
+		}
+
+		globals, err := starfile.ExecSource(syntax.LegacyFileOptions(), newThread, module, source, predeclared)
 		e.cache[module] = &CachedModule{Globals: globals, Err: err}
 
 		return globals, err
@@ -280,7 +286,7 @@ func BzlPredeclared(overrides starlark.StringDict) starlark.StringDict {
 
 func makeBzlPredeclared() starlark.StringDict {
 	return starlark.StringDict{
-		"Label":            starlark.NewBuiltin("Label", types.LabelBuiltin),
+		"Label":            types.DefaultLabel(),
 		"provider":         starlark.NewBuiltin("provider", builtins.Provider),
 		"struct":           starlark.NewBuiltin("struct", starlarkstruct.Make),
 		"depset":           starlark.NewBuiltin("depset", types.DepsetBuiltin),

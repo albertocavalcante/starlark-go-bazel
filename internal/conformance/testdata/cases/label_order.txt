@@ -1,0 +1,9 @@
+Labels can be compared and sorted.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    print(Label("//a") < Label("//b"))
+    print(sorted([Label("//b:x"), Label("//a:y"), Label("//a:x")])[0].name)

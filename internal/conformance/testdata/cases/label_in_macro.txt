@@ -1,0 +1,13 @@
+Label(":x") belongs to the package of the .bzl file, and package_name() to the BUILD file.
+-- BUILD --
+load("//label_in_macro/sub:defs.bzl", "show")
+
+show()
+-- sub/BUILD --
+
+-- sub/defs.bzl --
+TOP = Label(":top")
+
+def show():
+    print(TOP, Label(":inner"), Label("plain"), Label("//:root"))
+    print(native.package_name(), native.package_relative_label(":x"))
