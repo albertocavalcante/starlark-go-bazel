@@ -36,6 +36,151 @@
         "False depset([1])"
       ]
     },
+    "depset_add": {
+      "error": "unsupported binary operation: depset + depset"
+    },
+    "depset_builtin_element": {
+      "error": "depset elements must not be mutable values"
+    },
+    "depset_dict_element": {
+      "error": "depset elements must not be mutable values"
+    },
+    "depset_dict_key": {
+      "prints": [
+        "x None"
+      ]
+    },
+    "depset_elements": {
+      "prints": [
+        "depset([(1, 2), (\"a\",)]) depset([None]) depset([True, False]) depset([1.5])",
+        "depset([Label(\"//a:b\")]) depset([struct(a = (1, 2))])"
+      ]
+    },
+    "depset_equal_structs": {
+      "prints": [
+        "1"
+      ]
+    },
+    "depset_from_depset": {
+      "error": "in call to depset(), parameter 'direct' got value of type 'depset', want 'sequence or NoneType'"
+    },
+    "depset_from_dict": {
+      "error": "in call to depset(), parameter 'direct' got value of type 'dict', want 'sequence or NoneType'"
+    },
+    "depset_from_range": {
+      "prints": [
+        "depset([0, 1, 2]) depset([2, 1])"
+      ]
+    },
+    "depset_from_string": {
+      "error": "in call to depset(), parameter 'direct' got value of type 'string', want 'sequence or NoneType'"
+    },
+    "depset_frozen_inside": {
+      "prints": [
+        "depset([(1, [1]), (1, {})]) depset([struct(a = [1]), struct(a = {})])"
+      ]
+    },
+    "depset_frozen_list": {
+      "error": "depsets cannot contain items of type 'list'"
+    },
+    "depset_function_element": {
+      "prints": [
+        "1"
+      ]
+    },
+    "depset_lambda_element": {
+      "prints": [
+        "1"
+      ]
+    },
+    "depset_len": {
+      "error": "depset is not iterable"
+    },
+    "depset_list_element": {
+      "error": "depset elements must not be mutable values"
+    },
+    "depset_loop": {
+      "error": "type 'depset' is not iterable"
+    },
+    "depset_method_element": {
+      "error": "depset elements must not be mutable values"
+    },
+    "depset_mixed_transitive": {
+      "error": "cannot add an item of type 'string' to a depset of 'int'"
+    },
+    "depset_mixed_types": {
+      "error": "cannot add an item of type 'string' to a depset of 'int'"
+    },
+    "depset_of_depsets": {
+      "prints": [
+        "depset([depset([1]), depset([2])])"
+      ]
+    },
+    "depset_order_mismatch": {
+      "error": "Order 'preorder' is incompatible with order 'postorder'"
+    },
+    "depset_order_unknown": {
+      "error": "Invalid order: link"
+    },
+    "depset_orders": {
+      "prints": [
+        "default default a1 a2 b1 b2 c1 c2 d1 d2",
+        "default default a1 a2 b1 b2 c1 c2 d1 d2",
+        "postorder default a1 a2 b1 b2 c1 c2 d1 d2",
+        "postorder postorder a1 a2 b1 b2 c1 c2 d1 d2",
+        "preorder default d1 d2 a1 a2 b1 b2 c1 c2",
+        "preorder preorder d1 d2 b1 b2 a1 a2 c1 c2",
+        "topological default d1 d2 b2 b1 c2 c1 a2 a1",
+        "topological topological d1 d2 b1 b2 c1 c2 a1 a2"
+      ]
+    },
+    "depset_provider_element": {
+      "prints": [
+        "1"
+      ]
+    },
+    "depset_range_element": {
+      "error": "depset elements must not be mutable values"
+    },
+    "depset_same": {
+      "prints": [
+        "True True True",
+        "False True",
+        "False True",
+        "False False True",
+        "False True True"
+      ]
+    },
+    "depset_shared_children": {
+      "prints": [
+        "60 True"
+      ]
+    },
+    "depset_struct_with_list": {
+      "error": "depset elements must not be mutable values"
+    },
+    "depset_transitive_list": {
+      "error": "at index 0 of transitive, got element of type list, want depset"
+    },
+    "depset_transitive_position": {
+      "error": "depset() accepts no more than 2 positional arguments but got 3"
+    },
+    "depset_tuple_with_list": {
+      "error": "depset elements must not be mutable values"
+    },
+    "depset_two_providers": {
+      "prints": [
+        "3"
+      ]
+    },
+    "depset_values": {
+      "prints": [
+        "depset([1, 2]) depset([]) depset([\"a\"], order = \"postorder\") depset True False",
+        "depset([]) depset([1, 2]) [\"to_list\"]",
+        "True False True True False",
+        "depset([], order = \"postorder\")"
+      ]
+    },
     "existing_rules_in_build": {
       "prints": [
         "0 existing_rules_in_build"
@@ -473,6 +618,11 @@
     "provider_unknown_field": {
       "error": "got unexpected field 'colour' in call to instantiate provider CupInfo"
     },
+    "provider_with_depset_key": {
+      "prints": [
+        "x False"
+      ]
+    },
     "recursion": {
       "error": "function 'f' called recursively"
     },
@@ -613,6 +763,151 @@
         "[3, 1, 2]",
         "[1, 2, 3]",
         "False depset([1])"
+      ]
+    },
+    "depset_add": {
+      "error": "unsupported binary operation: depset + depset"
+    },
+    "depset_builtin_element": {
+      "error": "depset elements must not be mutable values"
+    },
+    "depset_dict_element": {
+      "error": "depset elements must not be mutable values"
+    },
+    "depset_dict_key": {
+      "prints": [
+        "x None"
+      ]
+    },
+    "depset_elements": {
+      "prints": [
+        "depset([(1, 2), (\"a\",)]) depset([None]) depset([True, False]) depset([1.5])",
+        "depset([Label(\"//a:b\")]) depset([struct(a = (1, 2))])"
+      ]
+    },
+    "depset_equal_structs": {
+      "prints": [
+        "1"
+      ]
+    },
+    "depset_from_depset": {
+      "error": "in call to depset(), parameter 'direct' got value of type 'depset', want 'sequence or NoneType'"
+    },
+    "depset_from_dict": {
+      "error": "in call to depset(), parameter 'direct' got value of type 'dict', want 'sequence or NoneType'"
+    },
+    "depset_from_range": {
+      "prints": [
+        "depset([0, 1, 2]) depset([2, 1])"
+      ]
+    },
+    "depset_from_string": {
+      "error": "in call to depset(), parameter 'direct' got value of type 'string', want 'sequence or NoneType'"
+    },
+    "depset_frozen_inside": {
+      "prints": [
+        "depset([(1, [1]), (1, {})]) depset([struct(a = [1]), struct(a = {})])"
+      ]
+    },
+    "depset_frozen_list": {
+      "error": "depsets cannot contain items of type 'list'"
+    },
+    "depset_function_element": {
+      "prints": [
+        "1"
+      ]
+    },
+    "depset_lambda_element": {
+      "prints": [
+        "1"
+      ]
+    },
+    "depset_len": {
+      "error": "depset is not iterable"
+    },
+    "depset_list_element": {
+      "error": "depset elements must not be mutable values"
+    },
+    "depset_loop": {
+      "error": "type 'depset' is not iterable"
+    },
+    "depset_method_element": {
+      "error": "depset elements must not be mutable values"
+    },
+    "depset_mixed_transitive": {
+      "error": "cannot add an item of type 'string' to a depset of 'int'"
+    },
+    "depset_mixed_types": {
+      "error": "cannot add an item of type 'string' to a depset of 'int'"
+    },
+    "depset_of_depsets": {
+      "prints": [
+        "depset([depset([1]), depset([2])])"
+      ]
+    },
+    "depset_order_mismatch": {
+      "error": "Order 'preorder' is incompatible with order 'postorder'"
+    },
+    "depset_order_unknown": {
+      "error": "Invalid order: link"
+    },
+    "depset_orders": {
+      "prints": [
+        "default default a1 a2 b1 b2 c1 c2 d1 d2",
+        "default default a1 a2 b1 b2 c1 c2 d1 d2",
+        "postorder default a1 a2 b1 b2 c1 c2 d1 d2",
+        "postorder postorder a1 a2 b1 b2 c1 c2 d1 d2",
+        "preorder default d1 d2 a1 a2 b1 b2 c1 c2",
+        "preorder preorder d1 d2 b1 b2 a1 a2 c1 c2",
+        "topological default d1 d2 b2 b1 c2 c1 a2 a1",
+        "topological topological d1 d2 b1 b2 c1 c2 a1 a2"
+      ]
+    },
+    "depset_provider_element": {
+      "prints": [
+        "1"
+      ]
+    },
+    "depset_range_element": {
+      "error": "depset elements must not be mutable values"
+    },
+    "depset_same": {
+      "prints": [
+        "True True True",
+        "False True",
+        "False True",
+        "False False True",
+        "False True True"
+      ]
+    },
+    "depset_shared_children": {
+      "prints": [
+        "60 True"
+      ]
+    },
+    "depset_struct_with_list": {
+      "error": "depset elements must not be mutable values"
+    },
+    "depset_transitive_list": {
+      "error": "at index 0 of transitive, got element of type list, want depset"
+    },
+    "depset_transitive_position": {
+      "error": "depset() accepts no more than 2 positional arguments but got 3"
+    },
+    "depset_tuple_with_list": {
+      "error": "depset elements must not be mutable values"
+    },
+    "depset_two_providers": {
+      "prints": [
+        "3"
+      ]
+    },
+    "depset_values": {
+      "prints": [
+        "depset([1, 2]) depset([]) depset([\"a\"], order = \"postorder\") depset True False",
+        "depset([]) depset([1, 2]) [\"to_list\"]",
+        "True False True True False",
+        "depset([], order = \"postorder\")"
       ]
     },
     "existing_rules_in_build": {
@@ -1040,6 +1335,11 @@
     "provider_unknown_field": {
       "error": "got unexpected field 'colour' in call to instantiate provider CupInfo"
     },
+    "provider_with_depset_key": {
+      "prints": [
+        "x False"
+      ]
+    },
     "recursion": {
       "error": "function 'f' called recursively"
     },
@@ -1184,6 +1484,151 @@
         "[3, 1, 2]",
         "[1, 2, 3]",
         "False depset([1])"
+      ]
+    },
+    "depset_add": {
+      "error": "unsupported binary operation: depset + depset"
+    },
+    "depset_builtin_element": {
+      "error": "depset elements must not be mutable values"
+    },
+    "depset_dict_element": {
+      "error": "depset elements must not be mutable values"
+    },
+    "depset_dict_key": {
+      "prints": [
+        "x None"
+      ]
+    },
+    "depset_elements": {
+      "prints": [
+        "depset([(1, 2), (\"a\",)]) depset([None]) depset([True, False]) depset([1.5])",
+        "depset([Label(\"//a:b\")]) depset([struct(a = (1, 2))])"
+      ]
+    },
+    "depset_equal_structs": {
+      "prints": [
+        "1"
+      ]
+    },
+    "depset_from_depset": {
+      "error": "in call to depset(), parameter 'direct' got value of type 'depset', want 'sequence or NoneType'"
+    },
+    "depset_from_dict": {
+      "error": "in call to depset(), parameter 'direct' got value of type 'dict', want 'sequence or NoneType'"
+    },
+    "depset_from_range": {
+      "prints": [
+        "depset([0, 1, 2]) depset([2, 1])"
+      ]
+    },
+    "depset_from_string": {
+      "error": "in call to depset(), parameter 'direct' got value of type 'string', want 'sequence or NoneType'"
+    },
+    "depset_frozen_inside": {
+      "prints": [
+        "depset([(1, [1]), (1, {})]) depset([struct(a = [1]), struct(a = {})])"
+      ]
+    },
+    "depset_frozen_list": {
+      "error": "depsets cannot contain items of type 'list'"
+    },
+    "depset_function_element": {
+      "prints": [
+        "1"
+      ]
+    },
+    "depset_lambda_element": {
+      "prints": [
+        "1"
+      ]
+    },
+    "depset_len": {
+      "error": "in call to len(), parameter 'x' got value of type 'depset', want 'iterable or string'"
+    },
+    "depset_list_element": {
+      "error": "depset elements must not be mutable values"
+    },
+    "depset_loop": {
+      "error": "type 'depset' is not iterable"
+    },
+    "depset_method_element": {
+      "error": "depset elements must not be mutable values"
+    },
+    "depset_mixed_transitive": {
+      "error": "cannot add an item of type 'string' to a depset of 'int'"
+    },
+    "depset_mixed_types": {
+      "error": "cannot add an item of type 'string' to a depset of 'int'"
+    },
+    "depset_of_depsets": {
+      "prints": [
+        "depset([depset([1]), depset([2])])"
+      ]
+    },
+    "depset_order_mismatch": {
+      "error": "Order 'preorder' is incompatible with order 'postorder'"
+    },
+    "depset_order_unknown": {
+      "error": "Invalid order: link"
+    },
+    "depset_orders": {
+      "prints": [
+        "default default a1 a2 b1 b2 c1 c2 d1 d2",
+        "default default a1 a2 b1 b2 c1 c2 d1 d2",
+        "postorder default a1 a2 b1 b2 c1 c2 d1 d2",
+        "postorder postorder a1 a2 b1 b2 c1 c2 d1 d2",
+        "preorder default d1 d2 a1 a2 b1 b2 c1 c2",
+        "preorder preorder d1 d2 b1 b2 a1 a2 c1 c2",
+        "topological default d1 d2 b2 b1 c2 c1 a2 a1",
+        "topological topological d1 d2 b1 b2 c1 c2 a1 a2"
+      ]
+    },
+    "depset_provider_element": {
+      "prints": [
+        "1"
+      ]
+    },
+    "depset_range_element": {
+      "error": "depset elements must not be mutable values"
+    },
+    "depset_same": {
+      "prints": [
+        "True True True",
+        "False True",
+        "False True",
+        "False False True",
+        "False True True"
+      ]
+    },
+    "depset_shared_children": {
+      "prints": [
+        "60 True"
+      ]
+    },
+    "depset_struct_with_list": {
+      "error": "depset elements must not be mutable values"
+    },
+    "depset_transitive_list": {
+      "error": "at index 0 of transitive, got element of type list, want depset"
+    },
+    "depset_transitive_position": {
+      "error": "depset() accepts no more than 2 positional arguments but got 3"
+    },
+    "depset_tuple_with_list": {
+      "error": "depset elements must not be mutable values"
+    },
+    "depset_two_providers": {
+      "prints": [
+        "3"
+      ]
+    },
+    "depset_values": {
+      "prints": [
+        "depset([1, 2]) depset([]) depset([\"a\"], order = \"postorder\") depset True False",
+        "depset([]) depset([1, 2]) [\"to_list\"]",
+        "True False True True False",
+        "depset([], order = \"postorder\")"
       ]
     },
     "existing_rules_in_build": {
@@ -1610,6 +2055,11 @@
     },
     "provider_unknown_field": {
       "error": "got unexpected field 'colour' in call to instantiate provider CupInfo"
+    },
+    "provider_with_depset_key": {
+      "prints": [
+        "x False"
+      ]
     },
     "recursion": {
       "error": "function 'f' called recursively"

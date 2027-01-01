@@ -1,0 +1,10 @@
+A provider as an element.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+CupInfo = provider()
+
+def show():
+    print(len(depset([CupInfo]).to_list()))

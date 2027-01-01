@@ -1,0 +1,9 @@
+A depset as the key of a dict.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    d = depset([1])
+    print({d: "x"}[d], {d: "x"}.get(depset([1])))

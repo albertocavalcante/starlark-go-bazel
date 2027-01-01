@@ -1,0 +1,12 @@
+An instance that holds a depset as a dict key.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+
+CupInfo = provider()
+
+def show():
+    d = depset([1])
+    print({CupInfo(a = d): "x"}[CupInfo(a = d)], depset([1]) == depset([1]))

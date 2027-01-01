@@ -1,0 +1,12 @@
+A depset with instances of two providers.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+
+CupInfo = provider()
+MugInfo = provider()
+
+def show():
+    print(len(depset([CupInfo(a = 1), MugInfo(a = 1), struct(a = 1)]).to_list()))

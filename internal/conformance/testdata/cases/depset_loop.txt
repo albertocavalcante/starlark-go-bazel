@@ -1,0 +1,9 @@
+A loop over a depset.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    for x in depset([1]):
+        print(x)

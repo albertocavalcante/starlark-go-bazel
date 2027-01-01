@@ -7,10 +7,14 @@
 package types
 
 import (
+	"errors"
 	"fmt"
+	"hash/maphash"
+	"slices"
 	"strings"
 
 	"go.starlark.net/starlark"
+	"go.starlark.net/starlarkstruct"
 	"go.starlark.net/syntax"
 )
 
@@ -95,7 +99,7 @@ func (o Order) IsCompatible(other Order) bool {
 type Depset struct {
 	order      Order
 	direct     []starlark.Value // Direct elements (leaves)
-	transitive []*Depset        // Transitive depsets (non-leaves)
+	transitive []*Depset        // Transitive depsets (non-leaves), without empty ones
 	elemType   string           // Type name of elements ("" for empty)
 }
 
@@ -108,62 +112,148 @@ var (
 
 // NewDepset creates a new Depset with the given order, direct elements, and transitive depsets.
 // This is the Go API for creating depsets programmatically.
+// If nothing is added to a single transitive depset of the same order, the result
+// is that depset.
 // Reference: Depset.java fromDirectAndTransitive() lines 353-405
 func NewDepset(order Order, direct []starlark.Value, transitive []*Depset) (*Depset, error) {
-	d := &Depset{
-		order:      order,
-		direct:     make([]starlark.Value, len(direct)),
-		transitive: make([]*Depset, len(transitive)),
-	}
-	copy(d.direct, direct)
-	copy(d.transitive, transitive)
+	d := &Depset{order: order, direct: slices.Clone(direct)}
 
 	// Determine and validate element type
 	// Reference: Depset.java fromDirectAndTransitive() lines 359-377
 	for _, elem := range d.direct {
-		if err := d.checkAndSetType(elem); err != nil {
+		if err := checkElement(elem); err != nil {
+			return nil, err
+		}
+		if err := d.checkAndSetType(elementType(elem)); err != nil {
 			return nil, err
 		}
 	}
 
 	// Add transitive sets, checking type and order compatibility
 	// Reference: Depset.java fromDirectAndTransitive() lines 379-390
-	for _, t := range d.transitive {
-		if !t.isEmpty() {
-			// Check order compatibility
-			// Reference: Depset.java lines 383-387
-			if !order.IsCompatible(t.order) {
-				return nil, fmt.Errorf("Order '%s' is incompatible with order '%s'",
-					order.String(), t.order.String())
-			}
-			// Check type compatibility
-			if d.elemType == "" {
-				d.elemType = t.elemType
-			} else if t.elemType != "" && d.elemType != t.elemType {
-				return nil, fmt.Errorf("cannot add an item of type '%s' to a depset of '%s'",
-					t.elemType, d.elemType)
-			}
+	seen := make(map[*Depset]bool, len(transitive))
+	for _, t := range transitive {
+		if t.isEmpty() {
+			continue
+		}
+		// Reference: Depset.java lines 383-387
+		if !order.IsCompatible(t.order) {
+			return nil, fmt.Errorf("Order '%s' is incompatible with order '%s'",
+				order.String(), t.order.String())
+		}
+		if err := d.checkAndSetType(t.elemType); err != nil {
+			return nil, err
+		}
+		if !seen[t] {
+			seen[t] = true
+			d.transitive = append(d.transitive, t)
 		}
 	}
 
+	if len(d.direct) == 0 && len(d.transitive) == 1 && d.transitive[0].order == order {
+		return d.transitive[0], nil
+	}
 	return d, nil
 }
 
-// checkAndSetType validates an element and updates the depset's element type.
-// Reference: Depset.java checkElement() lines 125-152 and checkType() lines 181-193
-func (d *Depset) checkAndSetType(elem starlark.Value) error {
-	// Lists and dicts are forbidden as top-level elements
-	// Reference: Depset.java checkElement() lines 150-152
-	switch elem.(type) {
-	case *starlark.List:
-		return fmt.Errorf("depsets cannot contain items of type 'list'")
-	case *starlark.Dict:
-		return fmt.Errorf("depsets cannot contain items of type 'dict'")
+// checkElement fails for a list and a dict, and for a value that can change.
+// Reference: Depset.java checkElement() lines 125-152
+func checkElement(elem starlark.Value) error {
+	if !isImmutable(elem) {
+		return errors.New("depset elements must not be mutable values")
 	}
+	switch elem.(type) {
+	case *starlark.List, *starlark.Dict:
+		return fmt.Errorf("depsets cannot contain items of type '%s'", elem.Type())
+	}
+	return nil
+}
 
-	// All elements must be of the same type
-	// Reference: Depset.java checkType() lines 181-193
-	elemType := elem.Type()
+// isImmutable reports whether neither the value nor a value inside it can change.
+// Bazel also says no for a range and for its own functions, such as len.
+func isImmutable(value starlark.Value) bool {
+	switch value := value.(type) {
+	case *starlark.List, *starlark.Dict, *starlark.Set:
+		// A frozen value has frozen contents.
+		return isFrozen(value)
+	case *starlark.Builtin:
+		return false
+	case starlark.Tuple:
+		return !slices.ContainsFunc(value, isMutable)
+	case *starlarkstruct.Struct, *ProviderInstance:
+		return !slices.ContainsFunc(fields(value), isMutable)
+	}
+	return value.Type() != "range"
+}
+
+// fields returns the values of the fields of a struct, sorted by name.
+func fields(value starlark.Value) []starlark.Value {
+	object, ok := value.(starlark.HasAttrs)
+	if !ok {
+		return nil
+	}
+	var values []starlark.Value
+	for _, name := range object.AttrNames() {
+		if field, err := object.Attr(name); err == nil && field != nil {
+			values = append(values, field)
+		}
+	}
+	return values
+}
+
+// isFrozen reports whether a list, dict or set is frozen. They only tell when
+// something changes them, so this makes a change that keeps the contents.
+func isFrozen(value starlark.Value) bool {
+	var err error
+	switch value := value.(type) {
+	case *starlark.List:
+		if value.Len() > 0 {
+			err = value.SetIndex(0, value.Index(0))
+		} else {
+			err = value.Clear()
+		}
+	case *starlark.Dict:
+		if value.Len() > 0 {
+			key := first(value)
+			element, _, _ := value.Get(key) // The key is from this dict.
+			err = value.SetKey(key, element)
+		} else {
+			err = value.Clear()
+		}
+	case *starlark.Set:
+		if value.Len() > 0 {
+			err = value.Insert(first(value))
+		} else {
+			err = value.Clear()
+		}
+	}
+	// The change also fails while a loop iterates over the value.
+	return err != nil && strings.Contains(err.Error(), "frozen")
+}
+
+// first returns the first element of a value that is not empty.
+func first(value starlark.Iterable) starlark.Value {
+	iter := value.Iterate()
+	defer iter.Done()
+	var element starlark.Value
+	iter.Next(&element)
+	return element
+}
+
+func isMutable(value starlark.Value) bool { return !isImmutable(value) }
+
+// elementType is the type that all elements of a depset have in common. The
+// instances of all providers have the type struct.
+func elementType(elem starlark.Value) string {
+	if _, ok := elem.(*ProviderInstance); ok {
+		return "struct"
+	}
+	return elem.Type()
+}
+
+// checkAndSetType fails if the depset has elements of another type.
+// Reference: Depset.java checkType() lines 181-193
+func (d *Depset) checkAndSetType(elemType string) error {
 	if d.elemType == "" {
 		d.elemType = elemType
 	} else if d.elemType != elemType {
@@ -176,15 +266,7 @@ func (d *Depset) checkAndSetType(elem starlark.Value) error {
 // isEmpty returns true if the depset has no elements.
 // Reference: Depset.java isEmpty() line 283
 func (d *Depset) isEmpty() bool {
-	if len(d.direct) > 0 {
-		return false
-	}
-	for _, t := range d.transitive {
-		if !t.isEmpty() {
-			return false
-		}
-	}
-	return true
+	return len(d.direct) == 0 && len(d.transitive) == 0
 }
 
 // String returns the Starlark representation.
@@ -230,14 +312,18 @@ func (d *Depset) Truth() starlark.Bool {
 	return starlark.Bool(!d.isEmpty())
 }
 
-// Hash returns an error since depsets are not hashable in Starlark.
-// While depsets are immutable, they are not designed to be used as dict keys.
+// Hash agrees with the equality of depsets, so that a depset can be the key of a dict.
 func (d *Depset) Hash() (uint32, error) {
-	return 0, fmt.Errorf("unhashable type: depset")
+	if d.isEmpty() {
+		return uint32(d.order), nil //nolint:gosec // G115: there are four orders.
+	}
+	return uint32(maphash.Comparable(hashSeed, d)), nil //nolint:gosec // G115: any 32 bits will do.
 }
 
+// hashSeed is for hashing the address of a depset.
+var hashSeed = maphash.MakeSeed()
+
 // CompareSameType implements equality comparison.
-// Reference: Depset.java equals() lines 559-561 - delegates to underlying set equality
 func (d *Depset) CompareSameType(op syntax.Token, y starlark.Value, depth int) (bool, error) {
 	other := y.(*Depset)
 	switch op {
@@ -250,29 +336,10 @@ func (d *Depset) CompareSameType(op syntax.Token, y starlark.Value, depth int) (
 	}
 }
 
-// equal checks if two depsets are equal.
-// Two depsets are equal if they have the same order and produce the same elements.
-// Reference: Depset.java equals() - delegates to NestedSet.equals()
+// equal reports whether both are the same depset, or are empty with the same
+// order. Two depsets with the same elements are not equal.
 func (d *Depset) equal(other *Depset) bool {
-	if d == other {
-		return true
-	}
-	if d.order != other.order {
-		return false
-	}
-	// Compare flattened lists
-	list1 := d.ToList()
-	list2 := other.ToList()
-	if len(list1) != len(list2) {
-		return false
-	}
-	for i := range list1 {
-		eq, err := starlark.Equal(list1[i], list2[i])
-		if err != nil || !eq {
-			return false
-		}
-	}
-	return true
+	return d == other || d.isEmpty() && other.isEmpty() && d.order == other.order
 }
 
 // Attr returns an attribute of the depset.
@@ -304,86 +371,99 @@ func (d *Depset) toListMethod(thread *starlark.Thread, b *starlark.Builtin, args
 // The order of elements depends on the depset's traversal order.
 // Reference: NestedSet.java toList() line 484 and actualChildrenToList() lines 492-501
 func (d *Depset) ToList() []starlark.Value {
-	seen := make(map[uint32][]starlark.Value) // hash -> values with that hash
-	var result []starlark.Value
-
-	d.walk(d.order, seen, &result)
-
-	// For topological order, reverse the result
-	// Reference: NestedSet.java actualChildrenToList() line 500
-	// "return getOrder() == Order.LINK_ORDER ? list.reverse() : list"
+	w := walker{depsets: map[*Depset]bool{}, elements: map[uint32][]starlark.Value{}}
+	w.walk(d)
 	if d.order == OrderTopological {
-		for i, j := 0, len(result)-1; i < j; i, j = i+1, j-1 {
-			result[i], result[j] = result[j], result[i]
-		}
+		slices.Reverse(w.result)
 	}
-
-	return result
+	return w.result
 }
 
-// walk performs the depth-first traversal of the depset.
+// walker collects the elements of a depset.
+type walker struct {
+	depsets  map[*Depset]bool            // The depsets that were visited
+	elements map[uint32][]starlark.Value // The elements that were added, by hash
+	result   []starlark.Value
+}
+
+// walk adds the elements of a depset and of its transitive depsets. The position
+// of its direct elements depends on its own order, not on the order of the
+// depset that contains it. A topological depset is walked backwards, because
+// ToList reverses the result.
 // Reference: NestedSet.java constructor lines 186-198 and walk() lines 621-631
-//
-// The order of visiting direct vs transitive depends on the order type:
-//   - STABLE_ORDER (default), COMPILE_ORDER (postorder), LINK_ORDER (topological): preorder = false
-//   - NAIVE_LINK_ORDER (preorder): preorder = true
-func (d *Depset) walk(order Order, seen map[uint32][]starlark.Value, result *[]starlark.Value) {
-	// Reference: NestedSet.java constructor lines 186-198
-	// preorder means direct elements first, then transitive
-	preorder := order == OrderPreorder
-
-	if preorder {
-		// Direct elements first, then transitive
-		d.addDirect(seen, result)
-		d.addTransitive(order, seen, result)
-	} else {
-		// Transitive first, then direct elements
-		d.addTransitive(order, seen, result)
-		d.addDirect(seen, result)
+func (w *walker) walk(d *Depset) {
+	// Without this check, a depset that is reachable along many paths would be
+	// walked once for each path.
+	if w.depsets[d] {
+		return
 	}
-}
+	w.depsets[d] = true
 
-// addDirect adds direct elements to the result, skipping duplicates.
-func (d *Depset) addDirect(seen map[uint32][]starlark.Value, result *[]starlark.Value) {
-	for _, elem := range d.direct {
-		if !d.alreadySeen(seen, elem) {
-			*result = append(*result, elem)
+	if d.order == OrderPreorder {
+		w.addAll(d.direct)
+	}
+	if d.order == OrderTopological {
+		for _, t := range slices.Backward(d.transitive) {
+			w.walk(t)
 		}
+		for _, elem := range slices.Backward(d.direct) {
+			w.add(elem)
+		}
+		return
 	}
-}
-
-// addTransitive recursively adds transitive elements to the result.
-func (d *Depset) addTransitive(order Order, seen map[uint32][]starlark.Value, result *[]starlark.Value) {
 	for _, t := range d.transitive {
-		t.walk(order, seen, result)
+		w.walk(t)
+	}
+	if d.order != OrderPreorder {
+		w.addAll(d.direct)
 	}
 }
 
-// alreadySeen checks if an element has already been seen and adds it if not.
-// Uses hash-based deduplication as in the reference implementation.
-// Reference: NestedSet.java uses CompactHashSet for deduplication (line 610)
-func (d *Depset) alreadySeen(seen map[uint32][]starlark.Value, elem starlark.Value) bool {
-	h, err := elem.Hash()
-	if err != nil {
-		// Unhashable element - use string representation as fallback
-		h = hashString(elem.String())
+func (w *walker) addAll(elems []starlark.Value) {
+	for _, elem := range elems {
+		w.add(elem)
 	}
+}
 
-	for _, v := range seen[h] {
-		if eq, _ := starlark.Equal(v, elem); eq {
-			return true
+// add adds an element to the result, unless an equal one is there.
+func (w *walker) add(elem starlark.Value) {
+	h := elementHash(elem, maxHashDepth)
+	for _, v := range w.elements[h] {
+		if eq, err := starlark.Equal(v, elem); err == nil && eq {
+			return
 		}
 	}
-	seen[h] = append(seen[h], elem)
-	return false
+	w.elements[h] = append(w.elements[h], elem)
+	w.result = append(w.result, elem)
 }
 
-// hashString computes a simple hash for a string. Used internally
-// for depset element bucketing; collisions are tolerable.
-func hashString(s string) uint32 {
-	var h uint32
-	for _, c := range s {
-		h = h*31 + uint32(c) //nolint:gosec // G115: rune→uint32 wraps intentionally for the simple hash.
+// maxHashDepth stops elementHash in a list that contains itself.
+const maxHashDepth = 4
+
+// elementHash is a hash for every element, also for one that holds a frozen list
+// or dict, which have none. Equal elements have the same hash.
+func elementHash(elem starlark.Value, depth int) uint32 {
+	if h, err := elem.Hash(); err == nil {
+		return h
+	}
+	var parts []starlark.Value
+	switch elem := elem.(type) {
+	case *starlark.List:
+		parts = slices.Collect(elem.Elements())
+	case starlark.Tuple:
+		parts = elem
+	case *starlarkstruct.Struct, *ProviderInstance:
+		parts = fields(elem)
+	case starlark.Sequence:
+		// The order of a dict does not matter for its equality.
+		return uint32(elem.Len()) //nolint:gosec // G115: any 32 bits will do.
+	}
+	h := uint32(len(parts)) //nolint:gosec // G115: any 32 bits will do.
+	if depth == 0 {
+		return h
+	}
+	for _, part := range parts {
+		h = h*31 + elementHash(part, depth-1)
 	}
 	return h
 }
@@ -426,6 +506,10 @@ func DepsetBuiltin(thread *starlark.Thread, b *starlark.Builtin, args starlark.T
 		transitive starlark.Value = starlark.None
 	)
 
+	if len(args) > 2 {
+		return nil, fmt.Errorf("depset() accepts no more than 2 positional arguments but got %d", len(args))
+	}
+
 	// Reference: Depset.java DepsetLibrary parameter definitions lines 598-624
 	// Parameters are: direct (positional or keyword), order (keyword), transitive (keyword-only)
 	if err := starlark.UnpackArgs("depset", args, kwargs,
@@ -443,41 +527,41 @@ func DepsetBuiltin(thread *starlark.Thread, b *starlark.Builtin, args starlark.T
 		return nil, err
 	}
 
-	// Convert direct to slice
 	// Reference: Depset.java line 536 - Sequence.noneableCast(direct, Object.class, "direct")
-	var directSlice []starlark.Value
-	if direct != starlark.None {
-		iter := starlark.Iterate(direct)
-		if iter == nil {
-			return nil, fmt.Errorf("depset: for parameter 'direct': got %s, want iterable", direct.Type())
-		}
-		defer iter.Done()
-		var elem starlark.Value
-		for iter.Next(&elem) {
-			directSlice = append(directSlice, elem)
-		}
+	directSlice, err := sequence("direct", direct)
+	if err != nil {
+		return nil, err
 	}
 
-	// Convert transitive to slice of depsets
 	// Reference: Depset.java line 537 - Sequence.noneableCast(transitive, Depset.class, "transitive")
-	var transitiveSlice []*Depset
-	if transitive != starlark.None {
-		iter := starlark.Iterate(transitive)
-		if iter == nil {
-			return nil, fmt.Errorf("depset: for parameter 'transitive': got %s, want iterable", transitive.Type())
+	transitiveValues, err := sequence("transitive", transitive)
+	if err != nil {
+		return nil, err
+	}
+	transitiveSlice := make([]*Depset, len(transitiveValues))
+	for i, value := range transitiveValues {
+		ds, ok := value.(*Depset)
+		if !ok {
+			return nil, fmt.Errorf("at index %d of transitive, got element of type %s, want depset", i, value.Type())
 		}
-		defer iter.Done()
-		var elem starlark.Value
-		for iter.Next(&elem) {
-			ds, ok := elem.(*Depset)
-			if !ok {
-				return nil, fmt.Errorf("depset: for parameter 'transitive': got %s in list, want depset", elem.Type())
-			}
-			transitiveSlice = append(transitiveSlice, ds)
-		}
+		transitiveSlice[i] = ds
 	}
 
 	return NewDepset(order, directSlice, transitiveSlice)
+}
+
+// sequence returns the elements of a list, a tuple or a range. It fails for other
+// values that can be iterated, such as a dict. None has no elements.
+func sequence(param string, value starlark.Value) ([]starlark.Value, error) {
+	if value == starlark.None {
+		return nil, nil
+	}
+	seq, isSequence := value.(starlark.Sequence)
+	if _, isIndexable := value.(starlark.Indexable); !isSequence || !isIndexable {
+		return nil, fmt.Errorf("in call to depset(), parameter '%s' got value of type '%s', want 'sequence or NoneType'",
+			param, value.Type())
+	}
+	return slices.Collect(starlark.Elements(seq)), nil
 }
 
 // DepsetUnion creates a new depset that is the union of two depsets.

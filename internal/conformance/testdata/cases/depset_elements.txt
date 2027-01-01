@@ -1,0 +1,9 @@
+Values that can be elements of a depset.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    print(depset([(1, 2), ("a",)]), depset([None]), depset([True, False]), depset([1.5]))
+    print(depset([Label("//a:b")]), depset([struct(a = (1, 2))]))

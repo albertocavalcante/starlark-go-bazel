@@ -1,0 +1,13 @@
+A list that cannot change any more, inside an element.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+load(":items.bzl", "EMPTY", "ITEMS")
+
+def show():
+    print(depset([(1, ITEMS), (1, EMPTY)]), depset([struct(a = ITEMS), struct(a = EMPTY)]))
+-- items.bzl --
+ITEMS = [1]
+EMPTY = {}

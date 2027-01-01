@@ -1,0 +1,8 @@
+A method of a value as an element.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    print(len(depset(["a".strip]).to_list()))

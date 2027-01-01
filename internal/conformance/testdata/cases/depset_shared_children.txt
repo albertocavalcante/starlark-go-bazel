@@ -1,0 +1,11 @@
+A depset that reaches the same children along very many paths.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    d = depset([0])
+    for i in range(1, 60):
+        d = depset([i], transitive = [d, d])
+    print(len(d.to_list()), bool(d))

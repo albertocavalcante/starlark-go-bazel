@@ -1,0 +1,8 @@
+A transitive depset with elements of another type.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    print(depset([1], transitive = [depset(["a"])]))

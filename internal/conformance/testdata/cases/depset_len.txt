@@ -1,0 +1,8 @@
+The length of a depset.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    print(len(depset([1])))
