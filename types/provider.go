@@ -53,10 +53,8 @@ func (p *Provider) Freeze() {
 // Truth returns true.
 func (p *Provider) Truth() starlark.Bool { return true }
 
-// Hash returns an error (providers are not hashable).
-func (p *Provider) Hash() (uint32, error) {
-	return 0, fmt.Errorf("unhashable type: provider")
-}
+// Hash agrees with equality: a provider is only equal to itself.
+func (p *Provider) Hash() (uint32, error) { return addressHash(p), nil }
 
 // Name returns the provider's name.
 func (p *Provider) Name() string { return p.name }

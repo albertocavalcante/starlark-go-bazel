@@ -771,6 +771,11 @@
         "False True"
       ]
     },
+    "provider_dict_key": {
+      "prints": [
+        "1 2 True True False"
+      ]
+    },
     "provider_equality": {
       "prints": [
         "True False False"
@@ -1702,6 +1707,11 @@
     "provider_and_struct": {
       "prints": [
         "False True"
+      ]
+    },
+    "provider_dict_key": {
+      "prints": [
+        "1 2 True True False"
       ]
     },
     "provider_equality": {
@@ -2637,6 +2647,11 @@
     "provider_and_struct": {
       "prints": [
         "False True"
+      ]
+    },
+    "provider_dict_key": {
+      "prints": [
+        "1 2 True True False"
       ]
     },
     "provider_equality": {
