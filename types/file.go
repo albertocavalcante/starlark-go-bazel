@@ -40,7 +40,11 @@ func (r *FileRoot) String() string {
 func (r *FileRoot) Type() string { return "root" }
 
 // Freeze marks the root as frozen.
-func (r *FileRoot) Freeze() { r.frozen = true }
+func (r *FileRoot) Freeze() {
+	if !r.frozen {
+		r.frozen = true
+	}
+}
 
 // Truth returns true.
 func (r *FileRoot) Truth() starlark.Bool { return true }
@@ -166,7 +170,11 @@ func (f *File) String() string {
 func (f *File) Type() string { return "File" }
 
 // Freeze marks the file as frozen.
-func (f *File) Freeze() { f.frozen = true }
+func (f *File) Freeze() {
+	if !f.frozen {
+		f.frozen = true
+	}
+}
 
 // Truth returns true.
 func (f *File) Truth() starlark.Bool { return true }

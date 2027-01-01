@@ -54,8 +54,7 @@ func ModuleExtension(thread *starlark.Thread, _ *starlark.Builtin, args starlark
 				if !ok {
 					return nil, fmt.Errorf("module_extension: tag_classes[%q] must be tag_class, got %s", name, v.Type())
 				}
-				tc.SetName(name)
-				tagClasses[name] = tc
+				tagClasses[name] = tc.WithName(name)
 			}
 		case "doc":
 			if kv[1] == starlark.None {

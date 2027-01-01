@@ -17,6 +17,7 @@ import (
 	"go.starlark.net/syntax"
 
 	"github.com/albertocavalcante/starlark-go-bazel/builtins"
+	"github.com/albertocavalcante/starlark-go-bazel/internal/starfile"
 	"github.com/albertocavalcante/starlark-go-bazel/loader"
 	"github.com/albertocavalcante/starlark-go-bazel/types"
 )
@@ -51,6 +52,10 @@ type Options struct {
 	// analysis-mode loaders (stub.LoaderFor + a tryReal hook into a
 	// local mirror) supply this. When nil, the existing BzlLoader /
 	// FileLoader chain handles loads.
+	//
+	// The resolver must return values that already have their names, as
+	// EvalBzl does. A rule from a plain starlark.ExecFile has no name, and
+	// calling it in a BUILD file fails.
 	LoadResolver func(*starlark.Thread, string) (starlark.StringDict, error)
 }
 
@@ -108,7 +113,7 @@ func (e *Evaluator) EvalBzl(path string, source []byte) (*BzlResult, error) {
 	}
 	loader.SetCurrentPackage(thread, pkg)
 
-	globals, err := starlark.ExecFile(thread, path, source, e.predeclaredBzl)
+	globals, err := starfile.ExecSource(syntax.LegacyFileOptions(), thread, path, source, e.predeclaredBzl)
 	if err != nil {
 		return nil, fmt.Errorf("evaluating %s: %w", path, err)
 	}
@@ -152,12 +157,7 @@ func (e *Evaluator) EvalBzlFromAST(path string, parsed *syntax.File) (*BzlResult
 	}
 	loader.SetCurrentPackage(thread, pkg)
 
-	prog, err := starlark.FileProgram(parsed, e.predeclaredBzl.Has)
-	if err != nil {
-		return nil, fmt.Errorf("evaluating %s: %w", path, err)
-	}
-	globals, err := prog.Init(thread, e.predeclaredBzl)
-	globals.Freeze()
+	globals, err := starfile.Exec(thread, parsed, e.predeclaredBzl)
 	if err != nil {
 		return nil, fmt.Errorf("evaluating %s: %w", path, err)
 	}
@@ -257,7 +257,7 @@ func (e *Evaluator) makeLoadFunc() func(thread *starlark.Thread, module string) 
 			Print: thread.Print,
 		}
 
-		globals, err := starlark.ExecFile(newThread, module, source, e.predeclaredBzl)
+		globals, err := starfile.ExecSource(syntax.LegacyFileOptions(), newThread, module, source, e.predeclaredBzl)
 		e.cache[module] = &CachedModule{Globals: globals, Err: err}
 
 		return globals, err

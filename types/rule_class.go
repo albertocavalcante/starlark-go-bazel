@@ -474,7 +474,11 @@ func (rc *RuleClass) String() string {
 func (rc *RuleClass) Type() string { return "rule" }
 
 // Freeze marks the rule class as frozen.
-func (rc *RuleClass) Freeze() { rc.frozen = true }
+func (rc *RuleClass) Freeze() {
+	if !rc.frozen {
+		rc.frozen = true
+	}
+}
 
 // Truth returns true (rules are always truthy).
 func (rc *RuleClass) Truth() starlark.Bool { return true }
@@ -492,6 +496,9 @@ func (rc *RuleClass) SetName(name string) {
 	rc.name = name
 	rc.exported = true
 }
+
+// Frozen reports whether the file that made the rule has finished.
+func (rc *RuleClass) Frozen() bool { return rc.frozen }
 
 // IsExported returns whether the rule has been exported.
 func (rc *RuleClass) IsExported() bool { return rc.exported }
@@ -724,11 +731,11 @@ func RuleBuiltin(thread *starlark.Thread, _ *starlark.Builtin, args starlark.Tup
 			if !ok {
 				return nil, fmt.Errorf("rule: attrs values must be attr objects, got %s for %q", item[1].Type(), name)
 			}
-			desc := holder.Descriptor()
-			// Stamp the name from the dict key; attr.* constructors
-			// don't see the binding so .Name arrives empty.
+			// The name comes from the dict key. Several rules, also in
+			// other files, can share one attr object, so name a copy.
+			desc := *holder.Descriptor()
 			desc.Name = name
-			attrMap[name] = desc
+			attrMap[name] = &desc
 		}
 	}
 

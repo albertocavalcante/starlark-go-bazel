@@ -95,7 +95,6 @@ func (i *Interpreter) EvalFromAST(filename string, parsed *syntax.File) (*Result
 	if err != nil {
 		return nil, err
 	}
-	exportNames(bzlResult.Globals)
 	return &Result{Globals: bzlResult.Globals, Targets: nil}, nil
 }
 
@@ -116,32 +115,10 @@ func (i *Interpreter) Eval(filename string, source []byte) (*Result, error) {
 	if err != nil {
 		return nil, err
 	}
-	exportNames(bzlResult.Globals)
 	return &Result{
 		Globals: bzlResult.Globals,
 		Targets: nil,
 	}, nil
-}
-
-// exportNames assigns the global identifier name to any captured
-// repository_rule / module_extension / tag_class value. Bazel itself
-// does this via the StarlarkExportable interface during top-level
-// assignment; we replay the effect after eval so consumers don't
-// have to know the name lookup pattern.
-func exportNames(globals starlark.StringDict) {
-	for name, val := range globals {
-		if e, ok := val.(named); ok && e.Name() == "" {
-			e.SetName(name)
-		}
-	}
-}
-
-// named is satisfied by values that carry a Bazel-visible identifier
-// set at module-load time. RepositoryRuleClass, ModuleExtensionClass,
-// TagClass implement it. RuleClass already does the same internally.
-type named interface {
-	Name() string
-	SetName(string)
 }
 
 // Options returns the interpreter's options.

@@ -1,0 +1,60 @@
+// Package starfile runs .bzl files the way Bazel does, including the step that
+// gives a name to each rule, provider and aspect.
+package starfile
+
+import (
+	"fmt"
+
+	"go.starlark.net/resolve"
+	"go.starlark.net/starlark"
+	"go.starlark.net/syntax"
+)
+
+// exportable is a value that gets its name from the first global variable it is
+// assigned to. Frozen reports whether its file has finished.
+type exportable interface {
+	starlark.Value
+	Name() string
+	SetName(string)
+	Frozen() bool
+}
+
+// ExecSource parses and runs a .bzl file. See Exec.
+func ExecSource(options *syntax.FileOptions, thread *starlark.Thread, path string, source []byte, predeclared starlark.StringDict) (starlark.StringDict, error) {
+	file, err := options.Parse(path, source, 0)
+	if err != nil {
+		return nil, err
+	}
+	return Exec(thread, file, predeclared)
+}
+
+// Exec runs a parsed .bzl file, names the exportable values in its globals and
+// freezes them. Like starlark.ExecFile, it returns the globals set so far when
+// the file fails. It modifies file.
+func Exec(thread *starlark.Thread, file *syntax.File, predeclared starlark.StringDict) (starlark.StringDict, error) {
+	program, err := starlark.FileProgram(file, predeclared.Has)
+	if err != nil {
+		return nil, err
+	}
+	resolved, ok := file.Module.(*resolve.Module)
+	if !ok {
+		return nil, fmt.Errorf("%s: no resolved module", file.Path)
+	}
+	globals, err := program.Init(thread, predeclared)
+	export(resolved, globals)
+	globals.Freeze()
+	return globals, err
+}
+
+// export names values in the order of their first assignment, so that
+// "first = rule(...)" followed by "second = first" gives the name "first".
+// Values from loaded files are frozen and keep their names.
+func export(file *resolve.Module, globals starlark.StringDict) {
+	for _, binding := range file.Globals {
+		name := binding.First.Name
+		value, ok := globals[name].(exportable)
+		if ok && value.Name() == "" && !value.Frozen() {
+			value.SetName(name)
+		}
+	}
+}

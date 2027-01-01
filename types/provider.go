@@ -44,7 +44,11 @@ func (p *Provider) String() string {
 func (p *Provider) Type() string { return "provider" }
 
 // Freeze marks the provider as frozen.
-func (p *Provider) Freeze() { p.frozen = true }
+func (p *Provider) Freeze() {
+	if !p.frozen {
+		p.frozen = true
+	}
+}
 
 // Truth returns true.
 func (p *Provider) Truth() starlark.Bool { return true }
@@ -56,6 +60,12 @@ func (p *Provider) Hash() (uint32, error) {
 
 // Name returns the provider's name.
 func (p *Provider) Name() string { return p.name }
+
+// SetName sets the provider's name. Called during export.
+func (p *Provider) SetName(name string) { p.name = name }
+
+// Frozen reports whether the file that made the provider has finished.
+func (p *Provider) Frozen() bool { return p.frozen }
 
 // Fields returns the provider's declared fields.
 func (p *Provider) Fields() []string { return p.fields }

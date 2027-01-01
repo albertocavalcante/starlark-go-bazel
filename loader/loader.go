@@ -20,6 +20,8 @@ import (
 
 	"go.starlark.net/starlark"
 	"go.starlark.net/syntax"
+
+	"github.com/albertocavalcante/starlark-go-bazel/internal/starfile"
 )
 
 // Thread context keys for storing loader state.
@@ -487,7 +489,7 @@ func (l *BzlFileLoader) loadFile(thread *starlark.Thread, label, path string, pa
 
 	// Execute the module.
 	// Reference: Starlark.execFileProgram() called from BzlLoadFunction.executeBzlFile()
-	globals, err := starlark.ExecFileOptions(
+	globals, err := starfile.ExecSource(
 		&syntax.FileOptions{},
 		childThread,
 		path,
