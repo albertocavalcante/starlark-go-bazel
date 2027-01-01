@@ -202,6 +202,9 @@
         "1"
       ]
     },
+    "build_load_builtin_after_use": {
+      "error": "global variable 'len' is referenced before assignment."
+    },
     "build_load_twice": {
       "prints": [
         "1"
@@ -225,6 +228,12 @@
     "build_no_star_args": {
       "error": "*args arguments are not allowed in BUILD files. Pass the arguments in explicitly."
     },
+    "build_print_before_use_before_assign": {
+      "error": "global variable 'x' is referenced before assignment.",
+      "prints": [
+        "first"
+      ]
+    },
     "build_reassign": {
       "prints": [
         "2"
@@ -245,8 +254,17 @@
         "2"
       ]
     },
+    "build_undefined_name": {
+      "error": "name 'x' is not defined"
+    },
     "build_use_before_assign": {
       "error": "global variable 'x' is referenced before assignment."
+    },
+    "build_use_builtin_before_assign": {
+      "error": "global variable 'len' is referenced before assignment."
+    },
+    "build_use_builtin_before_assign_in_list": {
+      "error": "global variable 'len' is referenced before assignment."
     },
     "bzl_reassign": {
       "error": "'x' redeclared at top level"
@@ -1185,6 +1203,9 @@
         "1"
       ]
     },
+    "build_load_builtin_after_use": {
+      "error": "global variable 'len' is referenced before assignment."
+    },
     "build_load_twice": {
       "prints": [
         "1"
@@ -1208,6 +1229,12 @@
     "build_no_star_args": {
       "error": "*args arguments are not allowed in BUILD files. Pass the arguments in explicitly."
     },
+    "build_print_before_use_before_assign": {
+      "error": "global variable 'x' is referenced before assignment.",
+      "prints": [
+        "first"
+      ]
+    },
     "build_reassign": {
       "prints": [
         "2"
@@ -1228,8 +1255,17 @@
         "2"
       ]
     },
+    "build_undefined_name": {
+      "error": "name 'x' is not defined"
+    },
     "build_use_before_assign": {
       "error": "global variable 'x' is referenced before assignment."
+    },
+    "build_use_builtin_before_assign": {
+      "error": "global variable 'len' is referenced before assignment."
+    },
+    "build_use_builtin_before_assign_in_list": {
+      "error": "global variable 'len' is referenced before assignment."
     },
     "bzl_reassign": {
       "error": "'x' redeclared at top level"
@@ -2158,6 +2194,9 @@
         "1"
       ]
     },
+    "build_load_builtin_after_use": {
+      "error": "global variable 'len' is referenced before assignment."
+    },
     "build_load_twice": {
       "prints": [
         "1"
@@ -2181,6 +2220,12 @@
     "build_no_star_args": {
       "error": "*args arguments are not allowed in BUILD files. Pass the arguments in explicitly."
     },
+    "build_print_before_use_before_assign": {
+      "error": "global variable 'x' is referenced before assignment.",
+      "prints": [
+        "first"
+      ]
+    },
     "build_reassign": {
       "prints": [
         "2"
@@ -2201,8 +2246,17 @@
         "2"
       ]
     },
+    "build_undefined_name": {
+      "error": "name 'x' is not defined"
+    },
     "build_use_before_assign": {
       "error": "global variable 'x' is referenced before assignment."
+    },
+    "build_use_builtin_before_assign": {
+      "error": "global variable 'len' is referenced before assignment."
+    },
+    "build_use_builtin_before_assign_in_list": {
+      "error": "global variable 'len' is referenced before assignment."
     },
     "bzl_reassign": {
       "error": "'x' redeclared at top level"

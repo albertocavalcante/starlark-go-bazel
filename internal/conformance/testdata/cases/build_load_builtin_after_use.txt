@@ -1,0 +1,9 @@
+Loading the name of a built-in function after its use.
+-- BUILD --
+print(len(["a"]))
+
+load(":defs.bzl", "len")
+
+print(len)
+-- defs.bzl --
+len = 1
