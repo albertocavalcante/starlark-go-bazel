@@ -1,0 +1,14 @@
+When two depsets are equal.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    d = depset([1, 2])
+    p = depset([1], order = "postorder")
+    print(depset(transitive = [d]) == d, depset(transitive = [d, depset()]) == d, depset(transitive = [d, d]) == d)
+    print(depset([], transitive = [p]) == p, depset(transitive = [p], order = "postorder") == p)
+    print(depset() == depset(order = "postorder"), depset(order = "preorder") == depset([], order = "preorder"))
+    print(depset([1], transitive = [d]) == d, depset([1]) == depset([1]), depset([1]) != depset([1]))
+    print(depset(transitive = [depset([1])]) == depset([1]), (d,) == (d,), struct(a = d) == struct(a = d))

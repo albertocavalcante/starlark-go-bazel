@@ -1,0 +1,8 @@
+A dict as an element.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    print(depset([{}]))

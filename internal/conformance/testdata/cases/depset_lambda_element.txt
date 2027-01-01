@@ -1,0 +1,8 @@
+A lambda as an element.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    print(len(depset([lambda: 1]).to_list()))

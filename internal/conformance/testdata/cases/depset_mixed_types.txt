@@ -1,0 +1,8 @@
+Elements of two types.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    print(depset([1, "a"]))

@@ -1,0 +1,12 @@
+A list from a loaded file, which cannot change any more.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+load(":items.bzl", "ITEMS")
+
+def show():
+    print(depset([ITEMS]))
+-- items.bzl --
+ITEMS = [1]

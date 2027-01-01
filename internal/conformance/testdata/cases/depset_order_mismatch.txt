@@ -1,0 +1,8 @@
+Two orders that do not go together.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    print(depset([1], order = "preorder", transitive = [depset([2], order = "postorder")]))

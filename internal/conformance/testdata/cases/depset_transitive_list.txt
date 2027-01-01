@@ -1,0 +1,8 @@
+A list instead of a transitive depset.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    print(depset(transitive = [[1]]))

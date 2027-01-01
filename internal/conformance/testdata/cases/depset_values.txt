@@ -1,0 +1,12 @@
+How a depset looks and compares.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    d = depset([1, 1, 2])
+    print(d, depset(), depset(["a"], order = "postorder"), type(d), bool(d), bool(depset()))
+    print(depset(None), depset((1, 2)), dir(d))
+    print(d == d, d == depset([1, 1, 2]), depset() == depset(), d in [d], depset([1]) in [d])
+    print(depset(transitive = [depset(order = "preorder")], order = "postorder"))

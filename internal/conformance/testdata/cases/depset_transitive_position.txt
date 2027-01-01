@@ -1,0 +1,8 @@
+The transitive depsets without the name of the argument.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    print(depset([1], "default", [depset([2])]))

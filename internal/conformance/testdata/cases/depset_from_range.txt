@@ -1,0 +1,8 @@
+A range as the direct elements.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    print(depset(range(3)), depset([1], transitive = (depset([2]), depset())))

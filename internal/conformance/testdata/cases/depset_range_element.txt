@@ -1,0 +1,8 @@
+A range as an element.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    print(len(depset([range(2)]).to_list()))

@@ -1,0 +1,8 @@
+An order that does not exist.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    print(depset([1], order = "link"))

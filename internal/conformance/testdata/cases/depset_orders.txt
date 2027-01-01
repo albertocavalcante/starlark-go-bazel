@@ -1,0 +1,14 @@
+The order of the elements of a diamond, for each order.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    for outer in ["default", "postorder", "preorder", "topological"]:
+        for inner in ["default", outer]:
+            a = depset(["a1", "a2"], order = inner)
+            b = depset(["b1", "b2"], order = inner, transitive = [a])
+            c = depset(["c1", "c2"], order = inner, transitive = [a])
+            d = depset(["d1", "d2"], order = outer, transitive = [b, c])
+            print(outer, inner, " ".join(d.to_list()))
