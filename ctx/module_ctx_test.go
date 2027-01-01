@@ -99,10 +99,10 @@ func TestModuleCtx_VersionGating(t *testing.T) {
 		attr string
 		want bool
 	}{
-		{version.V7, "getenv", false},
+		{version.V7, "getenv", true}, // since 7.1.0
 		{version.V7, "facts", false},
 		{version.V8, "getenv", true},
-		{version.V8, "facts", false},
+		{version.V8, "facts", true}, // since 8.5.0
 		{version.V9, "facts", true},
 		{version.VLatest, "getenv", true},
 		{version.VLatest, "facts", true},

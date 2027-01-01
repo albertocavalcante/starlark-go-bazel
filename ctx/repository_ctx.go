@@ -24,7 +24,7 @@ import (
 //   - getenv reads from RepositoryCtxOptions.OSEnv when known;
 //     unknown lookups taint.
 //
-// Version-gated attributes (e.g., repo_metadata for Bazel 9+) hide
+// Version-gated attributes (e.g., repo_metadata for Bazel 8+) hide
 // when the configured Version doesn't expose them.
 type RepositoryCtx struct {
 	name          string
@@ -125,8 +125,7 @@ func (c *RepositoryCtx) Attr(name string) (starlark.Value, error) {
 	case "watch_tree":
 		return starlark.NewBuiltin("ctx.watch_tree", noopNone), nil
 	case "repo_metadata":
-		// Bazel 9+ only.
-		if c.ver >= version.V9 {
+		if c.ver.HasFeature(version.FeatureRepoMetadata) {
 			return starlark.NewBuiltin("ctx.repo_metadata", c.repoMetadataMethod), nil
 		}
 		return nil, nil
@@ -142,14 +141,12 @@ func (c *RepositoryCtx) Attr(name string) (starlark.Value, error) {
 	case "which":
 		return starlark.NewBuiltin("ctx.which", c.whichMethod), nil
 	case "getenv":
-		// Bazel 8+ method.
-		if c.ver >= version.V8 {
+		if c.ver.HasFeature(version.FeatureCtxGetenv) {
 			return starlark.NewBuiltin("ctx.getenv", c.getenvMethod), nil
 		}
 		return nil, nil
 	case "watch":
-		// Bazel 8+ method.
-		if c.ver >= version.V8 {
+		if c.ver.HasFeature(version.FeatureCtxWatch) {
 			return starlark.NewBuiltin("ctx.watch", noopNone), nil
 		}
 		return nil, nil
@@ -168,13 +165,13 @@ func (c *RepositoryCtx) AttrNames() []string {
 		"which", "path", "report_progress",
 		"symlink", "template", "delete", "rename", "patch", "extract", "file",
 	}
-	if c.ver >= version.V8 {
-		names = append(names, "getenv", "watch")
+	if c.ver.HasFeature(version.FeatureCtxGetenv) {
+		names = append(names, "getenv")
 	}
-	if c.ver >= version.V8 {
-		names = append(names, "watch_tree")
+	if c.ver.HasFeature(version.FeatureCtxWatch) {
+		names = append(names, "watch", "watch_tree")
 	}
-	if c.ver >= version.V9 {
+	if c.ver.HasFeature(version.FeatureRepoMetadata) {
 		names = append(names, "repo_metadata")
 	}
 	return names

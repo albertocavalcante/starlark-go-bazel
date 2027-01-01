@@ -210,12 +210,12 @@ func TestRepositoryCtx_VersionGating(t *testing.T) {
 		attr string
 		want bool // should the attr be present?
 	}{
-		{version.V7, "getenv", false},        // Bazel 8+
-		{version.V7, "watch", false},         // Bazel 8+
-		{version.V7, "repo_metadata", false}, // Bazel 9+
+		{version.V7, "getenv", true}, // since 7.1.0
+		{version.V7, "watch", true},  // since 7.1.0
+		{version.V7, "repo_metadata", false},
 		{version.V8, "getenv", true},
 		{version.V8, "watch", true},
-		{version.V8, "repo_metadata", false},
+		{version.V8, "repo_metadata", true}, // since 8.3.0
 		{version.V9, "repo_metadata", true},
 		{version.VLatest, "getenv", true},
 		{version.VLatest, "repo_metadata", true},

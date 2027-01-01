@@ -94,8 +94,7 @@ func (m *ModuleCtx) Attr(name string) (starlark.Value, error) {
 		// For M3, return False (conservative).
 		return starlark.False, nil
 	case "facts":
-		// Bazel 9+ only.
-		if m.ver >= version.V9 {
+		if m.ver.HasFeature(version.FeatureModExtMetadataFacts) {
 			return starlark.NewDict(0), nil
 		}
 		return nil, nil
@@ -111,12 +110,12 @@ func (m *ModuleCtx) Attr(name string) (starlark.Value, error) {
 	case attrPath:
 		return starlark.NewBuiltin("module_ctx.path", passThroughFirst), nil
 	case "getenv":
-		if m.ver >= version.V8 {
+		if m.ver.HasFeature(version.FeatureCtxGetenv) {
 			return starlark.NewBuiltin("module_ctx.getenv", m.getenvMethod), nil
 		}
 		return nil, nil
 	case "watch":
-		if m.ver >= version.V8 {
+		if m.ver.HasFeature(version.FeatureCtxWatch) {
 			return starlark.NewBuiltin("module_ctx.watch", noopNone), nil
 		}
 		return nil, nil
@@ -130,10 +129,13 @@ func (m *ModuleCtx) AttrNames() []string {
 		"extension_metadata", "is_isolated",
 		"download", "download_and_extract", "execute", "read", "path",
 	}
-	if m.ver >= version.V8 {
-		names = append(names, "getenv", "watch")
+	if m.ver.HasFeature(version.FeatureCtxGetenv) {
+		names = append(names, "getenv")
 	}
-	if m.ver >= version.V9 {
+	if m.ver.HasFeature(version.FeatureCtxWatch) {
+		names = append(names, "watch")
+	}
+	if m.ver.HasFeature(version.FeatureModExtMetadataFacts) {
 		names = append(names, "facts")
 	}
 	return names

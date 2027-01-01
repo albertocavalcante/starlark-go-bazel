@@ -36,48 +36,47 @@ const (
 	// we report it true for all our supported (>=7) Versions.
 	FeatureExtensionMetadataFunc Feature = "external_deps.module_extension_metadata_function"
 
-	// Bazel 8+ features.
-
 	// FeatureCtxGetenv: repository_ctx.getenv / module_ctx.getenv.
-	// git: c230e39fb2 (2024-01-18), first release Bazel 8.0.0.
+	// First release: Bazel 7.1.0.
 	// Paired with the deprecation of repository_rule(environ=) /
 	// module_extension(environ=).
 	FeatureCtxGetenv Feature = "external_deps.repository_ctx_getenv"
 
 	// FeatureCtxWatch: ctx.watch / ctx.watch_tree.
-	// git: a5376aa3e1 (2024-02-14), first release Bazel 8.0.0.
+	// First release: Bazel 7.1.0.
 	FeatureCtxWatch Feature = "external_deps.repository_ctx_watch"
+
+	// Bazel 8+ features.
 
 	// FeatureSymbolicMacros: the macro() builtin for symbolic macros.
 	// CHANGELOG: Bazel 8.0.0.
 	FeatureSymbolicMacros Feature = "rules.symbolic_macros"
 
-	// Bazel 9+ features.
-
 	// FeatureRepoMetadata: repository_ctx.repo_metadata(reproducible,
 	// attrs_for_reproducibility).
-	// CHANGELOG: Bazel 9.0.0 (9.0.0-pre.20250516.1).
+	// First stable release: Bazel 8.3.0.
 	FeatureRepoMetadata Feature = "repo_rule.repo_metadata_function"
 
 	// FeatureModExtMetadataFacts: module_ctx.extension_metadata(facts=)
 	// + module_ctx.facts attribute. The "facts" mechanism for
 	// cross-eval extension state.
-	// CHANGELOG: Bazel 9.0.0 (9.0.0-pre.20251022.1).
+	// First stable release: Bazel 8.5.0.
 	FeatureModExtMetadataFacts Feature = "external_deps.module_extension_metadata_facts"
 )
 
 // HasFeature reports whether the given feature is available at the
-// given Bazel LTS. v is Resolved() first so VLatest works.
+// latest release of the given Bazel LTS. Features are often copied to
+// older LTS releases, so look for them at the release tags and not only
+// on Bazel's main branch. v is Resolved() first so VLatest works.
 func (v Version) HasFeature(f Feature) bool {
 	v = v.Resolved()
 	switch f {
 	case FeatureBzlmodDefault, FeatureUseRepoRule, FeatureModExtOsArchDependent,
-		FeatureNativeRepoName, FeatureExtensionMetadataFunc:
+		FeatureNativeRepoName, FeatureExtensionMetadataFunc,
+		FeatureCtxGetenv, FeatureCtxWatch:
 		return v >= V7
-	case FeatureCtxGetenv, FeatureCtxWatch, FeatureSymbolicMacros:
+	case FeatureSymbolicMacros, FeatureRepoMetadata, FeatureModExtMetadataFacts:
 		return v >= V8
-	case FeatureRepoMetadata, FeatureModExtMetadataFacts:
-		return v >= V9
 	}
 	return false
 }
