@@ -178,6 +178,8 @@ func NewRuleClass(
 	for _, opt := range opts {
 		opt(rc)
 	}
+	// Bazel ignores "executable = False" for a test rule.
+	rc.executable = rc.executable || rc.test
 
 	// Add implicit attributes that all rules have.
 	// Reference: RuleClass.java lines 119-124 - NAME_ATTRIBUTE

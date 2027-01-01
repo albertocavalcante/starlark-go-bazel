@@ -1,0 +1,10 @@
+A test rule that says it is not executable.
+-- BUILD --
+load(":defs.bzl", "cup_test")
+
+cup_test(name = "a")
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup_test = rule(implementation = _impl, test = True, executable = False)

@@ -925,6 +925,16 @@
         "cup rule //rule_returns_none:a"
       ]
     },
+    "rule_test": {
+      "targets": [
+        "cup_test rule //rule_test:a"
+      ]
+    },
+    "rule_test_not_executable": {
+      "targets": [
+        "cup_test rule //rule_test_not_executable:a"
+      ]
+    },
     "rule_unknown_attribute": {
       "error": "//rule_unknown_attribute:a: no such attribute 'colour' in 'cup' rule"
     },
@@ -1910,6 +1920,16 @@
       ],
       "targets": [
         "cup rule //rule_returns_none:a"
+      ]
+    },
+    "rule_test": {
+      "targets": [
+        "cup_test rule //rule_test:a"
+      ]
+    },
+    "rule_test_not_executable": {
+      "targets": [
+        "cup_test rule //rule_test_not_executable:a"
       ]
     },
     "rule_unknown_attribute": {
@@ -2901,6 +2921,16 @@
       ],
       "targets": [
         "cup rule //rule_returns_none:a"
+      ]
+    },
+    "rule_test": {
+      "targets": [
+        "cup_test rule //rule_test:a"
+      ]
+    },
+    "rule_test_not_executable": {
+      "targets": [
+        "cup_test rule //rule_test_not_executable:a"
       ]
     },
     "rule_unknown_attribute": {
