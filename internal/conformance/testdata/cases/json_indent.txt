@@ -1,0 +1,9 @@
+json.indent and json.encode_indent.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    print(json.encode_indent({"a": [1]}))
+    print(json.indent("[1]", prefix = "", indent = "  "))

@@ -2,6 +2,8 @@ package builtins
 
 import (
 	"fmt"
+	"maps"
+	"slices"
 	"sort"
 	"strings"
 
@@ -97,6 +99,7 @@ type SelectorList struct {
 var (
 	_ starlark.Value     = (*SelectorList)(nil)
 	_ starlark.HasBinary = (*SelectorList)(nil)
+	_ types.Configurable = (*SelectorList)(nil)
 )
 
 // String returns the Starlark representation.
@@ -140,6 +143,44 @@ func (sl *SelectorList) Hash() (uint32, error) {
 // Elements returns the list of elements.
 func (sl *SelectorList) Elements() []starlark.Value { return sl.elements }
 
+// PossibleValues returns the values of every condition and the values added to
+// them. It implements types.Configurable.
+func (sl *SelectorList) PossibleValues() []starlark.Value {
+	var values []starlark.Value
+	for _, element := range sl.elements {
+		if selector, ok := element.(*SelectorValue); ok {
+			values = slices.AppendSeq(values, maps.Values(selector.conditions))
+		} else {
+			values = append(values, element)
+		}
+	}
+	return values
+}
+
+// checkTypes fails if the parts cannot be one value, such as a list and a
+// string.
+func (sl *SelectorList) checkTypes() error {
+	first := ""
+	for _, value := range sl.PossibleValues() {
+		name := value.Type()
+		switch name {
+		case "NoneType":
+			continue
+		case "tuple":
+			name = "list"
+		}
+		if first == "" {
+			first = name
+		}
+		if name != first {
+			names := []string{first, name}
+			slices.Sort(names)
+			return fmt.Errorf("cannot combine incompatible types in select(): %s and %s", names[0], names[1])
+		}
+	}
+	return nil
+}
+
 // Binary implements HasBinary, allowing concatenation with + (for lists) and | (for dicts).
 func (sl *SelectorList) Binary(op syntax.Token, y starlark.Value, side starlark.Side) (starlark.Value, error) {
 	// For lists, we support +; for dicts, we support |
@@ -173,7 +214,11 @@ func (sl *SelectorList) Binary(op syntax.Token, y starlark.Value, side starlark.
 		newElements = append(newElements, sl.elements...)
 	}
 
-	return &SelectorList{elements: newElements}, nil
+	result := &SelectorList{elements: newElements}
+	if err := result.checkTypes(); err != nil {
+		return nil, err
+	}
+	return result, nil
 }
 
 // Select is the Starlark select() builtin function.

@@ -1,0 +1,8 @@
+select() of a list and a string cannot be added.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    select({"//a:b": ["x"]}) + "y"

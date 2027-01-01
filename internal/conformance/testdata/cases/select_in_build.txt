@@ -1,0 +1,5 @@
+select() in a BUILD file.
+-- BUILD --
+print(select({"//a:b": ["x"]}))
+
+print(type(select({"//a:b": ["x"]})))

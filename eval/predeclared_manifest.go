@@ -74,6 +74,8 @@ var Manifest = []ManifestEntry{
 		BazelDocsURL: "https://bazel.build/rules/lib/globals/bzl#repository_rule"},
 	{Name: "rule", Kind: kindBuiltin, AddedIn: "v7", Status: StatusImplemented,
 		BazelDocsURL: "https://bazel.build/rules/lib/globals/bzl#rule"},
+	{Name: "select", Kind: kindBuiltin, AddedIn: "v7", Status: StatusImplemented,
+		BazelDocsURL: "https://bazel.build/rules/lib/globals/all#select"},
 	{Name: "struct", Kind: kindBuiltin, AddedIn: "v7", Status: StatusImplemented,
 		BazelDocsURL: "https://bazel.build/rules/lib/builtins/struct"},
 	{Name: "tag_class", Kind: kindBuiltin, AddedIn: "v7", Status: StatusImplemented,
@@ -82,6 +84,8 @@ var Manifest = []ManifestEntry{
 	// ── Modules ─────────────────────────────────────────────────────
 	{Name: "attr", Kind: kindModule, AddedIn: "v7", Status: StatusImplemented,
 		BazelDocsURL: "https://bazel.build/rules/lib/toplevel/attr"},
+	{Name: "json", Kind: kindModule, AddedIn: "v7", Status: StatusImplemented,
+		BazelDocsURL: "https://bazel.build/rules/lib/toplevel/json"},
 	{Name: "native", Kind: kindModule, AddedIn: "v7", Status: StatusStubbed,
 		BazelDocsURL: "https://bazel.build/rules/lib/toplevel/native"},
 
@@ -98,8 +102,6 @@ var Manifest = []ManifestEntry{
 	// Status=implemented.
 	{Name: "exec_group", Kind: kindBuiltin, AddedIn: "v7", Status: StatusMissing,
 		BazelDocsURL: "https://bazel.build/rules/lib/globals/bzl#exec_group"},
-	{Name: "json", Kind: kindModule, AddedIn: "v7", Status: StatusMissing,
-		BazelDocsURL: "https://bazel.build/rules/lib/toplevel/json"},
 	{Name: "proto", Kind: kindModule, AddedIn: "v7", Status: StatusMissing,
 		BazelDocsURL: "https://bazel.build/rules/lib/toplevel/proto"},
 	{Name: "subrule", Kind: kindBuiltin, AddedIn: "v8", Status: StatusMissing,
@@ -127,10 +129,12 @@ _tag       = tag_class(attrs = {"name": attr.string()})
 _l         = Label("//foo:bar")
 _d         = depset(["a", "b"])
 _s         = struct(x = 1)
+_sel       = select({"//conditions:default": "x"})
 
 # Module references (held but not called — calling native.* would be
 # legal only in BUILD context).
 _attr_mod   = attr
+_json_mod   = json
 _native_mod = native
 
 # Constants

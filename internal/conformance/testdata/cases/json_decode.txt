@@ -1,0 +1,9 @@
+json.decode of an invalid text, with a default.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    print(json.decode("{", default = "none"))
+    print(json.decode("[1, 2.0, true, null]"))
