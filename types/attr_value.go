@@ -87,21 +87,18 @@ func convertList(element AttrType, value starlark.Value) (starlark.Value, error)
 			return nil, fmt.Errorf("element %d: %w", i, err)
 		}
 	}
-	switch value.(type) {
-	case *starlark.List, starlark.Tuple:
-		return value, nil
+	if _, isTuple := value.(starlark.Tuple); isTuple {
+		return value, nil // Nothing can change it.
 	}
-	return starlark.NewList(items), nil
+	return frozen(starlark.NewList(items)), nil
 }
 
-// convertDict keeps the dict itself if its values need no change.
 func convertDict(key, element AttrType, value starlark.Value) (starlark.Value, error) {
 	dict, ok := value.(*starlark.Dict)
 	if !ok {
 		return nil, fmt.Errorf("expected dict, got %s", value.Type())
 	}
 	converted := starlark.NewDict(dict.Len())
-	changed := false
 	for k, v := range dict.Entries() {
 		if err := key.checkSingle(k); err != nil {
 			return nil, fmt.Errorf("key %s: %w", k, err)
@@ -113,10 +110,12 @@ func convertDict(key, element AttrType, value starlark.Value) (starlark.Value, e
 		if err := converted.SetKey(k, newValue); err != nil {
 			return nil, err
 		}
-		changed = changed || newValue.Type() != v.Type()
 	}
-	if changed {
-		return converted, nil
-	}
-	return dict, nil
+	return frozen(converted), nil
+}
+
+// frozen freezes a new value, which a target or an attribute then keeps.
+func frozen(value starlark.Value) starlark.Value {
+	value.Freeze()
+	return value
 }

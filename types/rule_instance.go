@@ -262,7 +262,7 @@ func (ri *RuleInstance) Attr(name string) (starlark.Value, error) {
 	if attr, ok := ri.ruleClass.attrs[name]; ok {
 		// Return the default value if available
 		if attr.Default != nil {
-			return attr.Default, nil
+			return attr.defaultValue(), nil
 		}
 		return starlark.None, nil
 	}

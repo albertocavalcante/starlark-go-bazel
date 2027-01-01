@@ -51,6 +51,17 @@ type AttrDescriptor struct {
 	Providers       []string       // Required providers for label attributes
 }
 
+// defaultValue returns the default for one target: a copy, if it could change.
+func (d *AttrDescriptor) defaultValue() starlark.Value {
+	switch d.Default.(type) {
+	case *starlark.List, *starlark.Dict:
+		if copied, err := d.Type.Convert(d.Default); err == nil {
+			return copied
+		}
+	}
+	return d.Default
+}
+
 // RuleClass represents a rule schema created by rule().
 // When called in a BUILD file, it creates a RuleInstance (target).
 //
@@ -313,7 +324,7 @@ func (rc *RuleClass) addImplicitAttributes() {
 		rc.attrs["tags"] = &AttrDescriptor{
 			Name:            "tags",
 			Type:            AttrTypeStringList,
-			Default:         starlark.NewList(nil),
+			Default:         frozen(starlark.NewList(nil)),
 			NonConfigurable: true,
 			AllowEmpty:      true,
 			Doc:             "Tags for this target.",
@@ -350,7 +361,7 @@ func (rc *RuleClass) addImplicitAttributes() {
 		rc.attrs["features"] = &AttrDescriptor{
 			Name:       "features",
 			Type:       AttrTypeStringList,
-			Default:    starlark.NewList(nil),
+			Default:    frozen(starlark.NewList(nil)),
 			AllowEmpty: true,
 			Doc:        "Features to enable for this target.",
 		}
@@ -433,7 +444,7 @@ func (rc *RuleClass) addTestAttributes() {
 		rc.attrs["args"] = &AttrDescriptor{
 			Name:       "args",
 			Type:       AttrTypeStringList,
-			Default:    starlark.NewList(nil),
+			Default:    frozen(starlark.NewList(nil)),
 			AllowEmpty: true,
 			Doc:        "Command line arguments to pass to the test.",
 		}
@@ -448,7 +459,7 @@ func (rc *RuleClass) addExecutableAttributes() {
 		rc.attrs["args"] = &AttrDescriptor{
 			Name:       "args",
 			Type:       AttrTypeStringList,
-			Default:    starlark.NewList(nil),
+			Default:    frozen(starlark.NewList(nil)),
 			AllowEmpty: true,
 			Doc:        "Command line arguments to pass when running.",
 		}
@@ -459,7 +470,7 @@ func (rc *RuleClass) addExecutableAttributes() {
 		rc.attrs["output_licenses"] = &AttrDescriptor{
 			Name:       "output_licenses",
 			Type:       AttrTypeStringList,
-			Default:    starlark.NewList(nil),
+			Default:    frozen(starlark.NewList(nil)),
 			AllowEmpty: true,
 			Doc:        "Licenses for output files.",
 		}
@@ -587,7 +598,7 @@ func (rc *RuleClass) CallInternal(thread *starlark.Thread, args starlark.Tuple, 
 			}
 			// Apply default value
 			if attr.Default != nil {
-				attrValues[name] = attr.Default
+				attrValues[name] = attr.defaultValue()
 			}
 		}
 	}

@@ -24,7 +24,13 @@ def set_of_cups(name, count):
 
 func evalBuild(t *testing.T, source string) (*BuildResult, error) {
 	t.Helper()
-	bzl, err := New(Options{}).EvalBzl("cups/defs.bzl", []byte(cupBzl))
+	return evalBuildWith(t, cupBzl, source)
+}
+
+// evalBuildWith has the source of //cups:defs.bzl too.
+func evalBuildWith(t *testing.T, defs, source string) (*BuildResult, error) {
+	t.Helper()
+	bzl, err := New(Options{}).EvalBzl("cups/defs.bzl", []byte(defs))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -151,6 +157,55 @@ cup(name = "blue", tags = `+tags+`)
 		}
 		if err = result.Targets["blue"].Validate(); err != nil {
 			t.Errorf("%s: %v", tags, err)
+		}
+	}
+}
+
+func TestTargetsDoNotShareAList(t *testing.T) {
+	result, err := evalBuildWith(t, `
+def _impl(ctx):
+    pass
+
+words = ["z"]
+in_dict = {"k": ["z"]}
+cup = rule(implementation = _impl, attrs = {
+    "words": attr.string_list(default = words),
+    "in_dict": attr.string_list_dict(default = in_dict),
+})
+words.append("y")
+in_dict["k"].append("y")
+
+def cups():
+    given = ["a"]
+    cup(name = "default")
+    cup(name = "own", words = given, in_dict = {"k": given}, features = given)
+    given.append("b")
+`, `
+load("//cups:defs.bzl", "cups")
+
+cups()
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for target, want := range map[string]map[string]string{
+		"default": {"words": `["z"]`, "in_dict": `{"k": ["z"]}`, "features": `[]`},
+		"own":     {"words": `["a"]`, "in_dict": `{"k": ["a"]}`, "features": `["a"]`},
+	} {
+		for name, text := range want {
+			value, err := result.Targets[target].Attr(name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if value.String() != text {
+				t.Errorf("%s.%s is %s, want %s", target, name, value, text)
+			}
+			if dict, ok := value.(*starlark.Dict); ok {
+				value, _, _ = dict.Get(starlark.String("k"))
+			}
+			if err := value.(*starlark.List).Append(starlark.None); err == nil {
+				t.Errorf("%s.%s can change", target, name)
+			}
 		}
 	}
 }

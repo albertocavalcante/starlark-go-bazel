@@ -1,0 +1,16 @@
+Changing a list after giving it to a target.
+-- BUILD --
+load(":defs.bzl", "cups")
+
+cups()
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {"words": attr.string_list()})
+
+def cups():
+    words = ["z"]
+    cup(name = "a", words = words)
+    words.append("y")
+    print(native.existing_rule("a")["words"], words)
