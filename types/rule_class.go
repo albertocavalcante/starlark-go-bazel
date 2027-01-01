@@ -522,7 +522,9 @@ func (rc *RuleClass) Provides() []*Provider { return rc.provides }
 func (rc *RuleClass) Doc() string { return rc.doc }
 
 // CallInternal implements starlark.Callable.
-// When called in a BUILD file, it creates a RuleInstance (target).
+// It creates a RuleInstance (target). If the thread has a TargetRegistrar, as in
+// a BUILD file, the target goes there and the call returns None, like in Bazel.
+// Otherwise the call returns the target.
 // Reference: StarlarkRuleClassFunctions.StarlarkRuleFunction.call (lines 1755-1807)
 func (rc *RuleClass) CallInternal(thread *starlark.Thread, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	// Rule invocations only accept keyword arguments
@@ -583,6 +585,10 @@ func (rc *RuleClass) CallInternal(thread *starlark.Thread, args starlark.Tuple, 
 		return nil, fmt.Errorf("%s: attribute 'name' must be a string, got %s", rc.name, nameVal.Type())
 	}
 
+	if nameStr == "" {
+		return nil, fmt.Errorf("%s: a target needs a name that is not empty", rc.name)
+	}
+
 	instance := &RuleInstance{
 		ruleClass:  rc,
 		name:       string(nameStr),
@@ -593,6 +599,7 @@ func (rc *RuleClass) CallInternal(thread *starlark.Thread, args starlark.Tuple, 
 		if err := register(instance); err != nil {
 			return nil, fmt.Errorf("%s: %w", rc.name, err)
 		}
+		return starlark.None, nil
 	}
 
 	return instance, nil

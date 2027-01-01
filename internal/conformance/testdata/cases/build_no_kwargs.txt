@@ -1,0 +1,3 @@
+A BUILD file cannot pass **kwargs.
+-- BUILD --
+print(**{"sep": ","})

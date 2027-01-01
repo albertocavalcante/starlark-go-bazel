@@ -196,7 +196,7 @@ func (e *Evaluator) EvalBuild(path string, source []byte) (*BuildResult, error) 
 		return RegisterTarget(thread, target)
 	})
 
-	globals, err := starlark.ExecFile(thread, path, source, e.predeclaredBuild)
+	globals, err := execBuild(thread, path, source, e.predeclaredBuild)
 	if err != nil {
 		return nil, fmt.Errorf("evaluating %s: %w", path, err)
 	}

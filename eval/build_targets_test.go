@@ -110,10 +110,10 @@ func TestRuleCallReportsRegistrarError(t *testing.T) {
 func TestBuiltinsCanUseTheTargets(t *testing.T) {
 	var seen int
 	evaluator := New(Options{PredeclaredBuild: starlark.StringDict{
-		"register": starlark.NewBuiltin("register", func(thread *starlark.Thread, _ *starlark.Builtin, args starlark.Tuple, _ []starlark.Tuple) (starlark.Value, error) {
+		"register": starlark.NewBuiltin("register", func(thread *starlark.Thread, _ *starlark.Builtin, _ starlark.Tuple, _ []starlark.Tuple) (starlark.Value, error) {
 			targets, _ := thread.Local(ThreadKeyTargets).(map[string]*types.RuleInstance)
 			seen = len(targets)
-			return starlark.None, RegisterTarget(thread, args[0].(*types.RuleInstance))
+			return starlark.None, RegisterTarget(thread, targets["blue"])
 		}),
 	}, LoadResolver: func(*starlark.Thread, string) (starlark.StringDict, error) {
 		bzl, err := New(Options{}).EvalBzl("cups/defs.bzl", []byte(cupBzl))
@@ -124,7 +124,8 @@ func TestBuiltinsCanUseTheTargets(t *testing.T) {
 	}})
 	result, err := evaluator.EvalBuild("BUILD", []byte(`
 load("//cups:defs.bzl", "cup")
-register(cup(name = "blue"))
+cup(name = "blue")
+register()
 `))
 	if err != nil {
 		t.Fatal(err)

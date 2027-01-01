@@ -1,0 +1,4 @@
+A BUILD file cannot have an if statement.
+-- BUILD --
+if True:
+    print(1)

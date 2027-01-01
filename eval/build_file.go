@@ -49,6 +49,9 @@ type Package struct {
 	// DefaultDeprecation is the default deprecation message
 	DefaultDeprecation string
 
+	// declared is whether package() was called.
+	declared bool
+
 	// Loads lists the .bzl files loaded by this BUILD file
 	Loads []string
 }
@@ -151,6 +154,10 @@ func PackageBuiltin(thread *starlark.Thread, _ *starlark.Builtin, args starlark.
 	if pkg == nil {
 		return nil, fmt.Errorf("package() can only be called from BUILD files")
 	}
+	if pkg.declared {
+		return nil, fmt.Errorf("'package' can only be used once per BUILD file")
+	}
+	pkg.declared = true
 
 	for _, kv := range kwargs {
 		key := string(kv[0].(starlark.String))

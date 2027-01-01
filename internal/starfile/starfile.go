@@ -3,11 +3,14 @@
 package starfile
 
 import (
+	"errors"
 	"fmt"
 
 	"go.starlark.net/resolve"
 	"go.starlark.net/starlark"
 	"go.starlark.net/syntax"
+
+	"github.com/albertocavalcante/starlark-go-bazel/types"
 )
 
 // exportable is a value that gets its name from the first global variable it is
@@ -30,7 +33,7 @@ func ExecSource(options *syntax.FileOptions, thread *starlark.Thread, path strin
 
 // Exec runs a parsed .bzl file, names the exportable values in its globals and
 // freezes them. Like starlark.ExecFile, it returns the globals set so far when
-// the file fails. It modifies file.
+// the file fails. It modifies file, and the thread can run only this file.
 func Exec(thread *starlark.Thread, file *syntax.File, predeclared starlark.StringDict) (starlark.StringDict, error) {
 	program, err := starlark.FileProgram(file, predeclared.Has)
 	if err != nil {
@@ -40,6 +43,9 @@ func Exec(thread *starlark.Thread, file *syntax.File, predeclared starlark.Strin
 	if !ok {
 		return nil, fmt.Errorf("%s: no resolved module", file.Path)
 	}
+	types.SetTargetRegistrar(thread, func(*types.RuleInstance) error {
+		return errors.New("a rule can only be called while a BUILD file is evaluated")
+	})
 	globals, err := program.Init(thread, predeclared)
 	export(resolved, globals)
 	globals.Freeze()
