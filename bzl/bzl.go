@@ -33,6 +33,7 @@ func New(opts Options) *Interpreter {
 		opts.WorkspaceRoot,
 		loader.WithRepoMapping(opts.ExternalRepos),
 		loader.WithLenientLoad(opts.LenientLoad),
+		loader.WithPredeclared(eval.BzlPredeclared(opts.PredeclaredBzl)),
 	)
 
 	evalOpts := eval.Options{
