@@ -1,0 +1,10 @@
+No default, and the empty string is not an allowed value.
+-- BUILD --
+load(":defs.bzl", "cup")
+
+cup(name = "a")
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {"volume": attr.string(values = ["s", "m"])})

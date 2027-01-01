@@ -1,0 +1,12 @@
+A value that is not in the allowed ones.
+-- BUILD --
+load(":defs.bzl", "cup")
+
+cup(name = "a", volume = "xl")
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {
+    "volume": attr.string(values = ["s", "m"]),
+})

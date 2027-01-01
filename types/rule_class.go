@@ -7,6 +7,7 @@ package types
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -49,6 +50,47 @@ type AttrDescriptor struct {
 	SingleFile      bool           // Whether label must reference single file
 	AllowEmpty      bool           // Whether empty list is allowed
 	Providers       []string       // Required providers for label attributes
+	// Values has the only values that a target can give, if there are any. The
+	// default does not have to be one of them.
+	Values []starlark.Value
+}
+
+// checkAllowed fails if a target cannot give the value, or one of the values of
+// a select(). It does not check a sum, such as "a" + select(...).
+func (d *AttrDescriptor) checkAllowed(value starlark.Value) error {
+	if len(d.Values) == 0 {
+		return nil
+	}
+	if configurable, ok := value.(Configurable); ok && configurable.IsSum() {
+		return nil
+	}
+	for _, possible := range possibleValues(value) {
+		if possible == starlark.None || slices.ContainsFunc(d.Values, func(allowed starlark.Value) bool {
+			same, err := starlark.Equal(allowed, possible)
+			return err == nil && same
+		}) {
+			continue
+		}
+		texts := make([]string, len(d.Values))
+		for i, allowed := range d.Values {
+			texts[i] = attrText(allowed)
+		}
+		last := len(texts) - 1
+		list := texts[last]
+		if last > 0 {
+			list = strings.Join(texts[:last], ", ") + " or " + list
+		}
+		return fmt.Errorf("has to be one of %s instead of %s", list, attrText(possible))
+	}
+	return nil
+}
+
+// attrText shows a string or a number between single quotes, like Bazel.
+func attrText(value starlark.Value) string {
+	if text, ok := starlark.AsString(value); ok {
+		return "'" + text + "'"
+	}
+	return "'" + value.String() + "'"
 }
 
 // defaultValue returns the default for one target: a copy, if it could change.
@@ -588,6 +630,9 @@ func (rc *RuleClass) CallInternal(thread *starlark.Thread, args starlark.Tuple, 
 		if value == starlark.None {
 			continue // The attribute keeps its default.
 		}
+		if err := attr.checkAllowed(value); err != nil {
+			return nil, fmt.Errorf("%s: attribute %q: %w", rc.name, key, err)
+		}
 		var err error
 		if configurable, ok := value.(Configurable); ok {
 			value, err = configurable.ConvertValues(attr.Type.Convert)
@@ -654,6 +699,8 @@ type Configurable interface {
 	// ConvertValues returns a copy in which each of these values is converted.
 	// None stays, because it stands for the default of the attribute.
 	ConvertValues(convert func(starlark.Value) (starlark.Value, error)) (starlark.Value, error)
+	// IsSum tells whether the possible values are parts that are added up.
+	IsSum() bool
 }
 
 // validateAttrValue checks the type of an attribute value and of its elements.
