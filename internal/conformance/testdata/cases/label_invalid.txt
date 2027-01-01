@@ -1,0 +1,8 @@
+A label cannot have an empty name.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    Label("//a:")

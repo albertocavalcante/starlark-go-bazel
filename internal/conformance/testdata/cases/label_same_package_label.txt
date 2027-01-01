@@ -1,0 +1,8 @@
+Label.same_package_label().
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    print(Label("//glass:cup").same_package_label("mug"))

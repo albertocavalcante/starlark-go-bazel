@@ -1,0 +1,9 @@
+Label.relative() with several forms.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    a = Label("//glass/blue:cup")
+    print(a.relative("mug"), a.relative("//x:y"), a.relative("//x"))

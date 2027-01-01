@@ -40,31 +40,31 @@
     }
   },
   {
-    "case": "label",
+    "case": "label_in_macro",
     "releases": [
       "7.7.3",
       "8.9.0",
       "9.4.0"
     ],
-    "why": "Label(\":x\") is refused",
+    "why": "native functions return None",
     "library": {
-      "error": "evaluating label/BUILD: invalid label \":cup\": must start with // or @",
       "prints": [
-        "//glass/blue:cup",
-        "glass/blue cup"
+        "//label_in_macro/sub:top //label_in_macro/sub:inner //label_in_macro/sub:plain //:root",
+        "None None"
       ]
     }
   },
   {
-    "case": "label_relative",
+    "case": "label_relative_forms",
     "releases": [
-      "7.7.3",
       "8.9.0",
       "9.4.0"
     ],
-    "why": "no Label.relative()",
+    "why": "print() gives //x:x for //x",
     "library": {
-      "error": "evaluating label_relative/BUILD: Label has no attribute \"relative\""
+      "prints": [
+        "//glass/blue:mug //x:y //x:x"
+      ]
     }
   },
   {

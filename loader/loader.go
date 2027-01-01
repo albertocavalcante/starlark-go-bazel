@@ -22,6 +22,7 @@ import (
 	"go.starlark.net/syntax"
 
 	"github.com/albertocavalcante/starlark-go-bazel/internal/starfile"
+	"github.com/albertocavalcante/starlark-go-bazel/types"
 )
 
 // Thread context keys for storing loader state.
@@ -494,7 +495,7 @@ func (l *BzlFileLoader) loadFile(thread *starlark.Thread, label, path string, pa
 		childThread,
 		path,
 		source,
-		l.predeclared,
+		types.WithLabelsIn(l.predeclared, repo, pkg),
 	)
 	if err != nil {
 		return nil, fmt.Errorf("executing %s: %w", label, err)

@@ -1,0 +1,9 @@
+Repository parts of a label in the main repository.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    a = Label("//a:b")
+    print("[%s] [%s] [%s]" % (a.repo_name, a.workspace_name, a.workspace_root))

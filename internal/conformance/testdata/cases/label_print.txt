@@ -1,0 +1,8 @@
+print() of labels.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    print(Label("//a:b"), Label("//:b"), Label("//a/c:b"))
