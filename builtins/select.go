@@ -159,6 +159,10 @@ func (sl *SelectorList) PossibleValues() []starlark.Value {
 	return values
 }
 
+// IsSum tells whether more than one part is added up. It implements
+// types.Configurable.
+func (sl *SelectorList) IsSum() bool { return len(sl.elements) > 1 }
+
 // ConvertValues returns a copy in which each possible value is converted. It
 // implements types.Configurable.
 func (sl *SelectorList) ConvertValues(convert func(starlark.Value) (starlark.Value, error)) (starlark.Value, error) {

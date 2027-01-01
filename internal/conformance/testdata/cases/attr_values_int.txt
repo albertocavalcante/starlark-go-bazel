@@ -1,0 +1,10 @@
+A number that is not one of the allowed values.
+-- BUILD --
+load(":defs.bzl", "cup")
+
+cup(name = "a", volume = 3)
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {"volume": attr.int(values = [1, 2])})

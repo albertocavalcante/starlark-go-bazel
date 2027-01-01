@@ -1,0 +1,10 @@
+A rule that an allowed value has None for.
+-- BUILD --
+load(":defs.bzl", "cup")
+
+cup(name = "a", volume = None)
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {"volume": attr.string(values = ["as", "am"])})

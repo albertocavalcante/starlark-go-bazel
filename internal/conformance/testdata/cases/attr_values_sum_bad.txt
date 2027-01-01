@@ -1,0 +1,10 @@
+A string and a select() that together give a value that is not allowed.
+-- BUILD --
+load(":defs.bzl", "cup")
+
+cup(name = "a", volume = "a" + select({"//x:y": "s", "//conditions:default": "xl"}))
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {"volume": attr.string(values = ["as", "am"])})

@@ -211,8 +211,45 @@
     "attr_unknown_argument": {
       "error": "int() got unexpected keyword argument 'colour'"
     },
+    "attr_values": {
+      "error": "//attr_values:a: invalid value in 'volume' attribute: has to be one of 's' or 'm' instead of 'xl'"
+    },
     "attr_values_bool": {
       "error": "bool() got unexpected keyword argument 'values'"
+    },
+    "attr_values_default": {
+      "targets": [
+        "cup rule //attr_values_default:a"
+      ]
+    },
+    "attr_values_int": {
+      "error": "//attr_values_int:a: invalid value in 'volume' attribute: has to be one of '1' or '2' instead of '3'"
+    },
+    "attr_values_no_default": {
+      "targets": [
+        "cup rule //attr_values_no_default:a"
+      ]
+    },
+    "attr_values_none": {
+      "targets": [
+        "cup rule //attr_values_none:a"
+      ]
+    },
+    "attr_values_select": {
+      "error": "//attr_values_select:a: invalid value in 'volume' attribute: has to be one of 's' or 'm' instead of 'xl'"
+    },
+    "attr_values_sum": {
+      "targets": [
+        "cup rule //attr_values_sum:a"
+      ]
+    },
+    "attr_values_sum_bad": {
+      "error": "//attr_values_sum_bad:a: invalid value in 'volume' attribute: has to be one of 'as' or 'am' instead of 'axl'"
+    },
+    "attr_values_wrong_type": {
+      "targets": [
+        "cup rule //attr_values_wrong_type:a"
+      ]
     },
     "build_comprehension": {
       "prints": [
@@ -1252,8 +1289,45 @@
     "attr_unknown_argument": {
       "error": "int() got unexpected keyword argument 'colour'"
     },
+    "attr_values": {
+      "error": "//attr_values:a: invalid value in 'volume' attribute: has to be one of 's' or 'm' instead of 'xl'"
+    },
     "attr_values_bool": {
       "error": "bool() got unexpected keyword argument 'values'"
+    },
+    "attr_values_default": {
+      "targets": [
+        "cup rule //attr_values_default:a"
+      ]
+    },
+    "attr_values_int": {
+      "error": "//attr_values_int:a: invalid value in 'volume' attribute: has to be one of '1' or '2' instead of '3'"
+    },
+    "attr_values_no_default": {
+      "targets": [
+        "cup rule //attr_values_no_default:a"
+      ]
+    },
+    "attr_values_none": {
+      "targets": [
+        "cup rule //attr_values_none:a"
+      ]
+    },
+    "attr_values_select": {
+      "error": "//attr_values_select:a: invalid value in 'volume' attribute: has to be one of 's' or 'm' instead of 'xl'"
+    },
+    "attr_values_sum": {
+      "targets": [
+        "cup rule //attr_values_sum:a"
+      ]
+    },
+    "attr_values_sum_bad": {
+      "error": "//attr_values_sum_bad:a: invalid value in 'volume' attribute: has to be one of 'as' or 'am' instead of 'axl'"
+    },
+    "attr_values_wrong_type": {
+      "targets": [
+        "cup rule //attr_values_wrong_type:a"
+      ]
     },
     "build_comprehension": {
       "prints": [
@@ -2283,8 +2357,45 @@
     "attr_unknown_argument": {
       "error": "int() got unexpected keyword argument 'colour'"
     },
+    "attr_values": {
+      "error": "//attr_values:a: invalid value in 'volume' attribute: has to be one of 's' or 'm' instead of 'xl'"
+    },
     "attr_values_bool": {
       "error": "bool() got unexpected keyword argument 'values'"
+    },
+    "attr_values_default": {
+      "targets": [
+        "cup rule //attr_values_default:a"
+      ]
+    },
+    "attr_values_int": {
+      "error": "//attr_values_int:a: invalid value in 'volume' attribute: has to be one of '1' or '2' instead of '3'"
+    },
+    "attr_values_no_default": {
+      "targets": [
+        "cup rule //attr_values_no_default:a"
+      ]
+    },
+    "attr_values_none": {
+      "targets": [
+        "cup rule //attr_values_none:a"
+      ]
+    },
+    "attr_values_select": {
+      "error": "//attr_values_select:a: invalid value in 'volume' attribute: has to be one of 's' or 'm' instead of 'xl'"
+    },
+    "attr_values_sum": {
+      "targets": [
+        "cup rule //attr_values_sum:a"
+      ]
+    },
+    "attr_values_sum_bad": {
+      "error": "//attr_values_sum_bad:a: invalid value in 'volume' attribute: has to be one of 'as' or 'am' instead of 'axl'"
+    },
+    "attr_values_wrong_type": {
+      "targets": [
+        "cup rule //attr_values_wrong_type:a"
+      ]
     },
     "build_comprehension": {
       "prints": [

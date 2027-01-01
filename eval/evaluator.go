@@ -11,6 +11,7 @@ import (
 	"io/fs"
 	"maps"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"go.starlark.net/lib/json"
@@ -464,6 +465,12 @@ func (m *attrModule) attrFactory(attrType types.AttrType) func(*starlark.Thread,
 				if b, ok := val.(starlark.Bool); ok {
 					desc.AllowEmpty = bool(b)
 				}
+			case "values":
+				list, ok := val.(starlark.Iterable)
+				if !ok {
+					return nil, fmt.Errorf("%s: parameter %q: expected list, got %s", b.Name(), key, val.Type())
+				}
+				desc.Values = slices.Collect(starlark.Elements(list))
 			case "allow_files", "allow_single_file", "executable", "providers":
 				// Handle these options
 			}
