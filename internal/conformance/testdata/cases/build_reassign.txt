@@ -1,0 +1,7 @@
+A name that is assigned twice in a BUILD file.
+-- BUILD --
+x = 1
+
+x = 2
+
+print(x)

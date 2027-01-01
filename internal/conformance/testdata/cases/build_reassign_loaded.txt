@@ -1,0 +1,9 @@
+Assigning to a name that was loaded into a BUILD file.
+-- BUILD --
+load(":defs.bzl", "x")
+
+x = 2
+
+print(x)
+-- defs.bzl --
+x = 1

@@ -1,0 +1,5 @@
+A BUILD file that uses a name that nothing defines.
+-- BUILD --
+print("first")
+
+print(x)

@@ -1,0 +1,5 @@
+Using a built-in function before the BUILD file assigns to its name.
+-- BUILD --
+print(len(["a"]))
+
+len = 1

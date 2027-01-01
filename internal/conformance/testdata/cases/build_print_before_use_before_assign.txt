@@ -1,0 +1,7 @@
+A print() before the use of a name that has no value yet.
+-- BUILD --
+print("first")
+
+print(x)
+
+x = 1

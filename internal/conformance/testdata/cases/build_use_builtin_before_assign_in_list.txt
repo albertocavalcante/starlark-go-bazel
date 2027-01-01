@@ -1,0 +1,5 @@
+Using a built-in function in a comprehension before the BUILD file assigns to its name.
+-- BUILD --
+print([len(x) for x in ["a"]])
+
+len = 1
