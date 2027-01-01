@@ -1,0 +1,3 @@
+None before a select().
+-- BUILD --
+print(None + select({"//x:y": ["a"], "//conditions:default": ["b"]}))

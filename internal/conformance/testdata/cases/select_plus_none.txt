@@ -1,0 +1,10 @@
+A select() plus None.
+-- BUILD --
+load(":defs.bzl", "cup")
+
+cup(name = "a", words = select({"//conditions:default": ["b"]}) + None)
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {"deps": attr.label_list(), "words": attr.string_list()})

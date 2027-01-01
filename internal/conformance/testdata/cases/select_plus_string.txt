@@ -1,0 +1,3 @@
+Adding a string to a select() of lists.
+-- BUILD --
+print(select({"//conditions:default": ["a"], "//x:y": ["b"]}) + "c")

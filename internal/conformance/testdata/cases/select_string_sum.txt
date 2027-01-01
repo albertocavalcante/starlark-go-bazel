@@ -1,0 +1,3 @@
+A string plus a select() of strings.
+-- BUILD --
+print("a" + select({"//conditions:default": "m", "//x:y": "s"}))

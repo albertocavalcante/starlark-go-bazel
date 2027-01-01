@@ -1,0 +1,5 @@
+A select() with only a default, and a list added to it.
+-- BUILD --
+x = select({"//conditions:default": ["a"]})
+
+print(x, type(x), x + ["b"])

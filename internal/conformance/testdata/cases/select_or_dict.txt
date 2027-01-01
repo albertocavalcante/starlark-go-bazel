@@ -1,0 +1,3 @@
+Joining a dict and a select() of dicts with |.
+-- BUILD --
+print(select({"//conditions:default": {"a": "b"}, "//x:y": {"c": "d"}}) | {"e": "f"})

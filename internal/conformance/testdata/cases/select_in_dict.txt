@@ -1,0 +1,3 @@
+A select() of dicts and a dict with |, in the other order.
+-- BUILD --
+print({"e": "f"} | select({"//x:y": {"a": "b"}, "//conditions:default": {}}))

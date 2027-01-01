@@ -1,0 +1,3 @@
+Adding a dict to a select() of dicts.
+-- BUILD --
+print(select({"//conditions:default": {"a": "b"}, "//x:y": {"c": "d"}}) + {"e": "f"})
