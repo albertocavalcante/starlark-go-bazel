@@ -44,7 +44,7 @@ func checkBuildSyntax(file *syntax.File) error {
 }
 
 // notInBuildFiles returns the part of a node that is not allowed, and why.
-func notInBuildFiles(node syntax.Node) (syntax.Node, string) {
+func notInBuildFiles(node syntax.Node) (bad syntax.Node, message string) {
 	switch node := node.(type) {
 	case *syntax.DefStmt, *syntax.LambdaExpr:
 		return node, "functions may not be defined in BUILD files. You may move the function to a .bzl file and load it."
