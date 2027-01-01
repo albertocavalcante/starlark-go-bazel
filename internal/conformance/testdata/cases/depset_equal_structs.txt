@@ -1,0 +1,13 @@
+Structs whose frozen dicts only differ in the order of the keys.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+load(":items.bzl", "XY", "YX")
+
+def show():
+    print(len(depset([struct(a = XY), struct(a = YX)]).to_list()))
+-- items.bzl --
+XY = {"x": [1], "y": [2]}
+YX = {"y": [2], "x": [1]}

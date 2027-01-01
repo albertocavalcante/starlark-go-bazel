@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"go.starlark.net/starlark"
+	"go.starlark.net/starlarkstruct"
 
 	"github.com/albertocavalcante/starlark-go-bazel/types"
 )
@@ -33,6 +34,10 @@ func TestDepsetElementIsFrozen(t *testing.T) {
 			if _, err := types.NewDepset(types.OrderDefault, element, nil); err == nil {
 				t.Error("a value that can change is accepted")
 			}
+			inStruct := starlarkstruct.FromStringDict(starlarkstruct.Default, starlark.StringDict{"a": value})
+			if _, err := types.NewDepset(types.OrderDefault, []starlark.Value{inStruct}, nil); err == nil {
+				t.Error("a struct with a value that can change is accepted")
+			}
 
 			loop := value.Iterate()
 			_, err := types.NewDepset(types.OrderDefault, element, nil)
@@ -49,5 +54,27 @@ func TestDepsetElementIsFrozen(t *testing.T) {
 				t.Errorf("the value changed from %s to %s", before, after)
 			}
 		})
+	}
+}
+
+// Two structs are equal if their dicts only differ in the order of the keys.
+func TestDepsetEqualElementsWithoutHash(t *testing.T) {
+	element := func(keys ...string) starlark.Value {
+		dict := starlark.NewDict(len(keys))
+		for _, key := range keys {
+			if err := dict.SetKey(starlark.String(key), starlark.NewList(nil)); err != nil {
+				t.Fatal(err)
+			}
+		}
+		value := starlarkstruct.FromStringDict(starlarkstruct.Default, starlark.StringDict{"a": dict})
+		value.Freeze()
+		return value
+	}
+	depset, err := types.NewDepset(types.OrderDefault, []starlark.Value{element("x", "y"), element("y", "x"), element("x", "z")}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := len(depset.ToList()); got != 2 {
+		t.Errorf("the depset has %d elements, want 2", got)
 	}
 }

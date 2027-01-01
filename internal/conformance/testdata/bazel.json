@@ -56,6 +56,11 @@
         "depset([Label(\"//a:b\")]) depset([struct(a = (1, 2))])"
       ]
     },
+    "depset_equal_structs": {
+      "prints": [
+        "1"
+      ]
+    },
     "depset_from_depset": {
       "error": "in call to depset(), parameter 'direct' got value of type 'depset', want 'sequence or NoneType'"
     },
@@ -150,6 +155,9 @@
       "prints": [
         "60 True"
       ]
+    },
+    "depset_struct_with_list": {
+      "error": "depset elements must not be mutable values"
     },
     "depset_transitive_list": {
       "error": "at index 0 of transitive, got element of type list, want depset"
@@ -777,6 +785,11 @@
         "depset([Label(\"//a:b\")]) depset([struct(a = (1, 2))])"
       ]
     },
+    "depset_equal_structs": {
+      "prints": [
+        "1"
+      ]
+    },
     "depset_from_depset": {
       "error": "in call to depset(), parameter 'direct' got value of type 'depset', want 'sequence or NoneType'"
     },
@@ -871,6 +884,9 @@
       "prints": [
         "60 True"
       ]
+    },
+    "depset_struct_with_list": {
+      "error": "depset elements must not be mutable values"
     },
     "depset_transitive_list": {
       "error": "at index 0 of transitive, got element of type list, want depset"
@@ -1490,6 +1506,11 @@
         "depset([Label(\"//a:b\")]) depset([struct(a = (1, 2))])"
       ]
     },
+    "depset_equal_structs": {
+      "prints": [
+        "1"
+      ]
+    },
     "depset_from_depset": {
       "error": "in call to depset(), parameter 'direct' got value of type 'depset', want 'sequence or NoneType'"
     },
@@ -1584,6 +1605,9 @@
       "prints": [
         "60 True"
       ]
+    },
+    "depset_struct_with_list": {
+      "error": "depset elements must not be mutable values"
     },
     "depset_transitive_list": {
       "error": "at index 0 of transitive, got element of type list, want depset"

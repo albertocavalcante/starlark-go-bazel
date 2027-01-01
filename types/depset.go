@@ -14,6 +14,7 @@ import (
 	"strings"
 
 	"go.starlark.net/starlark"
+	"go.starlark.net/starlarkstruct"
 	"go.starlark.net/syntax"
 )
 
@@ -179,14 +180,25 @@ func isImmutable(value starlark.Value) bool {
 		return false
 	case starlark.Tuple:
 		return !slices.ContainsFunc(value, isMutable)
-	case *ProviderInstance:
-		for _, field := range value.values {
-			if isMutable(field) {
-				return false
-			}
-		}
+	case *starlarkstruct.Struct, *ProviderInstance:
+		return !slices.ContainsFunc(fields(value), isMutable)
 	}
 	return value.Type() != "range"
+}
+
+// fields returns the values of the fields of a struct, sorted by name.
+func fields(value starlark.Value) []starlark.Value {
+	object, ok := value.(starlark.HasAttrs)
+	if !ok {
+		return nil
+	}
+	var values []starlark.Value
+	for _, name := range object.AttrNames() {
+		if field, err := object.Attr(name); err == nil && field != nil {
+			values = append(values, field)
+		}
+	}
+	return values
 }
 
 // isFrozen reports whether a list, dict or set is frozen. They only tell when
@@ -415,11 +427,7 @@ func (w *walker) addAll(elems []starlark.Value) {
 
 // add adds an element to the result, unless an equal one is there.
 func (w *walker) add(elem starlark.Value) {
-	h, err := elem.Hash()
-	if err != nil {
-		// An element can hold a frozen list, which has no hash.
-		h = hashString(elem.String())
-	}
+	h := elementHash(elem, maxHashDepth)
 	for _, v := range w.elements[h] {
 		if eq, err := starlark.Equal(v, elem); err == nil && eq {
 			return
@@ -429,12 +437,33 @@ func (w *walker) add(elem starlark.Value) {
 	w.result = append(w.result, elem)
 }
 
-// hashString computes a simple hash for a string. Used internally
-// for depset element bucketing; collisions are tolerable.
-func hashString(s string) uint32 {
-	var h uint32
-	for _, c := range s {
-		h = h*31 + uint32(c) //nolint:gosec // G115: rune→uint32 wraps intentionally for the simple hash.
+// maxHashDepth stops elementHash in a list that contains itself.
+const maxHashDepth = 4
+
+// elementHash is a hash for every element, also for one that holds a frozen list
+// or dict, which have none. Equal elements have the same hash.
+func elementHash(elem starlark.Value, depth int) uint32 {
+	if h, err := elem.Hash(); err == nil {
+		return h
+	}
+	var parts []starlark.Value
+	switch elem := elem.(type) {
+	case *starlark.List:
+		parts = slices.Collect(elem.Elements())
+	case starlark.Tuple:
+		parts = elem
+	case *starlarkstruct.Struct, *ProviderInstance:
+		parts = fields(elem)
+	case starlark.Sequence:
+		// The order of a dict does not matter for its equality.
+		return uint32(elem.Len()) //nolint:gosec // G115: any 32 bits will do.
+	}
+	h := uint32(len(parts)) //nolint:gosec // G115: any 32 bits will do.
+	if depth == 0 {
+		return h
+	}
+	for _, part := range parts {
+		h = h*31 + elementHash(part, depth-1)
 	}
 	return h
 }
