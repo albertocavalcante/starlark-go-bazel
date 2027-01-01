@@ -47,20 +47,31 @@ func Exec(thread *starlark.Thread, file *syntax.File, predeclared starlark.Strin
 		return errors.New("a rule can only be called while a BUILD file is evaluated")
 	})
 	globals, err := program.Init(thread, predeclared)
-	export(resolved, globals)
+	exportErr := export(resolved, globals)
 	globals.Freeze()
+	if err == nil {
+		err = exportErr
+	}
 	return globals, err
 }
 
 // export names values in the order of their first assignment, so that
 // "first = rule(...)" followed by "second = first" gives the name "first".
-// Values from loaded files are frozen and keep their names.
-func export(file *resolve.Module, globals starlark.StringDict) {
+// Values from loaded files are frozen and keep their names. It returns an error
+// for the first name that a rule cannot have.
+func export(file *resolve.Module, globals starlark.StringDict) error {
+	var firstErr error
 	for _, binding := range file.Globals {
 		name := binding.First.Name
 		value, ok := globals[name].(exportable)
 		if ok && value.Name() == "" && !value.Frozen() {
 			value.SetName(name)
+			if rule, isRule := value.(*types.RuleClass); isRule && firstErr == nil {
+				if err := rule.CheckName(); err != nil {
+					firstErr = fmt.Errorf("%s: %w", binding.First.NamePos, err)
+				}
+			}
 		}
 	}
+	return firstErr
 }

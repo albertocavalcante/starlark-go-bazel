@@ -238,6 +238,18 @@
     }
   },
   {
+    "case": "rule_parent_test",
+    "releases": [
+      "7.7.3"
+    ],
+    "why": "Bazel 7 has parent only for its own files",
+    "library": {
+      "targets": [
+        "cup_test rule //rule_parent_test:a"
+      ]
+    }
+  },
+  {
     "case": "set",
     "releases": [
       "8.9.0",

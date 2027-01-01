@@ -1,0 +1,10 @@
+A test rule inside a struct, which never gets a name.
+-- BUILD --
+load(":defs.bzl", "cups")
+
+print(type(cups.cup))
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cups = struct(cup = rule(implementation = _impl, test = True))

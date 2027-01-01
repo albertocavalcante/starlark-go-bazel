@@ -902,6 +902,14 @@
         "cup rule //rule_alias:b"
       ]
     },
+    "rule_analysis_test": {
+      "targets": [
+        "cup_test rule //rule_analysis_test:a"
+      ]
+    },
+    "rule_analysis_test_name": {
+      "error": "Invalid rule class name 'cup', test rule class names must end with '_test' and other rule classes must not"
+    },
     "rule_common_attributes": {
       "targets": [
         "cup rule //rule_common_attributes:a"
@@ -939,6 +947,12 @@
         "cup rule //rule_macro:cup2"
       ]
     },
+    "rule_parent_test": {
+      "error": "file '//rule_parent_test:defs.bzl' cannot use private API"
+    },
+    "rule_parent_test_name": {
+      "error": "file '//rule_parent_test_name:defs.bzl' cannot use private API"
+    },
     "rule_returns_none": {
       "prints": [
         "NoneType"
@@ -952,9 +966,25 @@
         "cup_test rule //rule_test:a"
       ]
     },
+    "rule_test_bad_name": {
+      "error": "Invalid rule class name 'cup', test rule class names must end with '_test' and other rule classes must not"
+    },
+    "rule_test_in_struct": {
+      "prints": [
+        "rule"
+      ]
+    },
+    "rule_test_name_not_test": {
+      "error": "Invalid rule class name 'cup_test', test rule class names must end with '_test' and other rule classes must not"
+    },
     "rule_test_not_executable": {
       "targets": [
         "cup_test rule //rule_test_not_executable:a"
+      ]
+    },
+    "rule_test_second_name": {
+      "targets": [
+        "cup_test rule //rule_test_second_name:a"
       ]
     },
     "rule_unknown_attribute": {
@@ -1931,6 +1961,14 @@
         "cup rule //rule_alias:b"
       ]
     },
+    "rule_analysis_test": {
+      "targets": [
+        "cup_test rule //rule_analysis_test:a"
+      ]
+    },
+    "rule_analysis_test_name": {
+      "error": "Invalid rule class name 'cup', test rule class names must end with '_test' and other rule classes must not"
+    },
     "rule_common_attributes": {
       "targets": [
         "cup rule //rule_common_attributes:a"
@@ -1966,6 +2004,14 @@
         "cup rule //rule_macro:cup2"
       ]
     },
+    "rule_parent_test": {
+      "targets": [
+        "cup_test rule //rule_parent_test:a"
+      ]
+    },
+    "rule_parent_test_name": {
+      "error": "Invalid rule class name 'cup', test rule class names must end with '_test' and other rule classes must not"
+    },
     "rule_returns_none": {
       "prints": [
         "NoneType"
@@ -1979,9 +2025,25 @@
         "cup_test rule //rule_test:a"
       ]
     },
+    "rule_test_bad_name": {
+      "error": "Invalid rule class name 'cup', test rule class names must end with '_test' and other rule classes must not"
+    },
+    "rule_test_in_struct": {
+      "prints": [
+        "rule"
+      ]
+    },
+    "rule_test_name_not_test": {
+      "error": "Invalid rule class name 'cup_test', test rule class names must end with '_test' and other rule classes must not"
+    },
     "rule_test_not_executable": {
       "targets": [
         "cup_test rule //rule_test_not_executable:a"
+      ]
+    },
+    "rule_test_second_name": {
+      "targets": [
+        "cup_test rule //rule_test_second_name:a"
       ]
     },
     "rule_unknown_attribute": {
@@ -2962,6 +3024,14 @@
         "cup rule //rule_alias:b"
       ]
     },
+    "rule_analysis_test": {
+      "targets": [
+        "cup_test rule //rule_analysis_test:a"
+      ]
+    },
+    "rule_analysis_test_name": {
+      "error": "Invalid rule class name 'cup', test rule class names must end with '_test' and other rule classes must not"
+    },
     "rule_common_attributes": {
       "targets": [
         "cup rule //rule_common_attributes:a"
@@ -2997,6 +3067,14 @@
         "cup rule //rule_macro:cup2"
       ]
     },
+    "rule_parent_test": {
+      "targets": [
+        "cup_test rule //rule_parent_test:a"
+      ]
+    },
+    "rule_parent_test_name": {
+      "error": "Invalid rule class name 'cup', test rule class names must end with '_test' and other rule classes must not"
+    },
     "rule_returns_none": {
       "prints": [
         "NoneType"
@@ -3010,9 +3088,25 @@
         "cup_test rule //rule_test:a"
       ]
     },
+    "rule_test_bad_name": {
+      "error": "Invalid rule class name 'cup', test rule class names must end with '_test' and other rule classes must not"
+    },
+    "rule_test_in_struct": {
+      "prints": [
+        "rule"
+      ]
+    },
+    "rule_test_name_not_test": {
+      "error": "Invalid rule class name 'cup_test', test rule class names must end with '_test' and other rule classes must not"
+    },
     "rule_test_not_executable": {
       "targets": [
         "cup_test rule //rule_test_not_executable:a"
+      ]
+    },
+    "rule_test_second_name": {
+      "targets": [
+        "cup_test rule //rule_test_second_name:a"
       ]
     },
     "rule_unknown_attribute": {

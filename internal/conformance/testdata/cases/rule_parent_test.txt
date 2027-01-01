@@ -1,0 +1,12 @@
+A rule that extends a test rule.
+-- BUILD --
+load(":defs.bzl", "cup_test")
+
+cup_test(name = "a")
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+mug_test = rule(implementation = _impl, test = True, extendable = True)
+
+cup_test = rule(implementation = _impl, parent = mug_test)

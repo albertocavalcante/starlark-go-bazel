@@ -1,0 +1,12 @@
+A test rule that gets a second name without _test.
+-- BUILD --
+load(":defs.bzl", "cup")
+
+cup(name = "a")
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup_test = rule(implementation = _impl, test = True)
+
+cup = cup_test
