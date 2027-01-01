@@ -1,0 +1,12 @@
+Two targets cannot have one name.
+-- BUILD --
+load(":defs.bzl", "cup")
+
+cup(name = "a")
+
+cup(name = "a")
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {"volume": attr.string(default = "small")})

@@ -1,0 +1,10 @@
+A rule refuses an attribute it does not have.
+-- BUILD --
+load(":defs.bzl", "cup")
+
+cup(name = "a", colour = "blue")
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {"volume": attr.string(default = "small")})

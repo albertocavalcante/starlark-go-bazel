@@ -1,0 +1,17 @@
+native.existing_rules() sees the targets so far.
+-- BUILD --
+load(":defs.bzl", "cup", "show")
+
+cup(name = "a")
+
+show()
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {"volume": attr.string(default = "small")})
+
+def show():
+    print(list(native.existing_rules().keys()))
+    print(native.existing_rule("a")["kind"])
+    print(native.existing_rule("b"))

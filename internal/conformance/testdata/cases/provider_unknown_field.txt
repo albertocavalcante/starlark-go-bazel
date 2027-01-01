@@ -1,0 +1,10 @@
+A provider refuses a field it does not declare.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+CupInfo = provider(fields = ["size"])
+
+def show():
+    CupInfo(colour = "blue")

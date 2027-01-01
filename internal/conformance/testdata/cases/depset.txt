@@ -1,0 +1,11 @@
+depset order and text.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    d = depset([1, 2], transitive = [depset([3, 1])])
+    print(d.to_list())
+    print(depset([1, 2], order = "preorder", transitive = [depset([3], order = "preorder")]).to_list())
+    print(bool(depset()), depset([1]))

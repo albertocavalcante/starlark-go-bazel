@@ -1,0 +1,10 @@
+Provider fields can be a dict with documentation.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+CupInfo = provider(fields = {"size": "How much fits."})
+
+def show():
+    print(CupInfo(size = 2).size)

@@ -1,0 +1,543 @@
+{
+  "7.7.3": {
+    "build_no_def": {
+      "error": "functions may not be defined in BUILD files. You may move the function to a .bzl file and load it."
+    },
+    "bzl_reassign": {
+      "error": "'x' redeclared at top level"
+    },
+    "bzl_top_level_for": {
+      "error": "for loops are not allowed at the top level. You may move it inside a function or use a comprehension, [f(x) for x in sequence]"
+    },
+    "depset": {
+      "prints": [
+        "[3, 1, 2]",
+        "[1, 2, 3]",
+        "False depset([1])"
+      ]
+    },
+    "glob_allow_empty": {
+      "prints": [
+        "[]"
+      ]
+    },
+    "glob_empty": {
+      "prints": [
+        "[]"
+      ]
+    },
+    "glob_files": {
+      "prints": [
+        "[\"a.txt\", \"b.txt\"]",
+        "[\"b.txt\"]"
+      ]
+    },
+    "json": {
+      "prints": [
+        "{\"a\":true,\"b\":[1,null]}",
+        "{\"x\": 1.5}"
+      ]
+    },
+    "label": {
+      "prints": [
+        "//glass/blue:cup",
+        "glass/blue cup",
+        "//label:cup"
+      ]
+    },
+    "label_relative": {
+      "prints": [
+        "//glass:mug"
+      ]
+    },
+    "load_is_frozen": {
+      "error": "trying to mutate a frozen list value"
+    },
+    "load_private": {
+      "error": "symbol '_hidden' is private and cannot be imported"
+    },
+    "native_existing_rules": {
+      "prints": [
+        "[\"a\"]",
+        "cup",
+        "None"
+      ],
+      "targets": [
+        "cup rule //native_existing_rules:a"
+      ]
+    },
+    "native_package_name": {
+      "prints": [
+        "native_package_name"
+      ]
+    },
+    "package_after_target": {
+      "targets": [
+        "cup rule //package_after_target:a"
+      ]
+    },
+    "package_twice": {
+      "error": "'package' can only be used once per BUILD file"
+    },
+    "print_lines": {
+      "prints": [
+        "a 1 [\"b\"]",
+        "first\nsecond",
+        "c-d"
+      ]
+    },
+    "provider": {
+      "prints": [
+        "2",
+        "struct(size = 2)",
+        "<provider>"
+      ]
+    },
+    "provider_fields_dict": {
+      "prints": [
+        "2"
+      ]
+    },
+    "provider_unknown_field": {
+      "error": "got unexpected field 'colour' in call to instantiate provider CupInfo"
+    },
+    "recursion": {
+      "error": "function 'f' called recursively"
+    },
+    "rule_alias": {
+      "targets": [
+        "cup rule //rule_alias:a",
+        "cup rule //rule_alias:b"
+      ]
+    },
+    "rule_common_attributes": {
+      "targets": [
+        "cup rule //rule_common_attributes:a"
+      ]
+    },
+    "rule_duplicate_target": {
+      "error": "cup rule 'a' in package 'rule_duplicate_target' conflicts with existing cup rule, defined at rule_duplicate_target/BUILD:3:4"
+    },
+    "rule_empty_name": {
+      "error": "illegal rule name: : invalid target name '': empty target name"
+    },
+    "rule_in_bzl_file": {
+      "error": "Cannot instantiate a rule when loading a .bzl file. Rules may be instantiated only in a BUILD thread."
+    },
+    "rule_macro": {
+      "targets": [
+        "cup rule //rule_macro:cup0",
+        "cup rule //rule_macro:cup1",
+        "cup rule //rule_macro:cup2"
+      ]
+    },
+    "rule_returns_none": {
+      "prints": [
+        "NoneType"
+      ],
+      "targets": [
+        "cup rule //rule_returns_none:a"
+      ]
+    },
+    "rule_unknown_attribute": {
+      "error": "//rule_unknown_attribute:a: no such attribute 'colour' in 'cup' rule"
+    },
+    "rule_wrong_type": {
+      "error": "//rule_wrong_type:a: expected value of type 'string' for attribute 'volume' in 'cup' rule, but got 1 (int)"
+    },
+    "select": {
+      "prints": [
+        "select({\"//a:b\": [\"x\"], \"//conditions:default\": []}) + [\"y\"]"
+      ]
+    },
+    "set": {
+      "error": "name 'set' is not defined"
+    },
+    "string_elems": {
+      "prints": [
+        "[\"a\", \"b\", \"c\"]",
+        "[\"b\", \"c\"]"
+      ]
+    },
+    "struct": {
+      "prints": [
+        "struct(a = \"x\", b = 2)",
+        "x 2 False",
+        "True"
+      ]
+    },
+    "struct_to_json": {
+      "prints": [
+        "{\"a\":1}"
+      ]
+    },
+    "symbolic_macro": {
+      "error": "name 'macro' is not defined"
+    },
+    "type_annotations": {
+      "error": "syntax error at ':': expected )"
+    }
+  },
+  "8.9.0": {
+    "build_no_def": {
+      "error": "functions may not be defined in BUILD files. You may move the function to a .bzl file and load it."
+    },
+    "bzl_reassign": {
+      "error": "'x' redeclared at top level"
+    },
+    "bzl_top_level_for": {
+      "error": "for loops are not allowed at the top level. You may move it inside a function or use a comprehension, [f(x) for x in sequence]"
+    },
+    "depset": {
+      "prints": [
+        "[3, 1, 2]",
+        "[1, 2, 3]",
+        "False depset([1])"
+      ]
+    },
+    "glob_allow_empty": {
+      "prints": [
+        "[]"
+      ]
+    },
+    "glob_empty": {
+      "error": "glob pattern '*.txt' didn't match anything, but allow_empty is set to False (the default value of allow_empty can be set with --incompatible_disallow_empty_glob)."
+    },
+    "glob_files": {
+      "prints": [
+        "[\"a.txt\", \"b.txt\"]",
+        "[\"b.txt\"]"
+      ]
+    },
+    "json": {
+      "prints": [
+        "{\"a\":true,\"b\":[1,null]}",
+        "{\"x\": 1.5}"
+      ]
+    },
+    "label": {
+      "prints": [
+        "//glass/blue:cup",
+        "glass/blue cup",
+        "//label:cup"
+      ]
+    },
+    "label_relative": {
+      "prints": [
+        "//glass:mug"
+      ]
+    },
+    "load_is_frozen": {
+      "error": "trying to mutate a frozen list value"
+    },
+    "load_private": {
+      "error": "symbol '_hidden' is private and cannot be imported"
+    },
+    "native_existing_rules": {
+      "prints": [
+        "[\"a\"]",
+        "cup",
+        "None"
+      ],
+      "targets": [
+        "cup rule //native_existing_rules:a"
+      ]
+    },
+    "native_package_name": {
+      "prints": [
+        "native_package_name"
+      ]
+    },
+    "package_after_target": {
+      "targets": [
+        "cup rule //package_after_target:a"
+      ]
+    },
+    "package_twice": {
+      "error": "'package' can only be used once per BUILD file"
+    },
+    "print_lines": {
+      "prints": [
+        "a 1 [\"b\"]",
+        "first\nsecond",
+        "c-d"
+      ]
+    },
+    "provider": {
+      "prints": [
+        "2",
+        "struct(size = 2)",
+        "<provider>"
+      ]
+    },
+    "provider_fields_dict": {
+      "prints": [
+        "2"
+      ]
+    },
+    "provider_unknown_field": {
+      "error": "got unexpected field 'colour' in call to instantiate provider CupInfo"
+    },
+    "recursion": {
+      "error": "function 'f' called recursively"
+    },
+    "rule_alias": {
+      "targets": [
+        "cup rule //rule_alias:a",
+        "cup rule //rule_alias:b"
+      ]
+    },
+    "rule_common_attributes": {
+      "targets": [
+        "cup rule //rule_common_attributes:a"
+      ]
+    },
+    "rule_duplicate_target": {
+      "error": "cup rule 'a' conflicts with existing cup rule, defined at rule_duplicate_target/BUILD:3:4"
+    },
+    "rule_empty_name": {
+      "error": "illegal rule name: : invalid target name '': empty target name"
+    },
+    "rule_in_bzl_file": {
+      "error": "Cannot instantiate a rule when loading a .bzl file. Rules may be instantiated only in a BUILD thread."
+    },
+    "rule_macro": {
+      "targets": [
+        "cup rule //rule_macro:cup0",
+        "cup rule //rule_macro:cup1",
+        "cup rule //rule_macro:cup2"
+      ]
+    },
+    "rule_returns_none": {
+      "prints": [
+        "NoneType"
+      ],
+      "targets": [
+        "cup rule //rule_returns_none:a"
+      ]
+    },
+    "rule_unknown_attribute": {
+      "error": "//rule_unknown_attribute:a: no such attribute 'colour' in 'cup' rule"
+    },
+    "rule_wrong_type": {
+      "error": "//rule_wrong_type:a: expected value of type 'string' for attribute 'volume' of 'cup', but got 1 (int)"
+    },
+    "select": {
+      "prints": [
+        "select({\"//a:b\": [\"x\"], \"//conditions:default\": []}) + [\"y\"]"
+      ]
+    },
+    "set": {
+      "prints": [
+        "set([1, 2])"
+      ]
+    },
+    "string_elems": {
+      "prints": [
+        "[\"a\", \"b\", \"c\"]",
+        "[\"b\", \"c\"]"
+      ]
+    },
+    "struct": {
+      "prints": [
+        "struct(a = \"x\", b = 2)",
+        "x 2 False",
+        "True"
+      ]
+    },
+    "struct_to_json": {
+      "error": "'struct' value has no field or method 'to_json'"
+    },
+    "symbolic_macro": {
+      "targets": [
+        "cup rule //symbolic_macro:a_one"
+      ]
+    },
+    "type_annotations": {
+      "prints": [
+        "1"
+      ]
+    }
+  },
+  "9.4.0": {
+    "build_no_def": {
+      "error": "functions may not be defined in BUILD files. You may move the function to a .bzl file and load it."
+    },
+    "bzl_reassign": {
+      "error": "'x' redeclared at top level"
+    },
+    "bzl_top_level_for": {
+      "error": "for loops are not allowed at the top level. You may move it inside a function or use a comprehension, [f(x) for x in sequence]"
+    },
+    "depset": {
+      "prints": [
+        "[3, 1, 2]",
+        "[1, 2, 3]",
+        "False depset([1])"
+      ]
+    },
+    "glob_allow_empty": {
+      "prints": [
+        "[]"
+      ]
+    },
+    "glob_empty": {
+      "error": "glob pattern '*.txt' didn't match anything, but allow_empty is set to False (the default value of allow_empty can be set with --incompatible_disallow_empty_glob)."
+    },
+    "glob_files": {
+      "prints": [
+        "[\"a.txt\", \"b.txt\"]",
+        "[\"b.txt\"]"
+      ]
+    },
+    "json": {
+      "prints": [
+        "{\"a\":true,\"b\":[1,null]}",
+        "{\"x\": 1.5}"
+      ]
+    },
+    "label": {
+      "prints": [
+        "//glass/blue:cup",
+        "glass/blue cup",
+        "//label:cup"
+      ]
+    },
+    "label_relative": {
+      "prints": [
+        "//glass:mug"
+      ]
+    },
+    "load_is_frozen": {
+      "error": "trying to mutate a frozen list value"
+    },
+    "load_private": {
+      "error": "symbol '_hidden' is private and cannot be imported"
+    },
+    "native_existing_rules": {
+      "prints": [
+        "[\"a\"]",
+        "cup",
+        "None"
+      ],
+      "targets": [
+        "cup rule //native_existing_rules:a"
+      ]
+    },
+    "native_package_name": {
+      "prints": [
+        "native_package_name"
+      ]
+    },
+    "package_after_target": {
+      "targets": [
+        "cup rule //package_after_target:a"
+      ]
+    },
+    "package_twice": {
+      "error": "'package' can only be used once per BUILD file"
+    },
+    "print_lines": {
+      "prints": [
+        "a 1 [\"b\"]",
+        "first\nsecond",
+        "c-d"
+      ]
+    },
+    "provider": {
+      "prints": [
+        "2",
+        "struct(size = 2)",
+        "<provider>"
+      ]
+    },
+    "provider_fields_dict": {
+      "prints": [
+        "2"
+      ]
+    },
+    "provider_unknown_field": {
+      "error": "got unexpected field 'colour' in call to instantiate provider CupInfo"
+    },
+    "recursion": {
+      "error": "function 'f' called recursively"
+    },
+    "rule_alias": {
+      "targets": [
+        "cup rule //rule_alias:a",
+        "cup rule //rule_alias:b"
+      ]
+    },
+    "rule_common_attributes": {
+      "targets": [
+        "cup rule //rule_common_attributes:a"
+      ]
+    },
+    "rule_duplicate_target": {
+      "error": "cup rule 'a' conflicts with existing cup rule, defined at rule_duplicate_target/BUILD:3:4"
+    },
+    "rule_empty_name": {
+      "error": "illegal rule name: : invalid target name '': empty target name"
+    },
+    "rule_in_bzl_file": {
+      "error": "a rule can only be instantiated while evaluating a BUILD file or a legacy or symbolic macro"
+    },
+    "rule_macro": {
+      "targets": [
+        "cup rule //rule_macro:cup0",
+        "cup rule //rule_macro:cup1",
+        "cup rule //rule_macro:cup2"
+      ]
+    },
+    "rule_returns_none": {
+      "prints": [
+        "NoneType"
+      ],
+      "targets": [
+        "cup rule //rule_returns_none:a"
+      ]
+    },
+    "rule_unknown_attribute": {
+      "error": "//rule_unknown_attribute:a: no such attribute 'colour' in 'cup' rule"
+    },
+    "rule_wrong_type": {
+      "error": "//rule_wrong_type:a: expected value of type 'string' for attribute 'volume' of 'cup', but got 1 (int)"
+    },
+    "select": {
+      "prints": [
+        "select({\"//a:b\": [\"x\"], \"//conditions:default\": []}) + [\"y\"]"
+      ]
+    },
+    "set": {
+      "prints": [
+        "set([1, 2])"
+      ]
+    },
+    "string_elems": {
+      "prints": [
+        "[\"a\", \"b\", \"c\"]",
+        "[\"b\", \"c\"]"
+      ]
+    },
+    "struct": {
+      "prints": [
+        "struct(a = \"x\", b = 2)",
+        "x 2 False",
+        "True"
+      ]
+    },
+    "struct_to_json": {
+      "error": "'struct' value has no field or method 'to_json'"
+    },
+    "symbolic_macro": {
+      "targets": [
+        "cup rule //symbolic_macro:a_one"
+      ]
+    },
+    "type_annotations": {
+      "prints": [
+        "1"
+      ]
+    }
+  }
+}

@@ -1,0 +1,8 @@
+The text of select().
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    print(select({"//a:b": ["x"], "//conditions:default": []}) + ["y"])

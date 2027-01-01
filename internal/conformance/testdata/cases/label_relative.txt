@@ -1,0 +1,8 @@
+Label.relative().
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    print(Label("//glass:cup").relative(":mug"))

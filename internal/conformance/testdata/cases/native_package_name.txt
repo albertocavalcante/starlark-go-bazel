@@ -1,0 +1,8 @@
+native.package_name() in a macro.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    print(native.package_name())

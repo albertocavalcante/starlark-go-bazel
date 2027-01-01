@@ -1,0 +1,9 @@
+The json module.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    print(json.encode(struct(b = [1, None], a = True)))
+    print(json.decode('{"x": 1.5}'))

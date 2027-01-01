@@ -1,0 +1,14 @@
+A macro makes several targets.
+-- BUILD --
+load(":defs.bzl", "cups")
+
+cups(3)
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {"volume": attr.string(default = "small")})
+
+def cups(count):
+    for i in range(count):
+        cup(name = "cup%d" % i)

@@ -1,0 +1,12 @@
+package() after a target.
+-- BUILD --
+load(":defs.bzl", "cup")
+
+cup(name = "a")
+
+package(default_testonly = True)
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {"volume": attr.string(default = "small")})

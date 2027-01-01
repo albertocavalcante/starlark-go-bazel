@@ -1,0 +1,4 @@
+A BUILD file cannot define a function.
+-- BUILD --
+def show():
+    pass

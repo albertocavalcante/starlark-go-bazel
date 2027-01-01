@@ -1,0 +1,13 @@
+Provider instances.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+CupInfo = provider(fields = ["size"])
+
+def show():
+    info = CupInfo(size = 2)
+    print(info.size)
+    print(info)
+    print(CupInfo)

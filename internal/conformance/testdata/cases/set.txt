@@ -1,0 +1,8 @@
+set() in the language.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    print(set([1, 2, 1]))
