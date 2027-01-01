@@ -157,6 +157,39 @@ func (sl *SelectorList) PossibleValues() []starlark.Value {
 	return values
 }
 
+// ConvertValues returns a copy in which each possible value is converted. It
+// implements types.Configurable.
+func (sl *SelectorList) ConvertValues(convert func(starlark.Value) (starlark.Value, error)) (starlark.Value, error) {
+	convertUnlessNone := func(value starlark.Value) (starlark.Value, error) {
+		if value == starlark.None {
+			return value, nil
+		}
+		return convert(value)
+	}
+	converted := &SelectorList{elements: make([]starlark.Value, len(sl.elements))}
+	for i, element := range sl.elements {
+		selector, ok := element.(*SelectorValue)
+		if !ok {
+			value, err := convertUnlessNone(element)
+			if err != nil {
+				return nil, err
+			}
+			converted.elements[i] = value
+			continue
+		}
+		conditions := make(map[string]starlark.Value, len(selector.conditions))
+		for condition, old := range selector.conditions {
+			value, err := convertUnlessNone(old)
+			if err != nil {
+				return nil, fmt.Errorf("in select(), condition %q: %w", condition, err)
+			}
+			conditions[condition] = value
+		}
+		converted.elements[i] = &SelectorValue{conditions: conditions, noMatchError: selector.noMatchError}
+	}
+	return converted, nil
+}
+
 // checkTypes fails if the parts cannot be one value, such as a list and a
 // string.
 func (sl *SelectorList) checkTypes() error {

@@ -1,0 +1,12 @@
+A string as the default of a number.
+-- BUILD --
+load(":defs.bzl", "cup")
+
+cup(name = "a")
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {
+    "size": attr.int(default = "4"),
+})

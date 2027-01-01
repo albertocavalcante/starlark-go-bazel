@@ -1,0 +1,20 @@
+Numbers for a bool, and a bool for a number.
+-- BUILD --
+load(":defs.bzl", "cup", "show")
+
+cup(name = "a", lid = 1, warm = 0)
+
+show("lid", "warm")
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {
+    "lid": attr.bool(),
+    "warm": attr.bool(),
+})
+
+def show(*names):
+    r = native.existing_rule("a")
+    for name in names:
+        print(name, repr(r.get(name)))

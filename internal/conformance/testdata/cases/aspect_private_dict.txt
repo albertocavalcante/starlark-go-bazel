@@ -1,0 +1,17 @@
+A private attribute of an aspect with a dict.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def _impl(target, ctx):
+    return []
+
+sip = aspect(implementation = _impl, attrs = {
+    "_named": attr.label_keyed_string_dict(default = {}),
+    "_sizes": attr.int_list(default = [1]),
+    "_tool": attr.label(default = "//x:y"),
+})
+
+def show():
+    print(type(sip))

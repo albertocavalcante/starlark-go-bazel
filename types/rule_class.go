@@ -27,6 +27,10 @@ const (
 	AttrTypeStringDict AttrType = "string_dict"
 	AttrTypeOutput     AttrType = "output"
 	AttrTypeOutputList AttrType = "output_list"
+
+	AttrTypeIntList              AttrType = "int_list"
+	AttrTypeStringListDict       AttrType = "string_list_dict"
+	AttrTypeLabelKeyedStringDict AttrType = "label_keyed_string_dict"
 )
 
 // AttrDescriptor describes a rule attribute's schema.
@@ -558,6 +562,19 @@ func (rc *RuleClass) CallInternal(thread *starlark.Thread, args starlark.Tuple, 
 			return nil, fmt.Errorf("%s: attribute %q: %v", rc.name, key, err)
 		}
 
+		if value == starlark.None {
+			continue // The attribute keeps its default.
+		}
+		var err error
+		if configurable, ok := value.(Configurable); ok {
+			value, err = configurable.ConvertValues(attr.Type.Convert)
+		} else {
+			value, err = attr.Type.Convert(value)
+		}
+		if err != nil {
+			return nil, fmt.Errorf("%s: attribute %q: %w", rc.name, key, err)
+		}
+
 		attrValues[key] = value
 		providedAttrs[key] = true
 	}
@@ -611,9 +628,12 @@ type Configurable interface {
 	starlark.Value
 	// PossibleValues returns each value or part of a value that it can have.
 	PossibleValues() []starlark.Value
+	// ConvertValues returns a copy in which each of these values is converted.
+	// None stays, because it stands for the default of the attribute.
+	ConvertValues(convert func(starlark.Value) (starlark.Value, error)) (starlark.Value, error)
 }
 
-// validateAttrValue performs basic type validation for an attribute value.
+// validateAttrValue checks the type of an attribute value and of its elements.
 func (rc *RuleClass) validateAttrValue(attr *AttrDescriptor, value starlark.Value) error {
 	// Allow None for optional attributes
 	if value == starlark.None {
@@ -635,45 +655,8 @@ func (rc *RuleClass) validateAttrValue(attr *AttrDescriptor, value starlark.Valu
 		return nil
 	}
 
-	switch attr.Type {
-	case AttrTypeString:
-		if _, ok := value.(starlark.String); !ok {
-			return fmt.Errorf("expected string, got %s", value.Type())
-		}
-	case AttrTypeInt:
-		if _, ok := value.(starlark.Int); !ok {
-			return fmt.Errorf("expected int, got %s", value.Type())
-		}
-	case AttrTypeBool:
-		if _, ok := value.(starlark.Bool); !ok {
-			return fmt.Errorf("expected bool, got %s", value.Type())
-		}
-	case AttrTypeLabel:
-		// Labels can be strings or Label objects
-		switch value.(type) {
-		case starlark.String, *Label:
-			// OK
-		default:
-			return fmt.Errorf("expected label (string or Label), got %s", value.Type())
-		}
-	case AttrTypeLabelList, AttrTypeStringList, AttrTypeOutputList:
-		if _, ok := value.(*starlark.List); !ok {
-			// Also accept tuples
-			if _, ok := value.(starlark.Tuple); !ok {
-				return fmt.Errorf("expected list, got %s", value.Type())
-			}
-		}
-	case AttrTypeStringDict:
-		if _, ok := value.(*starlark.Dict); !ok {
-			return fmt.Errorf("expected dict, got %s", value.Type())
-		}
-	case AttrTypeOutput:
-		if _, ok := value.(starlark.String); !ok {
-			return fmt.Errorf("expected string (output name), got %s", value.Type())
-		}
-	}
-
-	return nil
+	_, err := attr.Type.Convert(value)
+	return err
 }
 
 // Attr returns an attribute of the rule class.

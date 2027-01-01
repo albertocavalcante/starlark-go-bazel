@@ -45,8 +45,8 @@ func (a *AspectClass) String() string {
 	return "<aspect>"
 }
 
-// Type returns "aspect".
-func (a *AspectClass) Type() string { return "aspect" }
+// Type returns "Aspect", as in Bazel.
+func (a *AspectClass) Type() string { return "Aspect" }
 
 // Freeze marks the aspect as frozen.
 func (a *AspectClass) Freeze() {
@@ -197,14 +197,12 @@ func Aspect(_ *starlark.Thread, _ *starlark.Builtin, args starlark.Tuple, kwargs
 			desc := holder.Descriptor()
 
 			// Aspect attributes have restrictions:
-			// Implicit attribute (name starts with `_`): must be label
-			// type with a default. Explicit attribute: must be string,
+			// Implicit attribute (name starts with `_`): any type, but a
+			// label needs a default. Explicit attribute: must be string,
 			// int, or bool.
 			if name[0] == '_' {
-				if desc.Type != types.AttrTypeLabel && desc.Type != types.AttrTypeLabelList {
-					return nil, fmt.Errorf("aspect: implicit attribute %q must have type label or label_list", name)
-				}
-				if desc.Default == nil || desc.Default == starlark.None {
+				isLabel := desc.Type == types.AttrTypeLabel || desc.Type == types.AttrTypeLabelList
+				if isLabel && (desc.Default == nil || desc.Default == starlark.None) {
 					return nil, fmt.Errorf("aspect: implicit attribute %q has no default value", name)
 				}
 			} else if desc.Type != types.AttrTypeString && desc.Type != types.AttrTypeInt && desc.Type != types.AttrTypeBool {

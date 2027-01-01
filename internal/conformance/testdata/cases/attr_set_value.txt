@@ -1,0 +1,12 @@
+A dict for a list of strings.
+-- BUILD --
+load(":defs.bzl", "cup")
+
+cup(name = "a", words = {"a": 1})
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {
+    "words": attr.string_list(),
+})

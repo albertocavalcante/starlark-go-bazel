@@ -1,0 +1,22 @@
+A value for each type of list and dict.
+-- BUILD --
+load(":defs.bzl", "cup", "show")
+
+cup(name = "a", sizes = [1, 2], lids = {"x": ["1", "2"]}, words = ("a", "b"), labels = {"x": "b"})
+
+show("sizes", "lids", "words", "labels")
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {
+    "sizes": attr.int_list(),
+    "lids": attr.string_list_dict(),
+    "words": attr.string_list(),
+    "labels": attr.string_dict(),
+})
+
+def show(*names):
+    r = native.existing_rule("a")
+    for name in names:
+        print(name, repr(r.get(name)))

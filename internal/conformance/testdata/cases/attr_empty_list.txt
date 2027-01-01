@@ -1,0 +1,12 @@
+An empty list that the rule does not allow.
+-- BUILD --
+load(":defs.bzl", "cup")
+
+cup(name = "a", words = [])
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {
+    "words": attr.string_list(allow_empty = False),
+})
