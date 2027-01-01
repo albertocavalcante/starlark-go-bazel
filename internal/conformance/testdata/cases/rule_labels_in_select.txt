@@ -1,0 +1,17 @@
+Labels inside a select() of an existing rule.
+-- BUILD --
+load(":defs.bzl", "cup", "show")
+
+cup(name = "a", deps = [":b"] + select({"//x:y": ["c", "//d:e"], "//conditions:default": [":f"]}))
+
+show("deps")
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {"deps": attr.label_list(), "words": attr.string_list()})
+
+def show(*names):
+    r = native.existing_rule("a")
+    for name in names:
+        print(name, repr(r.get(name)))

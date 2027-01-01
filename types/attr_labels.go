@@ -105,6 +105,9 @@ func (ri *RuleInstance) ResolveLabels(repo, pkg string) error {
 			if err != nil {
 				return nil, err
 			}
+			if name == "visibility" {
+				return resolved, nil // Bazel allows duplicates here.
+			}
 			return resolved, checkNoDuplicateLabel(attr.Type, resolved)
 		}
 		var err error

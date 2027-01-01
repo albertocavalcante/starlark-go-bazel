@@ -171,10 +171,10 @@
       "8.9.0",
       "9.4.0"
     ],
-    "why": "a select() in existing_rule() keeps its lists",
+    "why": "a list beside a select() is shown as a list",
     "library": {
       "prints": [
-        "[\"x\"] + select({\"//a:b\": [\"y\"]}) select"
+        "(\"x\",) + select({\"//a:b\": (\"y\",)}) select"
       ],
       "targets": [
         "cup rule //native_existing_rule_select:a"
@@ -204,6 +204,36 @@
     "library": {
       "prints": [
         "<built-in function native.no_such_rule>"
+      ]
+    }
+  },
+  {
+    "case": "rule_duplicate_label_beside_select",
+    "releases": [
+      "8.9.0",
+      "9.4.0"
+    ],
+    "why": "since Bazel 8, a select() with only a default is its value",
+    "library": {
+      "targets": [
+        "cup rule //rule_duplicate_label_beside_select:a"
+      ]
+    }
+  },
+  {
+    "case": "rule_labels_in_select",
+    "releases": [
+      "7.7.3",
+      "8.9.0",
+      "9.4.0"
+    ],
+    "why": "a list beside a select() is shown as a list, and the conditions are sorted",
+    "library": {
+      "prints": [
+        "deps (\":b\",) + select({\"//conditions:default\": (\":f\",), \"//x:y\": (\":c\", \"//d:e\")})"
+      ],
+      "targets": [
+        "cup rule //rule_labels_in_select:a"
       ]
     }
   },

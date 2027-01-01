@@ -1,0 +1,10 @@
+The same label in a list and in the select() added to it.
+-- BUILD --
+load(":defs.bzl", "cup")
+
+cup(name = "a", deps = [":b"] + select({"//conditions:default": [":b"]}))
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {"deps": attr.label_list(), "words": attr.string_list()})

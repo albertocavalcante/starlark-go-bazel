@@ -1,0 +1,17 @@
+The same package twice in visibility.
+-- BUILD --
+load(":defs.bzl", "cup", "show")
+
+cup(name = "a", visibility = ["//x:__pkg__", "//x:__pkg__"])
+
+show("visibility")
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {"deps": attr.label_list(), "words": attr.string_list()})
+
+def show(*names):
+    r = native.existing_rule("a")
+    for name in names:
+        print(name, repr(r.get(name)))

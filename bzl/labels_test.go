@@ -3,9 +3,11 @@ package bzl_test
 import (
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"testing"
 
+	"github.com/albertocavalcante/starlark-go-bazel/analysis"
 	"github.com/albertocavalcante/starlark-go-bazel/bzl"
 	"github.com/albertocavalcante/starlark-go-bazel/types"
 )
@@ -24,6 +26,8 @@ cup = rule(implementation = _impl, attrs = {
     "deps": attr.label_list(),
     "srcs": attr.label_list(),
     "named": attr.label_keyed_string_dict(),
+    "out": attr.output(),
+    "outs": attr.output_list(),
     "tool": attr.label(default = ":tool"),
 })
 `,
@@ -35,6 +39,8 @@ cup(
     deps = [":b"] + select({"//x:y": ["c", "//d:e"], "//conditions:default": [":c"]}),
     srcs = ["a.txt"],
     named = {"f": "1"},
+    out = "o.txt",
+    outs = ["p.txt"],
     tags = select({"//conditions:default": ["hot"]}),
 )
 `,
@@ -58,17 +64,30 @@ cup(
 		for _, label := range labels {
 			all = append(all, label.Display())
 		}
-		slices.Sort(all)
 		return all
 	}
 	if got, want := text(target.GetDeps()), []string{"//app:b", "//app:c", "//d:e"}; !slices.Equal(got, want) {
 		t.Errorf("GetDeps() = %v, want %v", got, want)
 	}
-	want := []string{"//app:a.txt", "//app:b", "//app:c", "//app:f", "//d:e", "//rules:tool"}
+	want := []string{"//app:b", "//app:c", "//d:e", "//app:f", "//app:a.txt", "//rules:tool"}
 	if got := text(target.GetLabels()); !slices.Equal(got, want) {
 		t.Errorf("GetLabels() = %v, want %v", got, want)
 	}
 	if got := target.GetTags(); !slices.Equal(got, []string{"hot"}) {
 		t.Errorf("GetTags() = %v, want [hot]", got)
+	}
+	if err := target.Validate(); err != nil {
+		t.Errorf("Validate() = %v", err)
+	}
+
+	attrs := analysis.IntrospectTarget(target).Attrs
+	for name, want := range map[string]any{
+		"named": map[string]any{"//app:f": "1"},
+		"outs":  []any{"//app:p.txt"},
+		"deps":  `["//app:b"] + select({"//conditions:default": ["//app:c"], "//x:y": ["//app:c", "//d:e"]})`,
+	} {
+		if got := attrs[name]; !reflect.DeepEqual(got, want) {
+			t.Errorf("IntrospectTarget: %s = %v, want %v", name, got, want)
+		}
 	}
 }

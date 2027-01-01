@@ -78,6 +78,13 @@ func existingAttrs(target *types.RuleInstance, repo, pkg string) map[string]star
 			types.AttrTypeOutput, types.AttrTypeOutputList:
 			convert = func(v starlark.Value) starlark.Value { return existingLabel(v, repo, pkg) }
 		}
+		if configurable, isConfigurable := value.(types.Configurable); isConfigurable {
+			// The function gives no error, so there is none here.
+			attrs[name], _ = configurable.ConvertValues(func(v starlark.Value) (starlark.Value, error) {
+				return existingValue(v, convert, maxAttrDepth), nil
+			})
+			continue
+		}
 		attrs[name] = existingValue(value, convert, maxAttrDepth)
 	}
 	return attrs

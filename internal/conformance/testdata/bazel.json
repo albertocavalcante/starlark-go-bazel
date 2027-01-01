@@ -832,6 +832,11 @@
     "rule_duplicate_label": {
       "error": "Label '//rule_duplicate_label:b' is duplicated in the 'deps' attribute of rule 'a'"
     },
+    "rule_duplicate_label_beside_select": {
+      "targets": [
+        "cup rule //rule_duplicate_label_beside_select:a"
+      ]
+    },
     "rule_duplicate_target": {
       "error": "cup rule 'a' in package 'rule_duplicate_target' conflicts with existing cup rule, defined at rule_duplicate_target/BUILD:3:4"
     },
@@ -840,6 +845,14 @@
     },
     "rule_in_bzl_file": {
       "error": "Cannot instantiate a rule when loading a .bzl file. Rules may be instantiated only in a BUILD thread."
+    },
+    "rule_labels_in_select": {
+      "prints": [
+        "deps select({\"//conditions:default\": (\":b\",)}) + select({\"//x:y\": (\":c\", \"//d:e\"), \"//conditions:default\": (\":f\",)})"
+      ],
+      "targets": [
+        "cup rule //rule_labels_in_select:a"
+      ]
     },
     "rule_macro": {
       "targets": [
@@ -858,6 +871,14 @@
     },
     "rule_unknown_attribute": {
       "error": "//rule_unknown_attribute:a: no such attribute 'colour' in 'cup' rule"
+    },
+    "rule_visibility_twice": {
+      "prints": [
+        "visibility (\"//x:__pkg__\", \"//x:__pkg__\")"
+      ],
+      "targets": [
+        "cup rule //rule_visibility_twice:a"
+      ]
     },
     "rule_wrong_type": {
       "error": "//rule_wrong_type:a: expected value of type 'string' for attribute 'volume' in 'cup' rule, but got 1 (int)"
@@ -1744,6 +1765,9 @@
     "rule_duplicate_label": {
       "error": "Label '//rule_duplicate_label:b' is duplicated in the 'deps' attribute of rule 'a'"
     },
+    "rule_duplicate_label_beside_select": {
+      "error": "Label '//rule_duplicate_label_beside_select:b' is duplicated in the 'deps' attribute of rule 'a'"
+    },
     "rule_duplicate_target": {
       "error": "cup rule 'a' conflicts with existing cup rule, defined at rule_duplicate_target/BUILD:3:4"
     },
@@ -1752,6 +1776,14 @@
     },
     "rule_in_bzl_file": {
       "error": "Cannot instantiate a rule when loading a .bzl file. Rules may be instantiated only in a BUILD thread."
+    },
+    "rule_labels_in_select": {
+      "prints": [
+        "deps select({\"//conditions:default\": (\":b\",)}) + select({\"//x:y\": (\":c\", \"//d:e\"), \"//conditions:default\": (\":f\",)})"
+      ],
+      "targets": [
+        "cup rule //rule_labels_in_select:a"
+      ]
     },
     "rule_macro": {
       "targets": [
@@ -1770,6 +1802,14 @@
     },
     "rule_unknown_attribute": {
       "error": "//rule_unknown_attribute:a: no such attribute 'colour' in 'cup' rule"
+    },
+    "rule_visibility_twice": {
+      "prints": [
+        "visibility (\"//x:__pkg__\", \"//x:__pkg__\")"
+      ],
+      "targets": [
+        "cup rule //rule_visibility_twice:a"
+      ]
     },
     "rule_wrong_type": {
       "error": "//rule_wrong_type:a: expected value of type 'string' for attribute 'volume' of 'cup', but got 1 (int)"
@@ -2660,6 +2700,9 @@
     "rule_duplicate_label": {
       "error": "Label '//rule_duplicate_label:b' is duplicated in the 'deps' attribute of rule 'a'"
     },
+    "rule_duplicate_label_beside_select": {
+      "error": "Label '//rule_duplicate_label_beside_select:b' is duplicated in the 'deps' attribute of rule 'a'"
+    },
     "rule_duplicate_target": {
       "error": "cup rule 'a' conflicts with existing cup rule, defined at rule_duplicate_target/BUILD:3:4"
     },
@@ -2668,6 +2711,14 @@
     },
     "rule_in_bzl_file": {
       "error": "a rule can only be instantiated while evaluating a BUILD file or a legacy or symbolic macro"
+    },
+    "rule_labels_in_select": {
+      "prints": [
+        "deps select({Label(\"//conditions:default\"): (\":b\",)}) + select({Label(\"//x:y\"): (\":c\", \"//d:e\"), Label(\"//conditions:default\"): (\":f\",)})"
+      ],
+      "targets": [
+        "cup rule //rule_labels_in_select:a"
+      ]
     },
     "rule_macro": {
       "targets": [
@@ -2686,6 +2737,14 @@
     },
     "rule_unknown_attribute": {
       "error": "//rule_unknown_attribute:a: no such attribute 'colour' in 'cup' rule"
+    },
+    "rule_visibility_twice": {
+      "prints": [
+        "visibility (\"//x:__pkg__\", \"//x:__pkg__\")"
+      ],
+      "targets": [
+        "cup rule //rule_visibility_twice:a"
+      ]
     },
     "rule_wrong_type": {
       "error": "//rule_wrong_type:a: expected value of type 'string' for attribute 'volume' of 'cup', but got 1 (int)"
