@@ -1,0 +1,8 @@
+json.encode of a depset fails.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    json.encode(depset([1]))

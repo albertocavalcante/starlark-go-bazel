@@ -605,12 +605,32 @@ func (rc *RuleClass) CallInternal(thread *starlark.Thread, args starlark.Tuple, 
 	return instance, nil
 }
 
+// Configurable is a value that depends on the configuration, such as the result
+// of select().
+type Configurable interface {
+	starlark.Value
+	// PossibleValues returns each value or part of a value that it can have.
+	PossibleValues() []starlark.Value
+}
+
 // validateAttrValue performs basic type validation for an attribute value.
 func (rc *RuleClass) validateAttrValue(attr *AttrDescriptor, value starlark.Value) error {
 	// Allow None for optional attributes
 	if value == starlark.None {
 		if attr.Mandatory {
 			return fmt.Errorf("mandatory attribute cannot be None")
+		}
+		return nil
+	}
+
+	if configurable, ok := value.(Configurable); ok {
+		for _, possible := range configurable.PossibleValues() {
+			if possible == starlark.None {
+				continue // The attribute keeps its default.
+			}
+			if err := rc.validateAttrValue(attr, possible); err != nil {
+				return fmt.Errorf("in select(): %w", err)
+			}
 		}
 		return nil
 	}

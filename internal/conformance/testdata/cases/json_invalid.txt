@@ -1,0 +1,8 @@
+json.decode of an invalid text.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    json.decode("{")

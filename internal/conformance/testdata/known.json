@@ -28,18 +28,6 @@
     }
   },
   {
-    "case": "json",
-    "releases": [
-      "7.7.3",
-      "8.9.0",
-      "9.4.0"
-    ],
-    "why": "no json module",
-    "library": {
-      "error": "evaluating json/BUILD: cannot load :defs.bzl: executing //json:defs.bzl: /workspace/json/defs.bzl:2:11: undefined: json"
-    }
-  },
-  {
     "case": "label_in_macro",
     "releases": [
       "7.7.3",
@@ -151,18 +139,6 @@
       "prints": [
         "depset([struct(a = [1])])"
       ]
-    }
-  },
-  {
-    "case": "select",
-    "releases": [
-      "7.7.3",
-      "8.9.0",
-      "9.4.0"
-    ],
-    "why": "no select()",
-    "library": {
-      "error": "evaluating select/BUILD: cannot load :defs.bzl: executing //select:defs.bzl: /workspace/select/defs.bzl:2:11: undefined: select"
     }
   },
   {

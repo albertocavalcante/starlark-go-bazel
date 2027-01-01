@@ -1,0 +1,8 @@
+select() needs a condition.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    select({})

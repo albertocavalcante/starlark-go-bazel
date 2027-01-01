@@ -58,6 +58,29 @@
         "{\"x\": 1.5}"
       ]
     },
+    "json_decode": {
+      "prints": [
+        "none",
+        "[1, 2.0, True, None]"
+      ]
+    },
+    "json_in_build": {
+      "prints": [
+        "{\"a\":null,\"b\":[1,2.5]}"
+      ]
+    },
+    "json_indent": {
+      "prints": [
+        "{\n\t\"a\": [\n\t\t1\n\t]\n}",
+        "[\n  1\n]"
+      ]
+    },
+    "json_invalid": {
+      "error": "at offset 1, unexpected end of file"
+    },
+    "json_provider": {
+      "error": "cannot encode depset as JSON"
+    },
     "label": {
       "prints": [
         "//glass/blue:cup",
@@ -281,6 +304,23 @@
         "select({\"//a:b\": [\"x\"], \"//conditions:default\": []}) + [\"y\"]"
       ]
     },
+    "select_add_types": {
+      "error": "Cannot combine incompatible types (select of list, string)"
+    },
+    "select_attribute": {
+      "targets": [
+        "cup rule //select_attribute:a"
+      ]
+    },
+    "select_empty": {
+      "error": "select({}) with an empty dictionary can never resolve because it includes no conditions to match"
+    },
+    "select_in_build": {
+      "prints": [
+        "select({\"//a:b\": [\"x\"]})",
+        "select"
+      ]
+    },
     "set": {
       "error": "name 'set' is not defined"
     },
@@ -365,6 +405,29 @@
         "{\"a\":true,\"b\":[1,null]}",
         "{\"x\": 1.5}"
       ]
+    },
+    "json_decode": {
+      "prints": [
+        "none",
+        "[1, 2.0, True, None]"
+      ]
+    },
+    "json_in_build": {
+      "prints": [
+        "{\"a\":null,\"b\":[1,2.5]}"
+      ]
+    },
+    "json_indent": {
+      "prints": [
+        "{\n\t\"a\": [\n\t\t1\n\t]\n}",
+        "[\n  1\n]"
+      ]
+    },
+    "json_invalid": {
+      "error": "at offset 1, unexpected end of file"
+    },
+    "json_provider": {
+      "error": "cannot encode depset as JSON"
     },
     "label": {
       "prints": [
@@ -589,6 +652,23 @@
         "select({\"//a:b\": [\"x\"], \"//conditions:default\": []}) + [\"y\"]"
       ]
     },
+    "select_add_types": {
+      "error": "Cannot combine incompatible types (select of list, string)"
+    },
+    "select_attribute": {
+      "targets": [
+        "cup rule //select_attribute:a"
+      ]
+    },
+    "select_empty": {
+      "error": "select({}) with an empty dictionary can never resolve because it includes no conditions to match"
+    },
+    "select_in_build": {
+      "prints": [
+        "select({\"//a:b\": [\"x\"]})",
+        "select"
+      ]
+    },
     "set": {
       "prints": [
         "set([1, 2])"
@@ -677,6 +757,29 @@
         "{\"a\":true,\"b\":[1,null]}",
         "{\"x\": 1.5}"
       ]
+    },
+    "json_decode": {
+      "prints": [
+        "none",
+        "[1, 2.0, True, None]"
+      ]
+    },
+    "json_in_build": {
+      "prints": [
+        "{\"a\":null,\"b\":[1,2.5]}"
+      ]
+    },
+    "json_indent": {
+      "prints": [
+        "{\n\t\"a\": [\n\t\t1\n\t]\n}",
+        "[\n  1\n]"
+      ]
+    },
+    "json_invalid": {
+      "error": "at offset 1, unexpected end of file"
+    },
+    "json_provider": {
+      "error": "cannot encode depset as JSON"
     },
     "label": {
       "prints": [
@@ -899,6 +1002,23 @@
     "select": {
       "prints": [
         "select({\"//a:b\": [\"x\"], \"//conditions:default\": []}) + [\"y\"]"
+      ]
+    },
+    "select_add_types": {
+      "error": "Cannot combine incompatible types (select of list, string)"
+    },
+    "select_attribute": {
+      "targets": [
+        "cup rule //select_attribute:a"
+      ]
+    },
+    "select_empty": {
+      "error": "select({}) with an empty dictionary can never resolve because it includes no conditions to match"
+    },
+    "select_in_build": {
+      "prints": [
+        "select({\"//a:b\": [\"x\"]})",
+        "select"
       ]
     },
     "set": {

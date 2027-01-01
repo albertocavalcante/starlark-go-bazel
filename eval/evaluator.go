@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"go.starlark.net/lib/json"
 	"go.starlark.net/starlark"
 	"go.starlark.net/starlarkstruct"
 	"go.starlark.net/syntax"
@@ -325,6 +326,8 @@ func makeBzlPredeclared() starlark.StringDict {
 		// registration completes) without pretending to faithfully
 		// execute BUILD-context functions.
 		"native": newNativeStub(),
+		"json":   json.Module,
+		"select": starlark.NewBuiltin("select", builtins.Select),
 		"type":   starlark.NewBuiltin("type", typeBuiltin),
 		"print":  starlark.NewBuiltin("print", printBuiltin),
 		"repr":   starlark.NewBuiltin("repr", reprBuiltin),
@@ -368,6 +371,8 @@ func makeBuildPredeclared() starlark.StringDict {
 		"licenses":      starlark.NewBuiltin("licenses", LicensesBuiltin),
 		"exports_files": starlark.NewBuiltin("exports_files", ExportsFilesBuiltin),
 		"glob":          starlark.NewBuiltin("glob", GlobBuiltin),
+		"json":          json.Module,
+		"select":        starlark.NewBuiltin("select", builtins.Select),
 		"type":          starlark.NewBuiltin("type", typeBuiltin),
 		"print":         starlark.NewBuiltin("print", printBuiltin),
 		"repr":          starlark.NewBuiltin("repr", reprBuiltin),

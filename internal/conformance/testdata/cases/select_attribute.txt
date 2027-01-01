@@ -1,0 +1,10 @@
+A rule accepts select().
+-- BUILD --
+load(":defs.bzl", "cup")
+
+cup(name = "a", volume = select({"//conditions:default": "big"}))
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {"volume": attr.string(default = "small")})
