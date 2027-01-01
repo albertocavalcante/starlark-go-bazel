@@ -38,7 +38,7 @@ func writeFiles(t *testing.T, root string, names ...string) {
 func TestGlobOnDiskFollowsLinks(t *testing.T) {
 	root := t.TempDir()
 	writeFiles(t, root, "cups/BUILD", "cups/a.txt", "cups/d/b.txt", "cups/sub/BUILD", "cups/sub/c.txt", "other/e.txt")
-	for link, target := range map[string]string{"cups/link": "other", "cups/file.txt": "other/e.txt", "cups/broken.txt": "none"} {
+	for link, target := range map[string]string{"cups/link": "other", "cups/file.txt": "other/e.txt", "cups/broken.txt": "none", "cups/loop.txt": "cups/loop.txt"} {
 		if err := os.Symlink(filepath.Join(root, target), filepath.Join(root, link)); err != nil {
 			t.Skip(err)
 		}
@@ -58,8 +58,32 @@ func TestGlobRefusesEndlessLinks(t *testing.T) {
 	if err := os.Symlink(filepath.Join(root, "cups"), filepath.Join(root, "cups/d/up")); err != nil {
 		t.Skip(err)
 	}
+	// A pattern that does not need the link works.
+	if got, err := evalGlob(t, loader.NewOSFileSystem(root), "", `glob(["d/*.txt"])`); err != nil || got != `["d/b.txt"]` {
+		t.Errorf("found %s, %v; want d/b.txt", got, err)
+	}
 	if _, err := evalGlob(t, loader.NewOSFileSystem(root), "", `glob(["**"])`); err == nil || !strings.Contains(err.Error(), "contains it") {
 		t.Errorf("error = %v, want one about the link", err)
+	}
+}
+
+// A wrong root must not look like a package without files.
+func TestGlobInMissingPackageIsAnError(t *testing.T) {
+	if got, err := evalGlob(t, loader.NewOSFileSystem(t.TempDir()), "", `glob(["*"], allow_empty = True)`); err == nil || !strings.Contains(err.Error(), `package "cups"`) {
+		t.Errorf("found %s, %v; want an error about the package", got, err)
+	}
+}
+
+func TestGlobInAnotherRepository(t *testing.T) {
+	files := loader.NewMemoryFileSystem()
+	files.AddFile("/ext/glass/a.txt", nil)
+	evaluator := eval.New(eval.Options{BzlLoader: loader.NewBzlFileLoader(files, "/w", loader.WithRepoMapping(map[string]string{"cups": "/ext"}))})
+	result, err := evaluator.EvalBuild("@cups//glass:BUILD", []byte(`found = glob(["*"])`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := result.Globals["found"].String(); got != `["a.txt"]` {
+		t.Errorf("found %s, want a.txt", got)
 	}
 }
 

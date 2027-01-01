@@ -2,7 +2,6 @@
 package osdir
 
 import (
-	"errors"
 	"fmt"
 	"io/fs"
 	"os"
@@ -11,9 +10,14 @@ import (
 )
 
 // Read lists a directory. An entry for a link has the type of its target, and a
-// link without a target is left out. A link to a directory that contains it is
-// an error, because a recursive walk would not end.
+// link without a target is left out. It is an error to read a link to a
+// directory that contains the link, because a recursive walk would not end.
 func Read(dir string) ([]fs.DirEntry, error) {
+	if info, err := os.Lstat(dir); err == nil && info.Mode()&fs.ModeSymlink != 0 {
+		if err := checkLink(filepath.Dir(dir), dir); err != nil {
+			return nil, err
+		}
+	}
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return nil, err
@@ -24,20 +28,10 @@ func Read(dir string) ([]fs.DirEntry, error) {
 			kept = append(kept, entry)
 			continue
 		}
-		link := filepath.Join(dir, entry.Name())
-		info, err := os.Stat(link)
-		if errors.Is(err, fs.ErrNotExist) {
-			continue
+		// This fails for a missing target and for a link to itself.
+		if info, err := os.Stat(filepath.Join(dir, entry.Name())); err == nil {
+			kept = append(kept, target{FileInfo: info, name: entry.Name()})
 		}
-		if err != nil {
-			return nil, err
-		}
-		if info.IsDir() {
-			if err := checkLink(dir, link); err != nil {
-				return nil, err
-			}
-		}
-		kept = append(kept, target{FileInfo: info, name: entry.Name()})
 	}
 	return kept, nil
 }

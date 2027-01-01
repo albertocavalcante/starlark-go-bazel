@@ -167,7 +167,10 @@ func find(ctx *PackageContext, what string, include, exclude []string, allowEmpt
 
 	f := &finder{ctx: ctx, include: includes, exclude: excludes, found: make([]bool, len(includes)), wants: wants}
 	entries, err := ctx.readDir("")
-	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, fmt.Errorf("%s: no directory for package %q: %w", what, ctx.PackagePath, err)
+	}
+	if err != nil {
 		return nil, fmt.Errorf("%s: %w", what, err)
 	}
 	if err := f.walk("", entries, starts(includes), starts(excludes)); err != nil {
