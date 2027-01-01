@@ -81,6 +81,9 @@ func compare(results conformance.Results) error {
 	return nil
 }
 
+// bazel is one release with a workspace.
+type bazel struct{ release, workspace, outputRoot string }
+
 // record loads every case with one Bazel release, in a temporary workspace.
 func record(ctx context.Context, release string, cases []conformance.Case) (_ map[string]conformance.Result, err error) {
 	temp, err := os.MkdirTemp("", "conformance")
@@ -108,7 +111,8 @@ func (b bazel) loadAll(ctx context.Context, cases []conformance.Case) (map[strin
 	byCase := map[string]conformance.Result{}
 	for _, c := range cases {
 		for name, content := range c.Files {
-			if err = write(filepath.Join(b.workspace, c.Name, name), content); err != nil {
+			err = write(filepath.Join(b.workspace, c.Name, name), content)
+			if err != nil {
 				return nil, err
 			}
 		}
@@ -138,8 +142,6 @@ func removeAll(root string) error {
 	})
 	return errors.Join(err, os.RemoveAll(root))
 }
-
-type bazel struct{ release, workspace, outputRoot string }
 
 func (b bazel) command(ctx context.Context, args ...string) (stdout, stderr string, err error) {
 	startup := []string{"--ignore_all_rc_files", "--output_user_root=" + b.outputRoot, "--host_jvm_args=-Xmx1g"}
