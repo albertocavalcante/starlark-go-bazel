@@ -589,6 +589,12 @@ func (rc *RuleClass) CallInternal(thread *starlark.Thread, args starlark.Tuple, 
 		attrValues: attrValues,
 	}
 
+	if register, ok := thread.Local(threadKeyTargetRegistrar).(TargetRegistrar); ok {
+		if err := register(instance); err != nil {
+			return nil, fmt.Errorf("%s: %w", rc.name, err)
+		}
+	}
+
 	return instance, nil
 }
 
