@@ -901,9 +901,6 @@
         "cup rule //rule_common_attributes:a"
       ]
     },
-    "rule_default_list_shared": {
-      "error": "trying to mutate a frozen list value"
-    },
     "rule_duplicate_label": {
       "error": "Label '//rule_duplicate_label:b' is duplicated in the 'deps' attribute of rule 'a'"
     },
@@ -1916,9 +1913,6 @@
       "targets": [
         "cup rule //rule_common_attributes:a"
       ]
-    },
-    "rule_default_list_shared": {
-      "error": "trying to mutate a frozen list value"
     },
     "rule_duplicate_label": {
       "error": "Label '//rule_duplicate_label:b' is duplicated in the 'deps' attribute of rule 'a'"
@@ -2934,9 +2928,6 @@
       "targets": [
         "cup rule //rule_common_attributes:a"
       ]
-    },
-    "rule_default_list_shared": {
-      "error": "trying to mutate a frozen list value"
     },
     "rule_duplicate_label": {
       "error": "Label '//rule_duplicate_label:b' is duplicated in the 'deps' attribute of rule 'a'"

@@ -51,6 +51,17 @@ type AttrDescriptor struct {
 	Providers       []string       // Required providers for label attributes
 }
 
+// defaultValue returns the default for one target: a copy, if it could change.
+func (d *AttrDescriptor) defaultValue() starlark.Value {
+	switch d.Default.(type) {
+	case *starlark.List, *starlark.Dict:
+		if copied, err := d.Type.Convert(d.Default); err == nil {
+			return copied
+		}
+	}
+	return d.Default
+}
+
 // RuleClass represents a rule schema created by rule().
 // When called in a BUILD file, it creates a RuleInstance (target).
 //
@@ -183,14 +194,6 @@ func NewRuleClass(
 	// Reference: RuleClass.java lines 119-124 - NAME_ATTRIBUTE
 	// Reference: BaseRuleClasses.java lines 221-293 - commonCoreAndStarlarkAttributes
 	rc.addImplicitAttributes()
-
-	// Every target without its own value has the default itself.
-	for _, attr := range rc.attrs {
-		switch attr.Default.(type) {
-		case *starlark.List, *starlark.Dict:
-			attr.Default.Freeze()
-		}
-	}
 
 	return rc
 }
@@ -595,7 +598,7 @@ func (rc *RuleClass) CallInternal(thread *starlark.Thread, args starlark.Tuple, 
 			}
 			// Apply default value
 			if attr.Default != nil {
-				attrValues[name] = attr.Default
+				attrValues[name] = attr.defaultValue()
 			}
 		}
 	}
