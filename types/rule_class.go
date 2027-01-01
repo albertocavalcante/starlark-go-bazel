@@ -474,7 +474,11 @@ func (rc *RuleClass) String() string {
 func (rc *RuleClass) Type() string { return "rule" }
 
 // Freeze marks the rule class as frozen.
-func (rc *RuleClass) Freeze() { rc.frozen = true }
+func (rc *RuleClass) Freeze() {
+	if !rc.frozen {
+		rc.frozen = true
+	}
+}
 
 // Truth returns true (rules are always truthy).
 func (rc *RuleClass) Truth() starlark.Bool { return true }
@@ -492,6 +496,9 @@ func (rc *RuleClass) SetName(name string) {
 	rc.name = name
 	rc.exported = true
 }
+
+// Frozen reports whether the file that made the rule has finished.
+func (rc *RuleClass) Frozen() bool { return rc.frozen }
 
 // IsExported returns whether the rule has been exported.
 func (rc *RuleClass) IsExported() bool { return rc.exported }

@@ -49,7 +49,11 @@ func (a *AspectClass) String() string {
 func (a *AspectClass) Type() string { return "aspect" }
 
 // Freeze marks the aspect as frozen.
-func (a *AspectClass) Freeze() { a.frozen = true }
+func (a *AspectClass) Freeze() {
+	if !a.frozen {
+		a.frozen = true
+	}
+}
 
 // Truth returns true.
 func (a *AspectClass) Truth() starlark.Bool { return true }
@@ -64,6 +68,9 @@ func (a *AspectClass) Name() string { return a.name }
 
 // SetName sets the aspect's name. Called during export.
 func (a *AspectClass) SetName(name string) { a.name = name }
+
+// Frozen reports whether the file that made the aspect has finished.
+func (a *AspectClass) Frozen() bool { return a.frozen }
 
 // Implementation returns the aspect's implementation function.
 func (a *AspectClass) Implementation() starlark.Callable { return a.implementation }

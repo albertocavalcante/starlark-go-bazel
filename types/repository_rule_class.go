@@ -70,14 +70,22 @@ func (r *RepositoryRuleClass) String() string {
 	return "<repository_rule>"
 }
 
-func (r *RepositoryRuleClass) Type() string         { return "repository_rule" }
-func (r *RepositoryRuleClass) Freeze()              { r.frozen = true }
+func (r *RepositoryRuleClass) Type() string { return "repository_rule" }
+func (r *RepositoryRuleClass) Freeze() {
+	if !r.frozen {
+		r.frozen = true
+	}
+}
 func (r *RepositoryRuleClass) Truth() starlark.Bool { return true }
 func (r *RepositoryRuleClass) Hash() (uint32, error) {
 	return 0, fmt.Errorf("unhashable: repository_rule")
 }
-func (r *RepositoryRuleClass) Name() string                      { return r.name }
-func (r *RepositoryRuleClass) SetName(name string)               { r.name = name }
+func (r *RepositoryRuleClass) Name() string        { return r.name }
+func (r *RepositoryRuleClass) SetName(name string) { r.name = name }
+
+// Frozen reports whether the file that made the repository rule has finished.
+func (r *RepositoryRuleClass) Frozen() bool { return r.frozen }
+
 func (r *RepositoryRuleClass) Implementation() starlark.Callable { return r.implementation }
 func (r *RepositoryRuleClass) Attrs() map[string]starlark.Value  { return r.attrs }
 func (r *RepositoryRuleClass) Local() bool                       { return r.local }

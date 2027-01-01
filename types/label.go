@@ -83,7 +83,11 @@ func (l *Label) String() string {
 func (l *Label) Type() string { return "Label" }
 
 // Freeze marks the label as frozen.
-func (l *Label) Freeze() { l.frozen = true }
+func (l *Label) Freeze() {
+	if !l.frozen {
+		l.frozen = true
+	}
+}
 
 // Truth returns true (labels are always truthy).
 func (l *Label) Truth() starlark.Bool { return true }

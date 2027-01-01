@@ -53,14 +53,22 @@ func (m *ModuleExtensionClass) String() string {
 	return "<module_extension>"
 }
 
-func (m *ModuleExtensionClass) Type() string         { return "module_extension" }
-func (m *ModuleExtensionClass) Freeze()              { m.frozen = true }
+func (m *ModuleExtensionClass) Type() string { return "module_extension" }
+func (m *ModuleExtensionClass) Freeze() {
+	if !m.frozen {
+		m.frozen = true
+	}
+}
 func (m *ModuleExtensionClass) Truth() starlark.Bool { return true }
 func (m *ModuleExtensionClass) Hash() (uint32, error) {
 	return 0, fmt.Errorf("unhashable: module_extension")
 }
-func (m *ModuleExtensionClass) Name() string                      { return m.name }
-func (m *ModuleExtensionClass) SetName(name string)               { m.name = name }
+func (m *ModuleExtensionClass) Name() string        { return m.name }
+func (m *ModuleExtensionClass) SetName(name string) { m.name = name }
+
+// Frozen reports whether the file that made the extension has finished.
+func (m *ModuleExtensionClass) Frozen() bool { return m.frozen }
+
 func (m *ModuleExtensionClass) Implementation() starlark.Callable { return m.implementation }
 func (m *ModuleExtensionClass) TagClasses() map[string]*TagClass  { return m.tagClasses }
 func (m *ModuleExtensionClass) Doc() string                       { return m.doc }

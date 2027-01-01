@@ -17,6 +17,7 @@ import (
 	"go.starlark.net/syntax"
 
 	"github.com/albertocavalcante/starlark-go-bazel/builtins"
+	"github.com/albertocavalcante/starlark-go-bazel/internal/starfile"
 	"github.com/albertocavalcante/starlark-go-bazel/loader"
 	"github.com/albertocavalcante/starlark-go-bazel/types"
 )
@@ -108,7 +109,7 @@ func (e *Evaluator) EvalBzl(path string, source []byte) (*BzlResult, error) {
 	}
 	loader.SetCurrentPackage(thread, pkg)
 
-	globals, err := starlark.ExecFile(thread, path, source, e.predeclaredBzl)
+	globals, err := starfile.ExecSource(syntax.LegacyFileOptions(), thread, path, source, e.predeclaredBzl)
 	if err != nil {
 		return nil, fmt.Errorf("evaluating %s: %w", path, err)
 	}
@@ -152,12 +153,7 @@ func (e *Evaluator) EvalBzlFromAST(path string, parsed *syntax.File) (*BzlResult
 	}
 	loader.SetCurrentPackage(thread, pkg)
 
-	prog, err := starlark.FileProgram(parsed, e.predeclaredBzl.Has)
-	if err != nil {
-		return nil, fmt.Errorf("evaluating %s: %w", path, err)
-	}
-	globals, err := prog.Init(thread, e.predeclaredBzl)
-	globals.Freeze()
+	globals, err := starfile.Exec(thread, parsed, e.predeclaredBzl)
 	if err != nil {
 		return nil, fmt.Errorf("evaluating %s: %w", path, err)
 	}
@@ -257,7 +253,7 @@ func (e *Evaluator) makeLoadFunc() func(thread *starlark.Thread, module string) 
 			Print: thread.Print,
 		}
 
-		globals, err := starlark.ExecFile(newThread, module, source, e.predeclaredBzl)
+		globals, err := starfile.ExecSource(syntax.LegacyFileOptions(), newThread, module, source, e.predeclaredBzl)
 		e.cache[module] = &CachedModule{Globals: globals, Err: err}
 
 		return globals, err

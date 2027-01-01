@@ -44,7 +44,11 @@ func (r *RuleClass) String() string {
 func (r *RuleClass) Type() string { return builtinNameRule }
 
 // Freeze marks the rule as frozen.
-func (r *RuleClass) Freeze() { r.frozen = true }
+func (r *RuleClass) Freeze() {
+	if !r.frozen {
+		r.frozen = true
+	}
+}
 
 // Truth returns true.
 func (r *RuleClass) Truth() starlark.Bool { return true }
@@ -383,7 +387,11 @@ func (a *AttrDescriptor) String() string {
 func (a *AttrDescriptor) Type() string { return "Attribute" }
 
 // Freeze marks the descriptor as frozen.
-func (a *AttrDescriptor) Freeze() { a.frozen = true }
+func (a *AttrDescriptor) Freeze() {
+	if !a.frozen {
+		a.frozen = true
+	}
+}
 
 // Truth returns true.
 func (a *AttrDescriptor) Truth() starlark.Bool { return true }
