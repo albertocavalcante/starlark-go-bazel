@@ -264,7 +264,7 @@ func (e *Evaluator) makeLoadFunc() func(thread *starlark.Thread, module string) 
 	}
 }
 
-// BzlPredeclared returns the names that Bazel defines in every .bzl file, with
+// BzlPredeclared returns the names this package defines in every .bzl file, with
 // overrides merged on top. Give the same names to a loader, because a file sees
 // them whether it is evaluated directly or through load().
 func BzlPredeclared(overrides starlark.StringDict) starlark.StringDict {
