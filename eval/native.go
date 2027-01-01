@@ -74,8 +74,16 @@ func existingAttrs(target *types.RuleInstance, repo, pkg string) map[string]star
 		}
 		convert := func(v starlark.Value) starlark.Value { return v }
 		switch descriptor.Type {
-		case types.AttrTypeLabel, types.AttrTypeLabelList:
+		case types.AttrTypeLabel, types.AttrTypeLabelList, types.AttrTypeLabelKeyedStringDict,
+			types.AttrTypeOutput, types.AttrTypeOutputList:
 			convert = func(v starlark.Value) starlark.Value { return existingLabel(v, repo, pkg) }
+		}
+		if configurable, isConfigurable := value.(types.Configurable); isConfigurable {
+			// The function gives no error, so there is none here.
+			attrs[name], _ = configurable.ConvertValues(func(v starlark.Value) (starlark.Value, error) {
+				return existingValue(v, convert, maxAttrDepth), nil
+			})
+			continue
 		}
 		attrs[name] = existingValue(value, convert, maxAttrDepth)
 	}
@@ -128,8 +136,8 @@ func existingValue(value starlark.Value, convert func(starlark.Value) starlark.V
 	case *starlark.Dict:
 		dict := starlark.NewDict(value.Len())
 		for _, item := range value.Items() {
-			// The keys are those of a dict already, so this cannot fail.
-			_ = dict.SetKey(item[0], existingValue(item[1], convert, depth-1))
+			// The keys are text or labels, so this cannot fail.
+			_ = dict.SetKey(convert(item[0]), existingValue(item[1], convert, depth-1))
 		}
 		dict.Freeze()
 		return dict
@@ -137,18 +145,12 @@ func existingValue(value starlark.Value, convert func(starlark.Value) starlark.V
 	return convert(value)
 }
 
-// existingLabel writes a label as ":name" if it is in the package.
+// existingLabel writes a label as ":name" if it is in the package. Other values
+// stay the same.
 func existingLabel(value starlark.Value, repo, pkg string) starlark.Value {
 	label, ok := value.(*types.Label)
 	if !ok {
-		text, isString := starlark.AsString(value)
-		if !isString {
-			return value
-		}
-		var err error
-		if label, err = types.ParseLabelRelative(text, repo, pkg); err != nil {
-			return value
-		}
+		return value
 	}
 	switch {
 	case label.Repo() == repo && label.Pkg() == pkg:

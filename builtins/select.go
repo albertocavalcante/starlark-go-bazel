@@ -143,13 +143,15 @@ func (sl *SelectorList) Hash() (uint32, error) {
 // Elements returns the list of elements.
 func (sl *SelectorList) Elements() []starlark.Value { return sl.elements }
 
-// PossibleValues returns the values of every condition and the values added to
-// them. It implements types.Configurable.
+// PossibleValues returns the values of every condition, sorted by condition, and
+// the values added to them. It implements types.Configurable.
 func (sl *SelectorList) PossibleValues() []starlark.Value {
 	var values []starlark.Value
 	for _, element := range sl.elements {
 		if selector, ok := element.(*SelectorValue); ok {
-			values = slices.AppendSeq(values, maps.Values(selector.conditions))
+			for _, condition := range slices.Sorted(maps.Keys(selector.conditions)) {
+				values = append(values, selector.conditions[condition])
+			}
 		} else {
 			values = append(values, element)
 		}

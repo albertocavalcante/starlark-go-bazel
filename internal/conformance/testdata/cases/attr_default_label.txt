@@ -1,0 +1,25 @@
+A default label means the package of the file with the rule.
+-- BUILD --
+load("//attr_default_label/rules:defs.bzl", "cup", "show")
+
+cup(name = "a")
+
+show("tool", "here", "far", "tools", "named", "none")
+-- rules/BUILD --
+-- rules/defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {
+    "tool": attr.label(default = ":tool"),
+    "here": attr.label(default = "//attr_default_label:b"),
+    "far": attr.label(default = "@bazel_tools//tools:z"),
+    "tools": attr.label_list(default = ["x", "//y:z", Label(":w")]),
+    "named": attr.label_keyed_string_dict(default = {":k": "v"}),
+    "none": attr.label(default = None),
+})
+
+def show(*names):
+    r = native.existing_rule("a")
+    for name in names:
+        print(name, repr(r.get(name)))

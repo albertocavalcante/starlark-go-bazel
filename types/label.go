@@ -189,17 +189,30 @@ var defaultLabel = starlark.NewBuiltin("Label", LabelBuiltin)
 // DefaultLabel returns the Label() function to predeclare in .bzl files.
 func DefaultLabel() *starlark.Builtin { return defaultLabel }
 
+// LabelUser is a predeclared value that reads labels, such as the attr module.
+type LabelUser interface {
+	starlark.Value
+	// WithLabels returns a copy that resolves relative labels with resolve.
+	WithLabels(resolve LabelResolver) starlark.Value
+}
+
 // WithLabelsIn returns the predeclared names for one .bzl file. In them, Label()
-// resolves a relative label in the package of that file, also when a function of
-// the file is called from another one. It leaves a Label() of the caller alone.
+// and each LabelUser resolve a relative label in the package of that file, also
+// when a function of the file is called from another one. It leaves a Label() of
+// the caller alone.
 func WithLabelsIn(predeclared starlark.StringDict, repo, pkg string) starlark.StringDict {
-	if current, ok := predeclared["Label"].(*starlark.Builtin); !ok || current != defaultLabel {
-		return predeclared
-	}
+	resolve := LabelsIn(repo, pkg)
 	own := maps.Clone(predeclared)
-	own["Label"] = starlark.NewBuiltin("Label", func(_ *starlark.Thread, _ *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
-		return makeLabel(args, kwargs, func(s string) (*Label, error) { return parseLabelIn(s, repo, pkg) })
-	})
+	for name, value := range predeclared {
+		if user, ok := value.(LabelUser); ok {
+			own[name] = user.WithLabels(resolve)
+		}
+	}
+	if current, ok := predeclared["Label"].(*starlark.Builtin); ok && current == defaultLabel {
+		own["Label"] = starlark.NewBuiltin("Label", func(_ *starlark.Thread, _ *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+			return makeLabel(args, kwargs, resolve)
+		})
+	}
 	return own
 }
 
@@ -214,7 +227,7 @@ func LabelBuiltin(_ *starlark.Thread, _ *starlark.Builtin, args starlark.Tuple, 
 	})
 }
 
-func makeLabel(args starlark.Tuple, kwargs []starlark.Tuple, parse func(string) (*Label, error)) (starlark.Value, error) {
+func makeLabel(args starlark.Tuple, kwargs []starlark.Tuple, parse LabelResolver) (starlark.Value, error) {
 	var input starlark.Value
 	if err := starlark.UnpackArgs("Label", args, kwargs, "input", &input); err != nil {
 		return nil, err
