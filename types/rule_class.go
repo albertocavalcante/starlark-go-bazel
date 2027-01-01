@@ -184,6 +184,14 @@ func NewRuleClass(
 	// Reference: BaseRuleClasses.java lines 221-293 - commonCoreAndStarlarkAttributes
 	rc.addImplicitAttributes()
 
+	// Every target without its own value has the default itself.
+	for _, attr := range rc.attrs {
+		switch attr.Default.(type) {
+		case *starlark.List, *starlark.Dict:
+			attr.Default.Freeze()
+		}
+	}
+
 	return rc
 }
 

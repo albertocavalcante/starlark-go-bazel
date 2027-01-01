@@ -28,6 +28,14 @@
     "attr_default_bool_number": {
       "error": "in call to bool(), parameter 'default' got value of type 'int', want 'bool'"
     },
+    "attr_default_changed_later": {
+      "prints": [
+        "(\"z\",)"
+      ],
+      "targets": [
+        "cup rule //attr_default_changed_later:a"
+      ]
+    },
     "attr_default_int_list": {
       "prints": [
         "sizes (3,)",
@@ -79,6 +87,14 @@
     },
     "attr_default_list_wrong_element": {
       "error": "expected value of type 'string' for element 0 of parameter 'default' of attribute 'label_list', but got 1 (int)"
+    },
+    "attr_default_nested_changed_later": {
+      "prints": [
+        "{\"k\": (\"z\",)}"
+      ],
+      "targets": [
+        "cup rule //attr_default_nested_changed_later:a"
+      ]
     },
     "attr_default_wrong_type": {
       "error": "in call to label(), parameter 'default' got value of type 'int', want 'Label, string, LateBoundDefault, function, or NoneType'"
@@ -885,6 +901,9 @@
         "cup rule //rule_common_attributes:a"
       ]
     },
+    "rule_default_list_shared": {
+      "error": "trying to mutate a frozen list value"
+    },
     "rule_duplicate_label": {
       "error": "Label '//rule_duplicate_label:b' is duplicated in the 'deps' attribute of rule 'a'"
     },
@@ -927,6 +946,14 @@
     },
     "rule_unknown_attribute": {
       "error": "//rule_unknown_attribute:a: no such attribute 'colour' in 'cup' rule"
+    },
+    "rule_value_changed_later": {
+      "prints": [
+        "(\"z\",) [\"z\", \"y\"]"
+      ],
+      "targets": [
+        "cup rule //rule_value_changed_later:a"
+      ]
     },
     "rule_visibility_twice": {
       "prints": [
@@ -1029,6 +1056,14 @@
     "attr_default_bool_number": {
       "error": "in call to bool(), parameter 'default' got value of type 'int', want 'bool'"
     },
+    "attr_default_changed_later": {
+      "prints": [
+        "(\"z\",)"
+      ],
+      "targets": [
+        "cup rule //attr_default_changed_later:a"
+      ]
+    },
     "attr_default_int_list": {
       "prints": [
         "sizes (3,)",
@@ -1080,6 +1115,14 @@
     },
     "attr_default_list_wrong_element": {
       "error": "expected value of type 'string' for element 0 of parameter 'default' of attribute 'label_list', but got 1 (int)"
+    },
+    "attr_default_nested_changed_later": {
+      "prints": [
+        "{\"k\": (\"z\",)}"
+      ],
+      "targets": [
+        "cup rule //attr_default_nested_changed_later:a"
+      ]
     },
     "attr_default_wrong_type": {
       "error": "in call to label(), parameter 'default' got value of type 'int', want 'Label, string, LateBoundDefault, function, or NoneType'"
@@ -1874,6 +1917,9 @@
         "cup rule //rule_common_attributes:a"
       ]
     },
+    "rule_default_list_shared": {
+      "error": "trying to mutate a frozen list value"
+    },
     "rule_duplicate_label": {
       "error": "Label '//rule_duplicate_label:b' is duplicated in the 'deps' attribute of rule 'a'"
     },
@@ -1914,6 +1960,14 @@
     },
     "rule_unknown_attribute": {
       "error": "//rule_unknown_attribute:a: no such attribute 'colour' in 'cup' rule"
+    },
+    "rule_value_changed_later": {
+      "prints": [
+        "(\"z\",) [\"z\", \"y\"]"
+      ],
+      "targets": [
+        "cup rule //rule_value_changed_later:a"
+      ]
     },
     "rule_visibility_twice": {
       "prints": [
@@ -2020,6 +2074,14 @@
     "attr_default_bool_number": {
       "error": "in call to bool(), parameter 'default' got value of type 'int', want 'bool'"
     },
+    "attr_default_changed_later": {
+      "prints": [
+        "(\"z\",)"
+      ],
+      "targets": [
+        "cup rule //attr_default_changed_later:a"
+      ]
+    },
     "attr_default_int_list": {
       "prints": [
         "sizes (3,)",
@@ -2071,6 +2133,14 @@
     },
     "attr_default_list_wrong_element": {
       "error": "expected value of type 'string' for element 0 of parameter 'default' of attribute 'label_list', but got 1 (int)"
+    },
+    "attr_default_nested_changed_later": {
+      "prints": [
+        "{\"k\": (\"z\",)}"
+      ],
+      "targets": [
+        "cup rule //attr_default_nested_changed_later:a"
+      ]
     },
     "attr_default_wrong_type": {
       "error": "in call to label(), parameter 'default' got value of type 'int', want 'Label, string, LateBoundDefault, function, or NoneType'"
@@ -2865,6 +2935,9 @@
         "cup rule //rule_common_attributes:a"
       ]
     },
+    "rule_default_list_shared": {
+      "error": "trying to mutate a frozen list value"
+    },
     "rule_duplicate_label": {
       "error": "Label '//rule_duplicate_label:b' is duplicated in the 'deps' attribute of rule 'a'"
     },
@@ -2905,6 +2978,14 @@
     },
     "rule_unknown_attribute": {
       "error": "//rule_unknown_attribute:a: no such attribute 'colour' in 'cup' rule"
+    },
+    "rule_value_changed_later": {
+      "prints": [
+        "(\"z\",) [\"z\", \"y\"]"
+      ],
+      "targets": [
+        "cup rule //rule_value_changed_later:a"
+      ]
     },
     "rule_visibility_twice": {
       "prints": [

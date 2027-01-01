@@ -1,0 +1,17 @@
+Changing the default of one target from a macro.
+-- BUILD --
+load(":defs.bzl", "cup", "show")
+
+cup(name = "a")
+
+show()
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+WORDS = ["z"]
+
+cup = rule(implementation = _impl, attrs = {"words": attr.string_list(default = WORDS)})
+
+def show():
+    WORDS.append("y")

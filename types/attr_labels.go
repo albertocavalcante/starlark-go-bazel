@@ -36,7 +36,7 @@ func (t AttrType) ResolveLabels(value starlark.Value, resolve LabelResolver) (st
 			}
 			labels[i] = label
 		}
-		return starlark.NewList(labels), nil
+		return frozen(starlark.NewList(labels)), nil
 	case AttrTypeLabelKeyedStringDict:
 		dict, ok := value.(*starlark.Dict)
 		if !ok {
@@ -55,7 +55,7 @@ func (t AttrType) ResolveLabels(value starlark.Value, resolve LabelResolver) (st
 				return nil, err
 			}
 		}
-		return resolved, nil
+		return frozen(resolved), nil
 	}
 	return value, nil
 }
