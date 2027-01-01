@@ -101,8 +101,9 @@ type option struct {
 }
 
 var (
-	constantRE = regexp.MustCompile(`String (\w+)\s*=\s*([^;]+);`)
-	literalRE  = regexp.MustCompile(`"([^"]*)"`)
+	constantRE     = regexp.MustCompile(`String (\w+)\s*=\s*([^;]+);`)
+	onlyLiteralsRE = regexp.MustCompile(`^\s*"[^"]*"(?:\s*\+\s*"[^"]*")*\s*$`)
+	literalRE      = regexp.MustCompile(`"([^"]*)"`)
 	// Anchored to the line, so that help text cannot match.
 	nameRE      = regexp.MustCompile(`(?m)^\s*name = "([^"]+)"`)
 	oldNameRE   = regexp.MustCompile(`(?m)^\s*oldName = "([^"]+)"`)
@@ -117,7 +118,7 @@ var (
 func parse(java, constantsJava string) (map[string]option, error) {
 	values := map[string]string{}
 	for _, m := range constantRE.FindAllStringSubmatch(java+constantsJava, -1) {
-		if strings.Contains(m[2], `"`) { // Not another constant.
+		if onlyLiteralsRE.MatchString(m[2]) { // No other constant in it.
 			values[m[1]] = literal(m[2])
 		}
 	}

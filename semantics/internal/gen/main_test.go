@@ -56,10 +56,14 @@ func TestParseFailsOnWhatItCannotRead(t *testing.T) {
 		"no options":       "class Empty {}",
 		"another layout":   java + "\n  @Option(name = \"fourth\", defaultValue = \"1\")\n  public int fourth;\n",
 		"unknown constant": java,
+		"mixed constant":   java,
 	} {
 		consts := `String SECOND = "true";`
 		if name == "unknown constant" {
 			consts = `String SECOND = OTHER;`
+		}
+		if name == "mixed constant" {
+			consts = `String SECOND = OTHER + "true";`
 		}
 		if _, err := parse(source, consts); err == nil {
 			t.Errorf("%s: no error", name)
