@@ -40,6 +40,9 @@ type RuleInstance struct {
 	// Reference: Rule.java lines 369-405 - getAttrWithIndex
 	attrValues map[string]starlark.Value
 
+	// Whether ResolveLabels has replaced the text of labels.
+	resolved bool
+
 	// Location where this rule was declared.
 	// Reference: Rule.java line 87 - location field
 	location string
@@ -355,6 +358,10 @@ func (ri *RuleInstance) Validate() error {
 		}
 
 		// Validate the value if provided
+		isOutput := attr.Type == AttrTypeOutput || attr.Type == AttrTypeOutputList
+		if isOutput && ri.resolved {
+			continue // The names were checked before they became labels.
+		}
 		if provided && v != starlark.None {
 			if err := ri.ruleClass.validateAttrValue(attr, v); err != nil {
 				return fmt.Errorf("attribute %q: %v", name, err)

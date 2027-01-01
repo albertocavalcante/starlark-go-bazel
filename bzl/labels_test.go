@@ -36,7 +36,7 @@ load("//rules:defs.bzl", "cup")
 
 cup(
     name = "a",
-    deps = [":b"] + select({"//x:y": ["c", "//d:e"], "//conditions:default": [":c"]}),
+    deps = [":b"] + select({"//x:y": ["c", "//d:e"], "//conditions:default": [":z"]}),
     srcs = ["a.txt"],
     named = {"f": "1"},
     out = "o.txt",
@@ -66,10 +66,10 @@ cup(
 		}
 		return all
 	}
-	if got, want := text(target.GetDeps()), []string{"//app:b", "//app:c", "//d:e"}; !slices.Equal(got, want) {
+	if got, want := text(target.GetDeps()), []string{"//app:b", "//app:z", "//app:c", "//d:e"}; !slices.Equal(got, want) {
 		t.Errorf("GetDeps() = %v, want %v", got, want)
 	}
-	want := []string{"//app:b", "//app:c", "//d:e", "//app:f", "//app:a.txt", "//rules:tool"}
+	want := []string{"//app:b", "//app:z", "//app:c", "//d:e", "//app:f", "//app:a.txt", "//rules:tool"}
 	if got := text(target.GetLabels()); !slices.Equal(got, want) {
 		t.Errorf("GetLabels() = %v, want %v", got, want)
 	}
@@ -84,7 +84,7 @@ cup(
 	for name, want := range map[string]any{
 		"named": map[string]any{"//app:f": "1"},
 		"outs":  []any{"//app:p.txt"},
-		"deps":  `["//app:b"] + select({"//conditions:default": ["//app:c"], "//x:y": ["//app:c", "//d:e"]})`,
+		"deps":  `["//app:b"] + select({"//conditions:default": ["//app:z"], "//x:y": ["//app:c", "//d:e"]})`,
 	} {
 		if got := attrs[name]; !reflect.DeepEqual(got, want) {
 			t.Errorf("IntrospectTarget: %s = %v, want %v", name, got, want)

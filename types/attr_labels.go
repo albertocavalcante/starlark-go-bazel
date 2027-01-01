@@ -121,6 +121,7 @@ func (ri *RuleInstance) ResolveLabels(repo, pkg string) error {
 		}
 		ri.attrValues[name] = value
 	}
+	ri.resolved = true
 	return nil
 }
 

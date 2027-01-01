@@ -53,10 +53,7 @@ func (t AttrType) checkSingle(value starlark.Value) error {
 		}
 	case AttrTypeOutput:
 		want = "string (output name)"
-		switch value.(type) {
-		case starlark.String, *Label:
-			ok = true
-		}
+		_, ok = value.(starlark.String)
 	default:
 		return nil // A type that another package defines.
 	}
