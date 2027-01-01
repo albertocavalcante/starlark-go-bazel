@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"go.starlark.net/starlark"
+	"go.starlark.net/syntax"
 )
 
 // TestPredeclared verifies that all predeclared builtins are properly exported.
@@ -295,5 +296,14 @@ my_aspect = aspect(
 
 	if len(a.AttrAspects()) != 1 || a.AttrAspects()[0] != "deps" {
 		t.Errorf("aspect attr_aspects = %v, want [deps]", a.AttrAspects())
+	}
+}
+
+func TestZeroSelectCanBeAdded(t *testing.T) {
+	list := starlark.NewList([]starlark.Value{starlark.String("a")})
+	for _, zero := range []starlark.Value{&SelectorList{}, &SelectorValue{}} {
+		if _, err := starlark.Binary(syntax.PLUS, zero, list); err != nil {
+			t.Errorf("%T + list: %v", zero, err)
+		}
 	}
 }

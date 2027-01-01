@@ -2,6 +2,7 @@ package builtins
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 
@@ -67,10 +68,18 @@ func (s *SelectorValue) Hash() (uint32, error) {
 
 // valueType returns the type of the first value, like Bazel, which accepts
 // values of other types after it.
-func (s *SelectorValue) valueType() string { return combinedType(s.conditions[s.order[0]]) }
+func (s *SelectorValue) valueType() string {
+	if len(s.order) == 0 {
+		return emptyType
+	}
+	return combinedType(s.conditions[s.order[0]])
+}
 
-// Conditions returns the conditions dict.
-func (s *SelectorValue) Conditions() map[string]starlark.Value { return s.conditions }
+// emptyType is the type of a zero value. Only Go code can make one.
+const emptyType = "list"
+
+// Conditions returns a copy of the conditions and their values.
+func (s *SelectorValue) Conditions() map[string]starlark.Value { return maps.Clone(s.conditions) }
 
 // NoMatchError returns the custom error message.
 func (s *SelectorValue) NoMatchError() string { return s.noMatchError }
@@ -198,6 +207,9 @@ func (sl *SelectorList) ConvertValues(convert func(starlark.Value) (starlark.Val
 func combinedType(value starlark.Value) string {
 	switch value := value.(type) {
 	case *SelectorList:
+		if len(value.elements) == 0 {
+			return emptyType
+		}
 		return combinedType(value.elements[0])
 	case *SelectorValue:
 		return value.valueType()
