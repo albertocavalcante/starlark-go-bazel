@@ -189,6 +189,7 @@ func NewRuleClass(
 	for _, opt := range opts {
 		opt(rc)
 	}
+	rc.test = rc.test || rc.analysisTest || rc.parent != nil && rc.parent.test
 	// Bazel ignores "executable = False" for a test rule.
 	rc.executable = rc.executable || rc.test
 
@@ -512,6 +513,15 @@ func (rc *RuleClass) Name() string { return rc.name }
 func (rc *RuleClass) SetName(name string) {
 	rc.name = name
 	rc.exported = true
+}
+
+// CheckName fails if the name of a rule ends in _test and the rule is not a
+// test, or the other way round.
+func (rc *RuleClass) CheckName() error {
+	if strings.HasSuffix(rc.name, "_test") != rc.test {
+		return fmt.Errorf("invalid rule class name %q, test rule class names must end with '_test' and other rule classes must not", rc.name)
+	}
+	return nil
 }
 
 // Frozen reports whether the file that made the rule has finished.

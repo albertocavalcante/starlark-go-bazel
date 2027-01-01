@@ -1,0 +1,8 @@
+An analysis test without test = True, with a name that does not end in _test.
+-- BUILD --
+load(":defs.bzl", "cup")
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, analysis_test = True)

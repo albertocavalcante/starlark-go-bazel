@@ -1,0 +1,10 @@
+A rule that is not a test, with a name that ends in _test.
+-- BUILD --
+load(":defs.bzl", "cup_test")
+
+cup_test(name = "a")
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup_test = rule(implementation = _impl)
