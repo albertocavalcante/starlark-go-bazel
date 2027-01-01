@@ -105,3 +105,31 @@ func TestRuleCallReportsRegistrarError(t *testing.T) {
 		t.Errorf("error = %v, want the registrar's error", err)
 	}
 }
+
+// A builtin may read the targets, or register one that a rule call made.
+func TestBuiltinsCanUseTheTargets(t *testing.T) {
+	var seen int
+	evaluator := New(Options{PredeclaredBuild: starlark.StringDict{
+		"register": starlark.NewBuiltin("register", func(thread *starlark.Thread, _ *starlark.Builtin, args starlark.Tuple, _ []starlark.Tuple) (starlark.Value, error) {
+			targets, _ := thread.Local(ThreadKeyTargets).(map[string]*types.RuleInstance)
+			seen = len(targets)
+			return starlark.None, RegisterTarget(thread, args[0].(*types.RuleInstance))
+		}),
+	}, LoadResolver: func(*starlark.Thread, string) (starlark.StringDict, error) {
+		bzl, err := New(Options{}).EvalBzl("cups/defs.bzl", []byte(cupBzl))
+		if err != nil {
+			return nil, err
+		}
+		return bzl.Globals, nil
+	}})
+	result, err := evaluator.EvalBuild("BUILD", []byte(`
+load("//cups:defs.bzl", "cup")
+register(cup(name = "blue"))
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if seen != 1 || len(result.Targets) != 1 {
+		t.Errorf("the builtin saw %d targets and the result has %d, want 1 and 1", seen, len(result.Targets))
+	}
+}

@@ -191,6 +191,7 @@ func (e *Evaluator) EvalBuild(path string, source []byte) (*BuildResult, error) 
 	buildPkg := NewPackage("", path)
 	buildPkg.Name = pkg
 	SetPackage(thread, buildPkg)
+	thread.SetLocal(ThreadKeyTargets, buildPkg.Targets)
 	types.SetTargetRegistrar(thread, func(target *types.RuleInstance) error {
 		return RegisterTarget(thread, target)
 	})

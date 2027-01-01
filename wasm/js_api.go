@@ -217,7 +217,12 @@ func successResultWithData(r *bzl.Result) map[string]any {
 		targets := make(map[string]any)
 		for name, target := range r.Targets {
 			info := analysis.IntrospectTarget(target)
-			targets[name] = info
+			// js.ValueOf accepts maps, but not structs.
+			targets[name] = map[string]any{
+				"name":  info.Name,
+				"rule":  info.Rule,
+				"attrs": info.Attrs,
+			}
 		}
 		result["targets"] = targets
 	}
