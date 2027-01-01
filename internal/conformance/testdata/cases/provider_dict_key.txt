@@ -1,0 +1,12 @@
+A provider as the key of a dict.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+CupInfo = provider()
+MugInfo = provider()
+
+def show():
+    d = {CupInfo: 1, MugInfo: 2}
+    print(d[CupInfo], d[MugInfo], CupInfo in d, CupInfo == CupInfo, CupInfo == MugInfo)

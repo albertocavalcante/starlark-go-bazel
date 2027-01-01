@@ -9,7 +9,6 @@ package types
 import (
 	"errors"
 	"fmt"
-	"hash/maphash"
 	"slices"
 	"strings"
 
@@ -317,11 +316,8 @@ func (d *Depset) Hash() (uint32, error) {
 	if d.isEmpty() {
 		return uint32(d.order), nil //nolint:gosec // G115: there are four orders.
 	}
-	return uint32(maphash.Comparable(hashSeed, d)), nil //nolint:gosec // G115: any 32 bits will do.
+	return addressHash(d), nil
 }
-
-// hashSeed is for hashing the address of a depset.
-var hashSeed = maphash.MakeSeed()
 
 // CompareSameType implements equality comparison.
 func (d *Depset) CompareSameType(op syntax.Token, y starlark.Value, depth int) (bool, error) {
