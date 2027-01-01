@@ -1,0 +1,6 @@
+A pattern with a dot segment.
+-- BUILD --
+print(glob(["./x.txt"], allow_empty = True))
+-- x.txt --
+-- d/e.txt --
+-- d/f/g.txt --

@@ -1,0 +1,6 @@
+An empty list of patterns.
+-- BUILD --
+print(glob([]))
+-- x.txt --
+-- d/e.txt --
+-- d/f/g.txt --

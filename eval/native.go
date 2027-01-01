@@ -23,7 +23,6 @@ var _ starlark.HasAttrs = (*nativeModule)(nil)
 
 func newNativeModule() *nativeModule {
 	functions := packageFunctions()
-	functions["glob"] = starlark.NewBuiltin("glob", GlobBuiltin)
 	functions["exports_files"] = starlark.NewBuiltin("exports_files", ExportsFilesBuiltin)
 	functions["licenses"] = starlark.NewBuiltin("licenses", LicensesBuiltin)
 	return &nativeModule{functions: functions}
@@ -32,11 +31,7 @@ func newNativeModule() *nativeModule {
 // packageFunctions returns the functions that a BUILD file has by itself, and a
 // .bzl file as native.NAME.
 func packageFunctions() starlark.StringDict {
-	functions := native.ModuleMembers()
-	// These two read the disk directly and not the files of the evaluator.
-	delete(functions, "glob")
-	delete(functions, "subpackages")
-	return functions
+	return native.ModuleMembers()
 }
 
 func (*nativeModule) String() string        { return "<native>" }

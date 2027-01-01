@@ -8,6 +8,7 @@ package eval
 
 import (
 	"fmt"
+	"io/fs"
 	"maps"
 	"path/filepath"
 	"strings"
@@ -186,6 +187,11 @@ func (e *Evaluator) EvalBuild(path string, source []byte) (*BuildResult, error) 
 	SetPackage(thread, buildPkg)
 	thread.SetLocal(ThreadKeyTargets, buildPkg.Targets)
 	packageContext := &native.PackageContext{RepoName: repo, PackagePath: pkg}
+	if files, ok := e.bzlLoader.(interface {
+		PackageReader(repo, pkg string) func(dir string) ([]fs.DirEntry, error)
+	}); ok {
+		packageContext.ReadDir = files.PackageReader(repo, pkg)
+	}
 	native.SetPackageContext(thread, packageContext)
 	types.SetTargetRegistrar(thread, func(target *types.RuleInstance) error {
 		if err := RegisterTarget(thread, target); err != nil {
@@ -334,7 +340,6 @@ func makeBuildPredeclared() starlark.StringDict {
 		"package":       starlark.NewBuiltin("package", PackageBuiltin),
 		"licenses":      starlark.NewBuiltin("licenses", LicensesBuiltin),
 		"exports_files": starlark.NewBuiltin("exports_files", ExportsFilesBuiltin),
-		"glob":          starlark.NewBuiltin("glob", GlobBuiltin),
 		"json":          json.Module,
 		"select":        starlark.NewBuiltin("select", builtins.Select),
 		"type":          starlark.NewBuiltin("type", typeBuiltin),

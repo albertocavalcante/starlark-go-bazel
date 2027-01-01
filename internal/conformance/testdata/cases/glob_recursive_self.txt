@@ -1,0 +1,14 @@
+A pattern that ends in ** and the directory itself.
+-- BUILD --
+print(glob(["d/**"], exclude_directories = 0))
+
+print(glob(["**/f/**"], exclude_directories = 0))
+
+print(glob(["x.txt/**"], allow_empty = True))
+
+print(glob(["**"], exclude = ["d/**"], exclude_directories = 0))
+
+print(glob(["**"], exclude = ["x.txt/**"]))
+-- x.txt --
+-- d/e.txt --
+-- d/f/g.txt --

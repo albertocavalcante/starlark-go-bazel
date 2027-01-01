@@ -1,0 +1,6 @@
+An empty pattern.
+-- BUILD --
+print(glob([""], allow_empty = True))
+-- x.txt --
+-- d/e.txt --
+-- d/f/g.txt --

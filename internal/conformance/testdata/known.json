@@ -1,30 +1,62 @@
 [
   {
-    "case": "glob_empty",
+    "case": "glob_bad_exclude",
     "releases": [
-      "8.9.0",
-      "9.4.0"
+      "7.7.3"
     ],
-    "why": "glob() always returns []",
+    "why": "allow_empty is False by default, as in Bazel 8",
     "library": {
-      "prints": [
-        "[]"
-      ]
+      "error": "evaluating glob_bad_exclude/BUILD: all files in the glob have been excluded, but allow_empty is set to False"
     }
   },
   {
-    "case": "glob_files",
+    "case": "glob_empty",
     "releases": [
-      "7.7.3",
-      "8.9.0",
-      "9.4.0"
+      "7.7.3"
     ],
-    "why": "glob() always returns []",
+    "why": "allow_empty is False by default, as in Bazel 8",
     "library": {
-      "prints": [
-        "[]",
-        "[]"
-      ]
+      "error": "evaluating glob_empty/BUILD: glob pattern '*.txt' didn't match anything, but allow_empty is set to False"
+    }
+  },
+  {
+    "case": "glob_empty_list",
+    "releases": [
+      "7.7.3"
+    ],
+    "why": "allow_empty is False by default, as in Bazel 8",
+    "library": {
+      "error": "evaluating glob_empty_list/BUILD: all files in the glob have been excluded, but allow_empty is set to False"
+    }
+  },
+  {
+    "case": "glob_exclude_all",
+    "releases": [
+      "7.7.3"
+    ],
+    "why": "allow_empty is False by default, as in Bazel 8",
+    "library": {
+      "error": "evaluating glob_exclude_all/BUILD: all files in the glob have been excluded, but allow_empty is set to False"
+    }
+  },
+  {
+    "case": "glob_one_empty_pattern",
+    "releases": [
+      "7.7.3"
+    ],
+    "why": "allow_empty is False by default, as in Bazel 8",
+    "library": {
+      "error": "evaluating glob_one_empty_pattern/BUILD: glob pattern '*.none' didn't match anything, but allow_empty is set to False"
+    }
+  },
+  {
+    "case": "glob_subpackage",
+    "releases": [
+      "7.7.3"
+    ],
+    "why": "allow_empty is False by default, as in Bazel 8",
+    "library": {
+      "error": "evaluating glob_subpackage/BUILD: glob pattern 'pkg/*.txt' didn't match anything, but allow_empty is set to False"
     }
   },
   {

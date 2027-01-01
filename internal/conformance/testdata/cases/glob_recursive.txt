@@ -1,0 +1,27 @@
+** matches any number of directories, but not subpackages.
+-- BUILD --
+print(glob(["**"]))
+
+print(glob(["**/*.txt"]))
+
+print(glob(["d/**/*.txt"]))
+
+print(glob(["d/**"]))
+
+print(glob(["**/f/**"]))
+
+print(glob(["**/**/g.txt"]))
+-- b.txt --
+-- a.txt --
+-- .hidden.txt --
+-- c.md --
+-- d/e.txt --
+-- d/f/g.txt --
+-- d/f/h.md --
+-- d/.dot/i.txt --
+-- pkg/BUILD --
+-- pkg/j.txt --
+-- d/pkg2/BUILD.bazel --
+-- d/pkg2/k.txt --
+-- axb.txt --
+-- a.b.txt --
