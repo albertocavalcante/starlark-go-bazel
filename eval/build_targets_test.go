@@ -134,3 +134,23 @@ register()
 		t.Errorf("the builtin saw %d targets and the result has %d, want 1 and 1", seen, len(result.Targets))
 	}
 }
+
+// A None that is added to a select() must not leave a target with a broken value.
+func TestSelectPlusNone(t *testing.T) {
+	for _, tags := range []string{
+		`select({"//conditions:default": ["a"]}) + None`,
+		`None + select({"//conditions:default": ["a"]})`,
+	} {
+		result, err := evalBuild(t, `
+load("//cups:defs.bzl", "cup")
+cup(name = "blue", tags = `+tags+`)
+`)
+		if err != nil {
+			t.Errorf("%s: %v", tags, err)
+			continue
+		}
+		if err = result.Targets["blue"].Validate(); err != nil {
+			t.Errorf("%s: %v", tags, err)
+		}
+	}
+}

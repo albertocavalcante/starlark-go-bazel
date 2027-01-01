@@ -565,11 +565,14 @@ func (rc *RuleClass) CallInternal(thread *starlark.Thread, args starlark.Tuple, 
 		if value == starlark.None {
 			continue // The attribute keeps its default.
 		}
-		// It was checked above, so this cannot fail.
+		var err error
 		if configurable, ok := value.(Configurable); ok {
-			value, _ = configurable.ConvertValues(attr.Type.Convert)
+			value, err = configurable.ConvertValues(attr.Type.Convert)
 		} else {
-			value, _ = attr.Type.Convert(value)
+			value, err = attr.Type.Convert(value)
+		}
+		if err != nil {
+			return nil, fmt.Errorf("%s: attribute %q: %w", rc.name, key, err)
 		}
 
 		attrValues[key] = value
