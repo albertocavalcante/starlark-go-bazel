@@ -1,15 +1,5 @@
 [
   {
-    "case": "build_no_def",
-    "releases": [
-      "7.7.3",
-      "8.9.0",
-      "9.4.0"
-    ],
-    "why": "def is accepted in BUILD files",
-    "library": {}
-  },
-  {
     "case": "glob_empty",
     "releases": [
       "8.9.0",
@@ -104,16 +94,6 @@
     }
   },
   {
-    "case": "package_twice",
-    "releases": [
-      "7.7.3",
-      "8.9.0",
-      "9.4.0"
-    ],
-    "why": "the second package() is accepted",
-    "library": {}
-  },
-  {
     "case": "provider",
     "releases": [
       "7.7.3",
@@ -139,47 +119,6 @@
     "why": "a dict of fields is refused",
     "library": {
       "error": "evaluating provider_fields_dict/BUILD: cannot load :defs.bzl: executing //provider_fields_dict:defs.bzl: provider: for parameter \"fields\": got dict, want list"
-    }
-  },
-  {
-    "case": "rule_empty_name",
-    "releases": [
-      "7.7.3",
-      "8.9.0",
-      "9.4.0"
-    ],
-    "why": "an empty name is accepted",
-    "library": {
-      "targets": [
-        "cup rule //rule_empty_name:"
-      ]
-    }
-  },
-  {
-    "case": "rule_in_bzl_file",
-    "releases": [
-      "7.7.3",
-      "8.9.0",
-      "9.4.0"
-    ],
-    "why": "the call is ignored",
-    "library": {}
-  },
-  {
-    "case": "rule_returns_none",
-    "releases": [
-      "7.7.3",
-      "8.9.0",
-      "9.4.0"
-    ],
-    "why": "a rule call returns the target",
-    "library": {
-      "prints": [
-        "cup"
-      ],
-      "targets": [
-        "cup rule //rule_returns_none:a"
-      ]
     }
   },
   {

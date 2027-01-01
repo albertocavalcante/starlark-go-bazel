@@ -58,6 +58,7 @@ type TargetRegistrar func(*RuleInstance) error
 const threadKeyTargetRegistrar = "starlark-go-bazel:target-registrar"
 
 // SetTargetRegistrar makes every rule called on thread pass its target to register.
+// The rule call then returns None, as in Bazel.
 // If register returns an error, the rule call fails with it.
 func SetTargetRegistrar(thread *starlark.Thread, register TargetRegistrar) {
 	thread.SetLocal(threadKeyTargetRegistrar, register)

@@ -1,7 +1,27 @@
 {
   "7.7.3": {
+    "build_comprehension": {
+      "prints": [
+        "[1, 2]"
+      ]
+    },
     "build_no_def": {
       "error": "functions may not be defined in BUILD files. You may move the function to a .bzl file and load it."
+    },
+    "build_no_for": {
+      "error": "`for` statements are not allowed in BUILD files. You may inline the loop, move it to a function definition (in a .bzl file), or as a last resort use a list comprehension."
+    },
+    "build_no_if": {
+      "error": "`if` statements are not allowed in BUILD files. You may move conditional logic to a function definition (in a .bzl file), or use an `if` expression for simple cases."
+    },
+    "build_no_kwargs": {
+      "error": "**kwargs arguments are not allowed in BUILD files. Pass the arguments in explicitly."
+    },
+    "build_no_lambda": {
+      "error": "functions may not be defined in BUILD files. You may move the function to a .bzl file and load it."
+    },
+    "build_no_star_args": {
+      "error": "*args arguments are not allowed in BUILD files. Pass the arguments in explicitly."
     },
     "bzl_reassign": {
       "error": "'x' redeclared at top level"
@@ -179,8 +199,28 @@
     }
   },
   "8.9.0": {
+    "build_comprehension": {
+      "prints": [
+        "[1, 2]"
+      ]
+    },
     "build_no_def": {
       "error": "functions may not be defined in BUILD files. You may move the function to a .bzl file and load it."
+    },
+    "build_no_for": {
+      "error": "`for` statements are not allowed in BUILD files. You may inline the loop, move it to a function definition (in a .bzl file), or as a last resort use a list comprehension."
+    },
+    "build_no_if": {
+      "error": "`if` statements are not allowed in BUILD files. You may move conditional logic to a function definition (in a .bzl file), or use an `if` expression for simple cases."
+    },
+    "build_no_kwargs": {
+      "error": "**kwargs arguments are not allowed in BUILD files. Pass the arguments in explicitly."
+    },
+    "build_no_lambda": {
+      "error": "functions may not be defined in BUILD files. You may move the function to a .bzl file and load it."
+    },
+    "build_no_star_args": {
+      "error": "*args arguments are not allowed in BUILD files. Pass the arguments in explicitly."
     },
     "bzl_reassign": {
       "error": "'x' redeclared at top level"
@@ -360,8 +400,28 @@
     }
   },
   "9.4.0": {
+    "build_comprehension": {
+      "prints": [
+        "[1, 2]"
+      ]
+    },
     "build_no_def": {
       "error": "functions may not be defined in BUILD files. You may move the function to a .bzl file and load it."
+    },
+    "build_no_for": {
+      "error": "`for` statements are not allowed in BUILD files. You may inline the loop, move it to a function definition (in a .bzl file), or as a last resort use a list comprehension."
+    },
+    "build_no_if": {
+      "error": "`if` statements are not allowed in BUILD files. You may move conditional logic to a function definition (in a .bzl file), or use an `if` expression for simple cases."
+    },
+    "build_no_kwargs": {
+      "error": "**kwargs arguments are not allowed in BUILD files. Pass the arguments in explicitly."
+    },
+    "build_no_lambda": {
+      "error": "functions may not be defined in BUILD files. You may move the function to a .bzl file and load it."
+    },
+    "build_no_star_args": {
+      "error": "*args arguments are not allowed in BUILD files. Pass the arguments in explicitly."
     },
     "bzl_reassign": {
       "error": "'x' redeclared at top level"

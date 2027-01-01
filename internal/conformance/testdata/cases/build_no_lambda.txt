@@ -1,0 +1,3 @@
+A BUILD file cannot define a lambda.
+-- BUILD --
+f = lambda: 1

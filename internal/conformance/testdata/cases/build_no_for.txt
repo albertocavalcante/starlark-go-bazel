@@ -1,0 +1,4 @@
+A BUILD file cannot have a for statement.
+-- BUILD --
+for x in [1]:
+    print(x)
