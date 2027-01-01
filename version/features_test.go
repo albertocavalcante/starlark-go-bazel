@@ -23,9 +23,13 @@ func TestHasFeature_PerVersion(t *testing.T) {
 		{version.V7, version.FeatureNativeRepoName, true},
 		{version.V7, version.FeatureExtensionMetadataFunc, true},
 
+		// Copied to Bazel 7.1.0.
+		{version.V7, version.FeatureCtxGetenv, true},
+		{version.V7, version.FeatureCtxWatch, true},
+
 		// Bazel 7 should NOT have Bazel-8 features.
-		{version.V7, version.FeatureCtxGetenv, false},
-		{version.V7, version.FeatureCtxWatch, false},
+		{version.V7, version.FeatureRepoMetadata, false},
+		{version.V7, version.FeatureModExtMetadataFacts, false},
 		{version.V7, version.FeatureSymbolicMacros, false},
 
 		// Bazel 8 has Bazel-8 features.
@@ -33,9 +37,9 @@ func TestHasFeature_PerVersion(t *testing.T) {
 		{version.V8, version.FeatureCtxWatch, true},
 		{version.V8, version.FeatureSymbolicMacros, true},
 
-		// Bazel 8 should NOT have Bazel-9 features.
-		{version.V8, version.FeatureRepoMetadata, false},
-		{version.V8, version.FeatureModExtMetadataFacts, false},
+		// Copied to Bazel 8.3.0 and 8.5.0.
+		{version.V8, version.FeatureRepoMetadata, true},
+		{version.V8, version.FeatureModExtMetadataFacts, true},
 
 		// Bazel 9 has everything.
 		{version.V9, version.FeatureRepoMetadata, true},
@@ -158,8 +162,8 @@ func TestBazelFeaturesValue_V7HidesNewerFeatures(t *testing.T) {
 	edStruct := ed.(*starlarkstruct.Struct)
 
 	leaf, _ := edStruct.Attr("repository_ctx_getenv")
-	if leaf != starlark.False {
-		t.Errorf("v7.external_deps.repository_ctx_getenv = %v, want False", leaf)
+	if leaf != starlark.True {
+		t.Errorf("v7.external_deps.repository_ctx_getenv = %v, want True", leaf)
 	}
 	leaf, _ = edStruct.Attr("module_extension_metadata_facts")
 	if leaf != starlark.False {
@@ -198,9 +202,9 @@ func TestBazelFeaturesLoader_V7TakesNegativeBranchForV8Feature(t *testing.T) {
 	src := []byte(`
 load("@bazel_features//:features.bzl", "bazel_features")
 def gate():
-    if bazel_features.external_deps.repository_ctx_getenv:
-        return "has-getenv"
-    return "no-getenv"
+    if bazel_features.external_deps.module_extension_metadata_facts:
+        return "has-facts"
+    return "no-facts"
 
 answer = gate()
 `)
@@ -211,8 +215,8 @@ answer = gate()
 		t.Fatalf("eval: %v", err)
 	}
 	s, _ := starlark.AsString(globals["answer"])
-	if s != "no-getenv" {
-		t.Errorf("answer = %q, want no-getenv at V7", s)
+	if s != "no-facts" {
+		t.Errorf("answer = %q, want no-facts at V7", s)
 	}
 }
 
