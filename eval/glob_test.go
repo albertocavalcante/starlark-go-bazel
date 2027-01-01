@@ -67,6 +67,24 @@ func TestGlobRefusesEndlessLinks(t *testing.T) {
 	}
 }
 
+// Without a check, four links give a number of paths that doubles at each level.
+func TestGlobRefusesLinksInACircle(t *testing.T) {
+	root := t.TempDir()
+	writeFiles(t, root, "cups/BUILD", "cups/a/x.txt", "cups/b/y.txt")
+	for link, target := range map[string]string{"a/l": "../b", "a/m": "../b", "b/l": "../a", "b/m": "../a"} {
+		if err := os.Symlink(filepath.FromSlash(target), filepath.Join(root, "cups", link)); err != nil {
+			t.Skip(err)
+		}
+	}
+	if got, err := evalGlob(t, loader.NewOSFileSystem(root), "", `glob(["**"])`); err == nil || !strings.Contains(err.Error(), "contains it") {
+		t.Errorf("found %s, %v; want an error about a link", got, err)
+	}
+	// Each link alone is fine.
+	if got, err := evalGlob(t, loader.NewOSFileSystem(root), "", `glob(["a/l/*.txt"])`); err != nil || got != `["a/l/y.txt"]` {
+		t.Errorf("found %s, %v; want a/l/y.txt", got, err)
+	}
+}
+
 // A wrong root must not look like a package without files.
 func TestGlobInMissingPackageIsAnError(t *testing.T) {
 	if got, err := evalGlob(t, loader.NewOSFileSystem(t.TempDir()), "", `glob(["*"], allow_empty = True)`); err == nil || !strings.Contains(err.Error(), `package "cups"`) {
