@@ -324,7 +324,7 @@ func (rc *RuleClass) addImplicitAttributes() {
 		rc.attrs["tags"] = &AttrDescriptor{
 			Name:            "tags",
 			Type:            AttrTypeStringList,
-			Default:         starlark.NewList(nil),
+			Default:         frozen(starlark.NewList(nil)),
 			NonConfigurable: true,
 			AllowEmpty:      true,
 			Doc:             "Tags for this target.",
@@ -361,7 +361,7 @@ func (rc *RuleClass) addImplicitAttributes() {
 		rc.attrs["features"] = &AttrDescriptor{
 			Name:       "features",
 			Type:       AttrTypeStringList,
-			Default:    starlark.NewList(nil),
+			Default:    frozen(starlark.NewList(nil)),
 			AllowEmpty: true,
 			Doc:        "Features to enable for this target.",
 		}
@@ -444,7 +444,7 @@ func (rc *RuleClass) addTestAttributes() {
 		rc.attrs["args"] = &AttrDescriptor{
 			Name:       "args",
 			Type:       AttrTypeStringList,
-			Default:    starlark.NewList(nil),
+			Default:    frozen(starlark.NewList(nil)),
 			AllowEmpty: true,
 			Doc:        "Command line arguments to pass to the test.",
 		}
@@ -459,7 +459,7 @@ func (rc *RuleClass) addExecutableAttributes() {
 		rc.attrs["args"] = &AttrDescriptor{
 			Name:       "args",
 			Type:       AttrTypeStringList,
-			Default:    starlark.NewList(nil),
+			Default:    frozen(starlark.NewList(nil)),
 			AllowEmpty: true,
 			Doc:        "Command line arguments to pass when running.",
 		}
@@ -470,7 +470,7 @@ func (rc *RuleClass) addExecutableAttributes() {
 		rc.attrs["output_licenses"] = &AttrDescriptor{
 			Name:       "output_licenses",
 			Type:       AttrTypeStringList,
-			Default:    starlark.NewList(nil),
+			Default:    frozen(starlark.NewList(nil)),
 			AllowEmpty: true,
 			Doc:        "Licenses for output files.",
 		}
