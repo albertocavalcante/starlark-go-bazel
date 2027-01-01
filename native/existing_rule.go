@@ -78,11 +78,11 @@ type ExistingRuleView struct {
 }
 
 var (
-	_ starlark.Value     = (*ExistingRuleView)(nil)
-	_ starlark.Mapping   = (*ExistingRuleView)(nil)
-	_ starlark.Iterable  = (*ExistingRuleView)(nil)
-	_ starlark.HasAttrs  = (*ExistingRuleView)(nil)
-	_ starlark.Indexable = (*ExistingRuleView)(nil)
+	_ starlark.Value           = (*ExistingRuleView)(nil)
+	_ starlark.IterableMapping = (*ExistingRuleView)(nil)
+	_ starlark.Iterable        = (*ExistingRuleView)(nil)
+	_ starlark.HasAttrs        = (*ExistingRuleView)(nil)
+	_ starlark.Indexable       = (*ExistingRuleView)(nil)
 )
 
 // String returns the Starlark representation.
@@ -90,8 +90,8 @@ func (v *ExistingRuleView) String() string {
 	return fmt.Sprintf("<native.ExistingRuleView for target '%s'>", v.name)
 }
 
-// Type returns "existing_rule".
-func (v *ExistingRuleView) Type() string { return "existing_rule" }
+// Type returns "Map", as in Bazel.
+func (v *ExistingRuleView) Type() string { return "Map" }
 
 // Freeze is a no-op since the view is immutable.
 func (v *ExistingRuleView) Freeze() {}
@@ -101,18 +101,12 @@ func (v *ExistingRuleView) Truth() starlark.Bool { return true }
 
 // Hash returns an error since dicts are not hashable.
 func (v *ExistingRuleView) Hash() (uint32, error) {
-	return 0, fmt.Errorf("unhashable type: existing_rule")
+	return 0, fmt.Errorf("unhashable type: Map")
 }
 
 // Len returns the number of entries.
 func (v *ExistingRuleView) Len() int {
-	count := 2 // "name" and "kind" are always present
-	for attrName := range v.attrs {
-		if isPotentiallyExportableAttribute(attrName) {
-			count++
-		}
-	}
-	return count
+	return len(v.keys())
 }
 
 // Index implements indexing: v[key]
@@ -248,15 +242,19 @@ func (v *ExistingRuleView) itemsMethod(thread *starlark.Thread, b *starlark.Buil
 		return nil, err
 	}
 
+	return itemList(v.Items()), nil
+}
+
+// Items implements starlark.IterableMapping, which dict() needs.
+func (v *ExistingRuleView) Items() []starlark.Tuple {
 	keys := v.keys()
-	items := make([]starlark.Value, 0, len(keys))
+	items := make([]starlark.Tuple, 0, len(keys))
 	for _, k := range keys {
-		val, found, _ := v.Get(starlark.String(k))
-		if found {
+		if val, found, _ := v.Get(starlark.String(k)); found {
 			items = append(items, starlark.Tuple{starlark.String(k), val})
 		}
 	}
-	return starlark.NewList(items), nil
+	return items
 }
 
 // existingRuleIterator iterates over keys.
@@ -287,10 +285,10 @@ type ExistingRulesView struct {
 }
 
 var (
-	_ starlark.Value    = (*ExistingRulesView)(nil)
-	_ starlark.Mapping  = (*ExistingRulesView)(nil)
-	_ starlark.Iterable = (*ExistingRulesView)(nil)
-	_ starlark.HasAttrs = (*ExistingRulesView)(nil)
+	_ starlark.Value           = (*ExistingRulesView)(nil)
+	_ starlark.IterableMapping = (*ExistingRulesView)(nil)
+	_ starlark.Iterable        = (*ExistingRulesView)(nil)
+	_ starlark.HasAttrs        = (*ExistingRulesView)(nil)
 )
 
 // String returns the Starlark representation.
@@ -298,8 +296,8 @@ func (v *ExistingRulesView) String() string {
 	return "<native.ExistingRulesView object>"
 }
 
-// Type returns "existing_rules".
-func (v *ExistingRulesView) Type() string { return "existing_rules" }
+// Type returns "Map", as in Bazel.
+func (v *ExistingRulesView) Type() string { return "Map" }
 
 // Freeze is a no-op since the view is immutable.
 func (v *ExistingRulesView) Freeze() {}
@@ -309,7 +307,7 @@ func (v *ExistingRulesView) Truth() starlark.Bool { return true }
 
 // Hash returns an error since dicts are not hashable.
 func (v *ExistingRulesView) Hash() (uint32, error) {
-	return 0, fmt.Errorf("unhashable type: existing_rules")
+	return 0, fmt.Errorf("unhashable type: Map")
 }
 
 // Len returns the number of rules.
@@ -431,15 +429,25 @@ func (v *ExistingRulesView) itemsMethod(thread *starlark.Thread, b *starlark.Bui
 		return nil, err
 	}
 
+	return itemList(v.Items()), nil
+}
+
+// Items implements starlark.IterableMapping, which dict() needs.
+func (v *ExistingRulesView) Items() []starlark.Tuple {
 	names := v.sortedNames()
-	items := make([]starlark.Value, len(names))
+	items := make([]starlark.Tuple, len(names))
 	for i, name := range names {
-		items[i] = starlark.Tuple{
-			starlark.String(name),
-			&ExistingRuleView{name: name, attrs: v.rules[name]},
-		}
+		items[i] = starlark.Tuple{starlark.String(name), &ExistingRuleView{name: name, attrs: v.rules[name]}}
 	}
-	return starlark.NewList(items), nil
+	return items
+}
+
+func itemList(items []starlark.Tuple) *starlark.List {
+	values := make([]starlark.Value, len(items))
+	for i, item := range items {
+		values[i] = item
+	}
+	return starlark.NewList(values)
 }
 
 // existingRulesIterator iterates over rule names.

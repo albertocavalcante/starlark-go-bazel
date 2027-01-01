@@ -1,0 +1,8 @@
+Repository names in the main repository.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    print("[%s] [%s]" % (native.repo_name(), native.repository_name()))

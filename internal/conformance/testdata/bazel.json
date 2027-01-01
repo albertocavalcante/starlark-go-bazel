@@ -36,6 +36,11 @@
         "False depset([1])"
       ]
     },
+    "existing_rules_in_build": {
+      "prints": [
+        "0 existing_rules_in_build"
+      ]
+    },
     "glob_allow_empty": {
       "prints": [
         "[]"
@@ -93,6 +98,9 @@
         "@bazel_tools//tools/cpp:toolchain_type @@bazel_tools//tools/cpp:toolchain_type",
         "bazel_tools external/bazel_tools tools/cpp toolchain_type"
       ]
+    },
+    "label_in_build": {
+      "error": "name 'Label' is not defined"
     },
     "label_in_macro": {
       "prints": [
@@ -174,6 +182,59 @@
     "load_private": {
       "error": "symbol '_hidden' is private and cannot be imported"
     },
+    "native_attributes": {
+      "prints": [
+        "True False builtin_function_or_method",
+        "none"
+      ]
+    },
+    "native_existing_rule": {
+      "prints": [
+        "a cup big (\"x\",)",
+        "True False 1"
+      ],
+      "targets": [
+        "cup rule //native_existing_rule:a"
+      ]
+    },
+    "native_existing_rule_change": {
+      "error": "can only assign an element in a dictionary or a list, not in a 'Map'"
+    },
+    "native_existing_rule_defaults": {
+      "prints": [
+        "[\"volume\", \"deps\", \"sizes\", \"options\", \"count\", \"tags\", \"visibility\"]",
+        "\"small\" () () {} 0"
+      ],
+      "targets": [
+        "cup rule //native_existing_rule_defaults:a"
+      ]
+    },
+    "native_existing_rule_dict": {
+      "prints": [
+        "{\"k\": (\"v\",)} (\"x\",) Map Map",
+        "cup [\"a\"]"
+      ],
+      "targets": [
+        "cup rule //native_existing_rule_dict:a"
+      ]
+    },
+    "native_existing_rule_labels": {
+      "prints": [
+        "\":b\" (\":b\", \"//x:y\", \"@@bazel_tools//tools:z\", \":c.txt\") tuple"
+      ],
+      "targets": [
+        "cup rule //native_existing_rule_labels:a",
+        "cup rule //native_existing_rule_labels:b"
+      ]
+    },
+    "native_existing_rule_select": {
+      "prints": [
+        "select({\"//conditions:default\": (\"x\",)}) + select({\"//a:b\": (\"y\",)}) select"
+      ],
+      "targets": [
+        "cup rule //native_existing_rule_select:a"
+      ]
+    },
     "native_existing_rules": {
       "prints": [
         "[\"a\"]",
@@ -184,14 +245,44 @@
         "cup rule //native_existing_rules:a"
       ]
     },
+    "native_in_bzl_file": {
+      "error": "The native module can be accessed only from a BUILD thread. Wrap the function in a macro and call it from a BUILD file"
+    },
     "native_package_name": {
       "prints": [
         "native_package_name"
       ]
     },
+    "native_repo_name": {
+      "prints": [
+        "[] [@]"
+      ]
+    },
+    "native_rule": {
+      "prints": [
+        "filegroup"
+      ],
+      "targets": [
+        "filegroup rule //native_rule:a"
+      ]
+    },
+    "native_top_level_attribute": {
+      "prints": [
+        "None"
+      ]
+    },
+    "native_unknown": {
+      "error": "no native function or rule 'no_such_rule'"
+    },
     "package_after_target": {
       "targets": [
         "cup rule //package_after_target:a"
+      ]
+    },
+    "package_functions_in_build": {
+      "prints": [
+        "[] [@] [package_functions_in_build]",
+        "//package_functions_in_build:a None"
       ]
     },
     "package_twice": {
@@ -386,6 +477,11 @@
         "False depset([1])"
       ]
     },
+    "existing_rules_in_build": {
+      "prints": [
+        "0 existing_rules_in_build"
+      ]
+    },
     "glob_allow_empty": {
       "prints": [
         "[]"
@@ -441,6 +537,9 @@
         "@bazel_tools//tools/cpp:toolchain_type @@bazel_tools//tools/cpp:toolchain_type",
         "bazel_tools external/bazel_tools tools/cpp toolchain_type"
       ]
+    },
+    "label_in_build": {
+      "error": "name 'Label' is not defined"
     },
     "label_in_macro": {
       "prints": [
@@ -522,6 +621,59 @@
     "load_private": {
       "error": "symbol '_hidden' is private and cannot be imported"
     },
+    "native_attributes": {
+      "prints": [
+        "True False builtin_function_or_method",
+        "none"
+      ]
+    },
+    "native_existing_rule": {
+      "prints": [
+        "a cup big (\"x\",)",
+        "True False 1"
+      ],
+      "targets": [
+        "cup rule //native_existing_rule:a"
+      ]
+    },
+    "native_existing_rule_change": {
+      "error": "can only assign an element in a dictionary or a list, not in a 'Map'"
+    },
+    "native_existing_rule_defaults": {
+      "prints": [
+        "[\"volume\", \"deps\", \"sizes\", \"options\", \"count\", \"tags\", \"visibility\"]",
+        "\"small\" () () {} 0"
+      ],
+      "targets": [
+        "cup rule //native_existing_rule_defaults:a"
+      ]
+    },
+    "native_existing_rule_dict": {
+      "prints": [
+        "{\"k\": (\"v\",)} (\"x\",) Map Map",
+        "cup [\"a\"]"
+      ],
+      "targets": [
+        "cup rule //native_existing_rule_dict:a"
+      ]
+    },
+    "native_existing_rule_labels": {
+      "prints": [
+        "\":b\" (\":b\", \"//x:y\", \"@@bazel_tools//tools:z\", \":c.txt\") tuple"
+      ],
+      "targets": [
+        "cup rule //native_existing_rule_labels:a",
+        "cup rule //native_existing_rule_labels:b"
+      ]
+    },
+    "native_existing_rule_select": {
+      "prints": [
+        "select({\"//conditions:default\": (\"x\",)}) + select({\"//a:b\": (\"y\",)}) select"
+      ],
+      "targets": [
+        "cup rule //native_existing_rule_select:a"
+      ]
+    },
     "native_existing_rules": {
       "prints": [
         "[\"a\"]",
@@ -532,14 +684,44 @@
         "cup rule //native_existing_rules:a"
       ]
     },
+    "native_in_bzl_file": {
+      "error": "package_name() can only be used while evaluating a BUILD file (or legacy macro) or a symbolic macro"
+    },
     "native_package_name": {
       "prints": [
         "native_package_name"
       ]
     },
+    "native_repo_name": {
+      "prints": [
+        "[] [@]"
+      ]
+    },
+    "native_rule": {
+      "prints": [
+        "filegroup"
+      ],
+      "targets": [
+        "filegroup rule //native_rule:a"
+      ]
+    },
+    "native_top_level_attribute": {
+      "prints": [
+        "None"
+      ]
+    },
+    "native_unknown": {
+      "error": "no native function or rule 'no_such_rule'"
+    },
     "package_after_target": {
       "targets": [
         "cup rule //package_after_target:a"
+      ]
+    },
+    "package_functions_in_build": {
+      "prints": [
+        "[] [@] [package_functions_in_build]",
+        "//package_functions_in_build:a None"
       ]
     },
     "package_twice": {
@@ -738,6 +920,11 @@
         "False depset([1])"
       ]
     },
+    "existing_rules_in_build": {
+      "prints": [
+        "0 existing_rules_in_build"
+      ]
+    },
     "glob_allow_empty": {
       "prints": [
         "[]"
@@ -793,6 +980,9 @@
         "@bazel_tools//tools/cpp:toolchain_type @@bazel_tools//tools/cpp:toolchain_type",
         "bazel_tools external/bazel_tools tools/cpp toolchain_type"
       ]
+    },
+    "label_in_build": {
+      "error": "name 'Label' is not defined"
     },
     "label_in_macro": {
       "prints": [
@@ -874,6 +1064,59 @@
     "load_private": {
       "error": "symbol '_hidden' is private and cannot be imported"
     },
+    "native_attributes": {
+      "prints": [
+        "True False builtin_function_or_method",
+        "none"
+      ]
+    },
+    "native_existing_rule": {
+      "prints": [
+        "a cup big (\"x\",)",
+        "True False 1"
+      ],
+      "targets": [
+        "cup rule //native_existing_rule:a"
+      ]
+    },
+    "native_existing_rule_change": {
+      "error": "can only assign an element in a dictionary or a list, not in a 'Map'"
+    },
+    "native_existing_rule_defaults": {
+      "prints": [
+        "[\"volume\", \"deps\", \"sizes\", \"options\", \"count\", \"tags\", \"visibility\"]",
+        "\"small\" () () {} 0"
+      ],
+      "targets": [
+        "cup rule //native_existing_rule_defaults:a"
+      ]
+    },
+    "native_existing_rule_dict": {
+      "prints": [
+        "{\"k\": (\"v\",)} (\"x\",) Map Map",
+        "cup [\"a\"]"
+      ],
+      "targets": [
+        "cup rule //native_existing_rule_dict:a"
+      ]
+    },
+    "native_existing_rule_labels": {
+      "prints": [
+        "\":b\" (\":b\", \"//x:y\", \"@@bazel_tools//tools:z\", \":c.txt\") tuple"
+      ],
+      "targets": [
+        "cup rule //native_existing_rule_labels:a",
+        "cup rule //native_existing_rule_labels:b"
+      ]
+    },
+    "native_existing_rule_select": {
+      "prints": [
+        "select({Label(\"//conditions:default\"): (\"x\",)}) + select({Label(\"//a:b\"): (\"y\",)}) select"
+      ],
+      "targets": [
+        "cup rule //native_existing_rule_select:a"
+      ]
+    },
     "native_existing_rules": {
       "prints": [
         "[\"a\"]",
@@ -884,14 +1127,44 @@
         "cup rule //native_existing_rules:a"
       ]
     },
+    "native_in_bzl_file": {
+      "error": "package_name() can only be used while evaluating a BUILD file or a legacy or symbolic macro"
+    },
     "native_package_name": {
       "prints": [
         "native_package_name"
       ]
     },
+    "native_repo_name": {
+      "prints": [
+        "[] [@]"
+      ]
+    },
+    "native_rule": {
+      "prints": [
+        "filegroup"
+      ],
+      "targets": [
+        "filegroup rule //native_rule:a"
+      ]
+    },
+    "native_top_level_attribute": {
+      "prints": [
+        "None"
+      ]
+    },
+    "native_unknown": {
+      "error": "no native function or rule 'no_such_rule'"
+    },
     "package_after_target": {
       "targets": [
         "cup rule //package_after_target:a"
+      ]
+    },
+    "package_functions_in_build": {
+      "prints": [
+        "[] [@] [package_functions_in_build]",
+        "//package_functions_in_build:a None"
       ]
     },
     "package_twice": {

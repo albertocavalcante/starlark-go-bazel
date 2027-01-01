@@ -20,6 +20,7 @@ import (
 	"github.com/albertocavalcante/starlark-go-bazel/builtins"
 	"github.com/albertocavalcante/starlark-go-bazel/internal/starfile"
 	"github.com/albertocavalcante/starlark-go-bazel/loader"
+	"github.com/albertocavalcante/starlark-go-bazel/native"
 	"github.com/albertocavalcante/starlark-go-bazel/types"
 )
 
@@ -161,11 +162,7 @@ func (e *Evaluator) EvalBzlFromAST(path string, parsed *syntax.File) (*BzlResult
 
 // EvalBuild evaluates a BUILD file and returns its targets.
 func (e *Evaluator) EvalBuild(path string, source []byte) (*BuildResult, error) {
-	dir := filepath.Dir(path)
-	pkg := strings.TrimPrefix(dir, "/")
-	if pkg == "." {
-		pkg = ""
-	}
+	repo, pkg := locate(path)
 
 	thread := &starlark.Thread{
 		Name:  path,
@@ -181,14 +178,21 @@ func (e *Evaluator) EvalBuild(path string, source []byte) (*BuildResult, error) 
 	default:
 		thread.Load = e.makeLoadFunc()
 	}
+	loader.SetCurrentRepo(thread, repo)
 	loader.SetCurrentPackage(thread, pkg)
 
 	buildPkg := NewPackage("", path)
 	buildPkg.Name = pkg
 	SetPackage(thread, buildPkg)
 	thread.SetLocal(ThreadKeyTargets, buildPkg.Targets)
+	packageContext := &native.PackageContext{RepoName: repo, PackagePath: pkg}
+	native.SetPackageContext(thread, packageContext)
 	types.SetTargetRegistrar(thread, func(target *types.RuleInstance) error {
-		return RegisterTarget(thread, target)
+		if err := RegisterTarget(thread, target); err != nil {
+			return err
+		}
+		packageContext.AddRule(target.Name(), existingAttrs(target, repo, pkg))
+		return nil
 	})
 
 	globals, err := execBuild(thread, path, source, e.predeclaredBuild)
@@ -275,7 +279,7 @@ func (e *Evaluator) makeLoadFunc() func(thread *starlark.Thread, module string) 
 	}
 }
 
-// locate returns the repository and the package of a .bzl file. Its path is a
+// locate returns the repository and the package of a file. Its path is a
 // file path or a label with a colon.
 func locate(path string) (repo, pkg string) {
 	if strings.Contains(path, ":") {
@@ -311,60 +315,20 @@ func makeBzlPredeclared() starlark.StringDict {
 		"module_extension": starlark.NewBuiltin("module_extension", builtins.ModuleExtension),
 		"tag_class":        starlark.NewBuiltin("tag_class", builtins.TagClass),
 		"attr":             newAttrModule(),
-		// .bzl files routinely reference `native.*` inside helper /
-		// macro function bodies (native.package_name, native.glob,
-		// native.existing_rule, etc.) even though those calls are
-		// only legal when invoked from a BUILD context. Starlark
-		// resolves identifiers at compile time, so an undefined
-		// `native` makes the .bzl fail to load even if the helpers
-		// never actually run.
-		//
-		// Provide `native` as a permissive stub: it answers any
-		// attribute lookup with a callable that returns None / empty
-		// string / empty list, depending on the surface most-likely
-		// shape. That keeps module-load eval succeeding (rule()
-		// registration completes) without pretending to faithfully
-		// execute BUILD-context functions.
-		"native": newNativeStub(),
-		"json":   json.Module,
-		"select": starlark.NewBuiltin("select", builtins.Select),
-		"type":   starlark.NewBuiltin("type", typeBuiltin),
-		"print":  starlark.NewBuiltin("print", printBuiltin),
-		"repr":   starlark.NewBuiltin("repr", reprBuiltin),
-		"True":   starlark.True,
-		"False":  starlark.False,
-		"None":   starlark.None,
+		"native":           newNativeModule(),
+		"json":             json.Module,
+		"select":           starlark.NewBuiltin("select", builtins.Select),
+		"type":             starlark.NewBuiltin("type", typeBuiltin),
+		"print":            starlark.NewBuiltin("print", printBuiltin),
+		"repr":             starlark.NewBuiltin("repr", reprBuiltin),
+		"True":             starlark.True,
+		"False":            starlark.False,
+		"None":             starlark.None,
 	}
 }
 
-// nativeStub is a starlark.HasAttrs implementation that returns a
-// stub builtin for any attribute name. Calling that builtin returns
-// None — enough to keep .bzl evaluation going past `native.foo(...)`
-// expressions even when foo isn't a recognized native function.
-type nativeStub struct{}
-
-func newNativeStub() *nativeStub { return &nativeStub{} }
-
-func (*nativeStub) String() string        { return "<native (stub)>" }
-func (*nativeStub) Type() string          { return "native" }
-func (*nativeStub) Freeze()               {}
-func (*nativeStub) Truth() starlark.Bool  { return starlark.True }
-func (*nativeStub) Hash() (uint32, error) { return 0, fmt.Errorf("unhashable: native") }
-func (*nativeStub) AttrNames() []string   { return nil }
-func (*nativeStub) Attr(name string) (starlark.Value, error) {
-	return starlark.NewBuiltin("native."+name, func(*starlark.Thread, *starlark.Builtin, starlark.Tuple, []starlark.Tuple) (starlark.Value, error) {
-		// Conservative return: None is safe in any expression
-		// position. Callers that ASSIGN the result and then iterate
-		// will fail at iter time, which is the same outcome as a
-		// real BUILD-context call returning unexpected shape — not
-		// the introspection bug we care about preventing.
-		return starlark.None, nil
-	}), nil
-}
-
 func makeBuildPredeclared() starlark.StringDict {
-	return starlark.StringDict{
-		"Label":         starlark.NewBuiltin("Label", types.LabelBuiltin),
+	predeclared := starlark.StringDict{
 		"struct":        starlark.NewBuiltin("struct", starlarkstruct.Make),
 		"depset":        starlark.NewBuiltin("depset", types.DepsetBuiltin),
 		"package":       starlark.NewBuiltin("package", PackageBuiltin),
@@ -380,6 +344,8 @@ func makeBuildPredeclared() starlark.StringDict {
 		"False":         starlark.False,
 		"None":          starlark.None,
 	}
+	maps.Copy(predeclared, packageFunctions())
+	return predeclared
 }
 
 type attrModule struct{}

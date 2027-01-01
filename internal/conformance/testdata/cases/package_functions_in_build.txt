@@ -1,0 +1,5 @@
+Functions of native in a BUILD file.
+-- BUILD --
+print("[%s] [%s] [%s]" % (repo_name(), repository_name(), package_name()))
+
+print(package_relative_label(":a"), existing_rule("a"))

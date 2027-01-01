@@ -1,0 +1,17 @@
+native.existing_rule() has the attributes of a target.
+-- BUILD --
+load(":defs.bzl", "cup", "show")
+
+cup(name = "a", volume = "big", tags = ["x"])
+
+show()
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {"volume": attr.string(default = "small")})
+
+def show():
+    r = native.existing_rule("a")
+    print(r["name"], r["kind"], r["volume"], r["tags"])
+    print("volume" in r, "nothing" in r, r.get("nothing", 1))

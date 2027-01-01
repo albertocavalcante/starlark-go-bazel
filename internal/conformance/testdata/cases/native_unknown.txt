@@ -1,0 +1,8 @@
+native has no such rule.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+def show():
+    native.no_such_rule(name = "a")

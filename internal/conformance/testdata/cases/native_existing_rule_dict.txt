@@ -1,0 +1,25 @@
+A dict with lists, and the views themselves.
+-- BUILD --
+load(":defs.bzl", "cup", "show")
+
+cup(name = "a", options = {"k": ["v"]}, sizes = ["x"])
+
+show()
+-- defs.bzl --
+def _impl(ctx):
+    pass
+
+cup = rule(implementation = _impl, attrs = {
+    "volume": attr.string(default = "small"),
+    "deps": attr.label_list(),
+    "main": attr.label(),
+    "sizes": attr.string_list(),
+    "options": attr.string_list_dict(),
+    "count": attr.int(),
+    "_hidden": attr.string(default = "x"),
+})
+
+def show():
+    r = native.existing_rule("a")
+    print(r["options"], r["sizes"], type(r), type(native.existing_rules()))
+    print(dict(r)["kind"], [k for k in native.existing_rules()])

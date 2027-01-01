@@ -1,0 +1,12 @@
+native can be used, but not called, at the top level of a .bzl file.
+-- BUILD --
+load(":defs.bzl", "show")
+
+show()
+-- defs.bzl --
+
+FILEGROUP = native.filegroup
+NONE = getattr(native, "no_such_rule", None)
+
+def show():
+    print(NONE)
