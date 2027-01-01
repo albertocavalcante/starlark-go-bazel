@@ -8,6 +8,7 @@ package eval
 
 import (
 	"fmt"
+	"maps"
 	"path/filepath"
 	"strings"
 
@@ -55,11 +56,6 @@ type Options struct {
 
 // New creates a new Evaluator.
 func New(opts Options) *Evaluator {
-	predeclaredBzl := makeBzlPredeclared()
-	for k, v := range opts.PredeclaredBzl {
-		predeclaredBzl[k] = v
-	}
-
 	predeclaredBuild := makeBuildPredeclared()
 	for k, v := range opts.PredeclaredBuild {
 		predeclaredBuild[k] = v
@@ -68,7 +64,7 @@ func New(opts Options) *Evaluator {
 	return &Evaluator{
 		bzlLoader:        opts.BzlLoader,
 		fileLoader:       opts.FileLoader,
-		predeclaredBzl:   predeclaredBzl,
+		predeclaredBzl:   BzlPredeclared(opts.PredeclaredBzl),
 		predeclaredBuild: predeclaredBuild,
 		printHandler:     opts.PrintHandler,
 		loadResolver:     opts.LoadResolver,
@@ -266,6 +262,15 @@ func (e *Evaluator) makeLoadFunc() func(thread *starlark.Thread, module string) 
 
 		return globals, err
 	}
+}
+
+// BzlPredeclared returns the names that Bazel defines in every .bzl file, with
+// overrides merged on top. Give the same names to a loader, because a file sees
+// them whether it is evaluated directly or through load().
+func BzlPredeclared(overrides starlark.StringDict) starlark.StringDict {
+	predeclared := makeBzlPredeclared()
+	maps.Copy(predeclared, overrides)
+	return predeclared
 }
 
 func makeBzlPredeclared() starlark.StringDict {
